@@ -26,10 +26,6 @@
     .border-primary { border-color: var(--app-primary); }
     .text-accent { color: var(--app-accent); }
     .bg-accent { background-color: var(--app-accent); }
-    .label-shadow-stroke {
-      paint-order: stroke fill;
-      stroke-linejoin: round;
-    }
     .drag-target {
       cursor: grab;
       touch-action: none;
@@ -135,8 +131,37 @@
           </div>
 
           <p class="text-[11px] text-slate-500 mt-2 text-center">
-            Todas as alterações de texto, fonte, alinhamento, camadas e fundo são aplicadas em todos os tamanhos.
+            Quadradas e retangulares se adaptam automaticamente após o ajuste geral.
           </p>
+
+          <!-- Ajuste rápido da Etiqueta Redonda direto na página Crie -->
+          <div class="mt-4 pt-4 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">⭕ Etiqueta Redonda (4 × 4 cm)</span>
+              <button type="button" onclick="resetRoundAdjust()" class="text-[11px] font-bold text-primary hover:underline">Resetar</button>
+            </div>
+            <div class="bg-slate-100 rounded-2xl p-3 flex items-center justify-center">
+              <div id="roundPreviewCanvas" class="relative w-28 h-28 rounded-full overflow-hidden border-2 border-primary shadow-sm bg-white"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
+              <label class="space-y-1">
+                <div class="flex justify-between"><span>Escala</span><input id="roundScaleNum" type="number" step="0.05" value="0.72" oninput="setRoundAdjust('scale', this.value, true)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></div>
+                <input id="roundScale" type="range" min="0.35" max="1.3" step="0.02" value="0.72" oninput="setRoundAdjust('scale', this.value, false)" class="w-full accent-purple-600" />
+              </label>
+              <label class="space-y-1">
+                <div class="flex justify-between"><span>Zoom Fundo</span><input id="roundBgZoomNum" type="number" step="0.1" value="1.1" oninput="setRoundAdjust('bgZoom', this.value, true)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></div>
+                <input id="roundBgZoom" type="range" min="1" max="2.5" step="0.05" value="1.1" oninput="setRoundAdjust('bgZoom', this.value, false)" class="w-full accent-purple-600" />
+              </label>
+              <label class="space-y-1">
+                <div class="flex justify-between"><span>X (%)</span><input id="roundXNum" type="number" step="1" value="0" oninput="setRoundAdjust('x', this.value, true)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></div>
+                <input id="roundX" type="range" min="-40" max="40" step="1" value="0" oninput="setRoundAdjust('x', this.value, false)" class="w-full accent-purple-600" />
+              </label>
+              <label class="space-y-1">
+                <div class="flex justify-between"><span>Y (%)</span><input id="roundYNum" type="number" step="1" value="0" oninput="setRoundAdjust('y', this.value, true)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></div>
+                <input id="roundY" type="range" min="-40" max="40" step="1" value="0" oninput="setRoundAdjust('y', this.value, false)" class="w-full accent-purple-600" />
+              </label>
+            </div>
+          </div>
 
           <div class="grid grid-cols-2 gap-2 mt-4">
             <button onclick="saveCurrentToHistory()" class="py-2.5 px-3 rounded-2xl bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-800">
@@ -409,7 +434,7 @@
       <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">2. Visualize, Reorganize e Ajuste Manualmente</h2>
-          <p class="text-xs text-slate-500">Use ↑/↓ para ordenar, crie tamanhos manuais ou clique em <strong>Ajustar Manual</strong> para mover nome, dados ou fundo em etiquetas pequenas/redondas.</p>
+          <p class="text-xs text-slate-500">Quadradas e retangulares já se ajustam automaticamente. Use <strong>Ajustar Manual</strong> apenas para exceções ou etiqueta redonda.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="openCustomSizeModal()" class="px-4 py-2 rounded-2xl bg-primary text-white text-xs font-extrabold">+ Criar Tamanho Manual</button>
@@ -585,7 +610,7 @@
     let decorLayers = [];
     let currentStep = 1;
     let activeOverrideId = null;
-    let activeDragTarget = 'name'; // 'name' | 'meta' | 'decor'
+    let activeDragTarget = 'name';
     let selectedDecorIndex = 0;
     let dragSession = null;
 
@@ -613,9 +638,25 @@
       overlayPng: '',
       veilColor: '#ffffff',
       veilOpacity: 15,
+      roundAdjust: { scale: 0.72, x: 0, y: 0, bgZoom: 1.1 },
     };
 
-    // Sincroniza barra <-> campo numérico sem perder limites amplos digitados manualmente
+    let renderRafId = null;
+    function scheduleRender() {
+      if (renderRafId) return;
+      renderRafId = requestAnimationFrame(() => {
+        renderRafId = null;
+        renderLivePreview();
+        renderRoundPreview();
+        if (currentStep === 2) renderStep2();
+        if (currentStep === 3) renderA4Sheet();
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
     function syncFromRange(rangeId, numId) {
       const r = document.getElementById(rangeId);
       const n = document.getElementById(numId);
@@ -627,14 +668,50 @@
       const r = document.getElementById(rangeId);
       const n = document.getElementById(numId);
       if (!n) return;
-      const val = Number(n.value);
+      const raw = n.value.trim();
+      if (raw === '' || raw === '-') return;
+      const val = Number(raw);
       if (Number.isNaN(val)) return;
-      if (r) {
+      if (r && document.activeElement !== r) {
         const min = Number(r.min);
         const max = Number(r.max);
         r.value = String(Math.min(max, Math.max(min, val)));
       }
       syncState();
+    }
+
+    function setRoundAdjust(key, rawVal, fromNumber) {
+      const val = Number(rawVal);
+      if (Number.isNaN(val)) return;
+      state.roundAdjust[key] = val;
+      const pairMap = {
+        scale: ['roundScale', 'roundScaleNum'],
+        bgZoom: ['roundBgZoom', 'roundBgZoomNum'],
+        x: ['roundX', 'roundXNum'],
+        y: ['roundY', 'roundYNum'],
+      };
+      const [rId, nId] = pairMap[key] || [];
+      const r = document.getElementById(rId);
+      const n = document.getElementById(nId);
+      if (fromNumber && r && document.activeElement !== r) {
+        r.value = String(Math.min(Number(r.max), Math.max(Number(r.min), val)));
+      } else if (!fromNumber && n && document.activeElement !== n) {
+        n.value = String(val);
+      }
+      scheduleRender();
+    }
+
+    function resetRoundAdjust() {
+      state.roundAdjust = { scale: 0.72, x: 0, y: 0, bgZoom: 1.1 };
+      document.getElementById('roundScale').value = '0.72';
+      document.getElementById('roundScaleNum').value = '0.72';
+      document.getElementById('roundBgZoom').value = '1.1';
+      document.getElementById('roundBgZoomNum').value = '1.1';
+      document.getElementById('roundX').value = '0';
+      document.getElementById('roundXNum').value = '0';
+      document.getElementById('roundY').value = '0';
+      document.getElementById('roundYNum').value = '0';
+      scheduleRender();
     }
 
     function setDragTarget(target) {
@@ -655,44 +732,51 @@
       state.fontFamily = document.getElementById('fontSelect').value;
       state.textColor = document.getElementById('textColor').value;
       state.strokeColor = document.getElementById('strokeColor').value;
-      state.fontScale = Number(document.getElementById('fontScaleNum')?.value ?? document.getElementById('fontScale').value);
-      state.strokeWidth = Number(document.getElementById('strokeWidthNum')?.value ?? document.getElementById('strokeWidth').value);
-      state.nameScale = Number(document.getElementById('nameScaleNum')?.value ?? document.getElementById('nameScale').value);
-      state.metaScale = Number(document.getElementById('metaScaleNum')?.value ?? document.getElementById('metaScale').value);
-      state.nameOffsetX = Number(document.getElementById('nameOffsetXNum')?.value ?? document.getElementById('nameOffsetX').value);
-      state.nameOffsetY = Number(document.getElementById('nameOffsetYNum')?.value ?? document.getElementById('nameOffsetY').value);
-      state.metaOffsetX = Number(document.getElementById('metaOffsetXNum')?.value ?? document.getElementById('metaOffsetX').value);
-      state.metaOffsetY = Number(document.getElementById('metaOffsetYNum')?.value ?? document.getElementById('metaOffsetY').value);
-      state.lineHeight = Number(document.getElementById('lineHeightNum')?.value ?? document.getElementById('lineHeight').value);
+      state.fontScale = Number(document.getElementById('fontScaleNum')?.value ?? document.getElementById('fontScale').value) || 100;
+      state.strokeWidth = Number(document.getElementById('strokeWidthNum')?.value ?? document.getElementById('strokeWidth').value) || 0;
+      state.nameScale = Number(document.getElementById('nameScaleNum')?.value ?? document.getElementById('nameScale').value) || 100;
+      state.metaScale = Number(document.getElementById('metaScaleNum')?.value ?? document.getElementById('metaScale').value) || 100;
+      state.nameOffsetX = Number(document.getElementById('nameOffsetXNum')?.value ?? document.getElementById('nameOffsetX').value) || 0;
+      state.nameOffsetY = Number(document.getElementById('nameOffsetYNum')?.value ?? document.getElementById('nameOffsetY').value) || 0;
+      state.metaOffsetX = Number(document.getElementById('metaOffsetXNum')?.value ?? document.getElementById('metaOffsetX').value) || 0;
+      state.metaOffsetY = Number(document.getElementById('metaOffsetYNum')?.value ?? document.getElementById('metaOffsetY').value) || 0;
+      state.lineHeight = Number(document.getElementById('lineHeightNum')?.value ?? document.getElementById('lineHeight').value) || 1.15;
       state.veilColor = document.getElementById('veilColor').value;
-      state.veilOpacity = Number(document.getElementById('veilOpacityNum')?.value ?? document.getElementById('veilOpacity').value);
+      state.veilOpacity = Number(document.getElementById('veilOpacityNum')?.value ?? document.getElementById('veilOpacity').value) || 0;
 
-      renderLivePreview();
-      if (currentStep === 2) renderStep2();
-      if (currentStep === 3) renderA4Sheet();
+      scheduleRender();
+    }
+
+    function getAutoLabelScale(label) {
+      if (!label || !label.w || !label.h) return 1;
+      if (label.shape === 'round') return state.roundAdjust?.scale ?? 0.72;
+      const ratio = Math.min(label.w / 9.17, label.h / 6.1);
+      return Math.max(0.42, Math.min(1.15, ratio * 1.35));
     }
 
     function renderLabelHTML(label, scaleFactor = 1, interactive = false) {
       const ov = perLabelOverrides[label.id] || {};
-      const nameX = state.nameOffsetX + (ov.nameX || 0);
-      const nameY = state.nameOffsetY + (ov.nameY || 0);
-      const metaX = state.metaOffsetX + (ov.metaX || 0);
-      const metaY = state.metaOffsetY + (ov.metaY || 0);
-      const textScale = (state.fontScale / 100) * (ov.textScale || 1) * scaleFactor;
+      const isRound = label.shape === 'round';
+      const autoScale = getAutoLabelScale(label);
+      const nameX = state.nameOffsetX + (ov.nameX || 0) + (isRound ? (state.roundAdjust?.x || 0) : 0);
+      const nameY = state.nameOffsetY + (ov.nameY || 0) + (isRound ? (state.roundAdjust?.y || 0) : 0);
+      const metaX = state.metaOffsetX + (ov.metaX || 0) + (isRound ? (state.roundAdjust?.x || 0) : 0);
+      const metaY = state.metaOffsetY + (ov.metaY || 0) + (isRound ? (state.roundAdjust?.y || 0) : 0);
+      const textScale = (state.fontScale / 100) * (ov.textScale || 1) * autoScale * scaleFactor;
       const bgX = ov.bgX || 0;
       const bgY = ov.bgY || 0;
-      const bgZoom = ov.bgZoom || 1;
+      const bgZoom = (ov.bgZoom || 1) * (isRound ? (state.roundAdjust?.bgZoom || 1) : 1);
 
-      const veilAlpha = Math.round((state.veilOpacity / 100) * 255).toString(16).padStart(2, '0');
-      const fullName = `${state.childName} ${state.childSurname}`.trim();
-      const metaLines = [state.schoolName, state.className, state.extraText].filter(Boolean);
+      const veilAlpha = Math.round(Math.max(0, Math.min(100, state.veilOpacity)) * 2.55).toString(16).padStart(2, '0');
+      const fullName = escapeHtml(`${state.childName || ''} ${state.childSurname || ''}`.trim() || 'Nome da Criança');
+      const metaLines = [state.schoolName, state.className, state.extraText].filter(Boolean).map(escapeHtml);
 
       const decorHtml = decorLayers.map((d, idx) => {
-        const flip = `scale(${d.flipX ? -1 : 1}, ${d.flipY ? -1 : 1})`;
         const rot = `rotate(${d.rotate || 0}deg)`;
+        const flip = `scaleX(${d.flipX ? -1 : 1}) scaleY(${d.flipY ? -1 : 1})`;
         const sc = `scale(${d.scale || 1})`;
         const inner = d.type === 'emoji'
-          ? `<span style="font-size:${22 * scaleFactor}px;line-height:1;">${d.value}</span>`
+          ? `<span style="font-size:${22 * scaleFactor}px;line-height:1;">${escapeHtml(d.value)}</span>`
           : `<img src="${d.value}" style="max-width:${38 * scaleFactor}%;max-height:${48 * scaleFactor}%;object-fit:contain;" />`;
         const interAttrs = interactive
           ? `class="drag-target ${activeDragTarget === 'decor' && selectedDecorIndex === idx ? 'drag-selected' : ''}" onpointerdown="startDrag(event,'decor',${idx})"`
@@ -743,42 +827,79 @@
         initMetaY: state.metaOffsetY,
         initDecorX: decorLayers[idx]?.x ?? 50,
         initDecorY: decorLayers[idx]?.y ?? 50,
+        rafPending: false,
+        lastClientX: e.clientX,
+        lastClientY: e.clientY,
       };
     }
 
     window.addEventListener('pointermove', (e) => {
       if (!dragSession) return;
-      const dxPct = ((e.clientX - dragSession.startX) / dragSession.rectW) * 100;
-      const dyPct = ((e.clientY - dragSession.startY) / dragSession.rectH) * 100;
+      dragSession.lastClientX = e.clientX;
+      dragSession.lastClientY = e.clientY;
+      if (dragSession.rafPending) return;
+      dragSession.rafPending = true;
 
-      if (dragSession.target === 'name') {
-        const nx = Math.round(dragSession.initNameX + dxPct);
-        const ny = Math.round(dragSession.initNameY + dyPct);
-        document.getElementById('nameOffsetXNum').value = nx;
-        document.getElementById('nameOffsetYNum').value = ny;
-        document.getElementById('nameOffsetX').value = Math.max(-40, Math.min(40, nx));
-        document.getElementById('nameOffsetY').value = Math.max(-40, Math.min(40, ny));
-      } else if (dragSession.target === 'meta') {
-        const mx = Math.round(dragSession.initMetaX + dxPct);
-        const my = Math.round(dragSession.initMetaY + dyPct);
-        document.getElementById('metaOffsetXNum').value = mx;
-        document.getElementById('metaOffsetYNum').value = my;
-        document.getElementById('metaOffsetX').value = Math.max(-40, Math.min(40, mx));
-        document.getElementById('metaOffsetY').value = Math.max(-40, Math.min(40, my));
-      } else if (dragSession.target === 'decor' && decorLayers[dragSession.idx]) {
-        decorLayers[dragSession.idx].x = Math.round(Math.max(0, Math.min(100, dragSession.initDecorX + dxPct)));
-        decorLayers[dragSession.idx].y = Math.round(Math.max(0, Math.min(100, dragSession.initDecorY + dyPct)));
-        renderDecorLayers();
-      }
-      syncState();
+      requestAnimationFrame(() => {
+        if (!dragSession) return;
+        dragSession.rafPending = false;
+        const dxPct = ((dragSession.lastClientX - dragSession.startX) / dragSession.rectW) * 100;
+        const dyPct = ((dragSession.lastClientY - dragSession.startY) / dragSession.rectH) * 100;
+
+        if (dragSession.target === 'name') {
+          const nx = Math.round(dragSession.initNameX + dxPct);
+          const ny = Math.round(dragSession.initNameY + dyPct);
+          state.nameOffsetX = nx;
+          state.nameOffsetY = ny;
+          document.getElementById('nameOffsetXNum').value = nx;
+          document.getElementById('nameOffsetYNum').value = ny;
+          document.getElementById('nameOffsetX').value = String(Math.max(-40, Math.min(40, nx)));
+          document.getElementById('nameOffsetY').value = String(Math.max(-40, Math.min(40, ny)));
+        } else if (dragSession.target === 'meta') {
+          const mx = Math.round(dragSession.initMetaX + dxPct);
+          const my = Math.round(dragSession.initMetaY + dyPct);
+          state.metaOffsetX = mx;
+          state.metaOffsetY = my;
+          document.getElementById('metaOffsetXNum').value = mx;
+          document.getElementById('metaOffsetYNum').value = my;
+          document.getElementById('metaOffsetX').value = String(Math.max(-40, Math.min(40, mx)));
+          document.getElementById('metaOffsetY').value = String(Math.max(-40, Math.min(40, my)));
+        } else if (dragSession.target === 'decor' && decorLayers[dragSession.idx]) {
+          const d = decorLayers[dragSession.idx];
+          d.x = Math.round(Math.max(0, Math.min(100, dragSession.initDecorX + dxPct)));
+          d.y = Math.round(Math.max(0, Math.min(100, dragSession.initDecorY + dyPct)));
+          const row = document.querySelector(`[data-decor-idx="${dragSession.idx}"]`);
+          if (row) {
+            const xRange = row.querySelector('[data-field="x-range"]');
+            const yRange = row.querySelector('[data-field="y-range"]');
+            const xNum = row.querySelector('[data-field="x-num"]');
+            const yNum = row.querySelector('[data-field="y-num"]');
+            if (xRange && document.activeElement !== xRange) xRange.value = String(d.x);
+            if (yRange && document.activeElement !== yRange) yRange.value = String(d.y);
+            if (xNum && document.activeElement !== xNum) xNum.value = String(d.x);
+            if (yNum && document.activeElement !== yNum) yNum.value = String(d.y);
+          }
+        }
+        renderLivePreview();
+        renderRoundPreview();
+      });
     });
 
     window.addEventListener('pointerup', () => {
       dragSession = null;
+      scheduleRender();
     });
 
     function renderLivePreview() {
-      document.getElementById('livePreviewCanvas').innerHTML = renderLabelHTML({ id: 'cad', shape: 'rect' }, 1.15, true);
+      const el = document.getElementById('livePreviewCanvas');
+      if (!el) return;
+      el.innerHTML = renderLabelHTML({ id: 'cad', w: 9.17, h: 6.1, shape: 'rect' }, 1.15, true);
+    }
+
+    function renderRoundPreview() {
+      const el = document.getElementById('roundPreviewCanvas');
+      if (!el) return;
+      el.innerHTML = renderLabelHTML({ id: 'round', w: 4, h: 4, shape: 'round' }, 1.0, false);
     }
 
     function getSavedSettings() {
@@ -981,8 +1102,17 @@
     }
 
     function updateDecor(i, key, val) {
-      decorLayers[i][key] = Number(val);
-      syncState();
+      const num = Number(val);
+      if (Number.isNaN(num)) return;
+      decorLayers[i][key] = num;
+      const row = document.querySelector(`[data-decor-idx="${i}"]`);
+      if (row) {
+        const rangeEl = row.querySelector(`[data-field="${key}-range"]`);
+        const numEl = row.querySelector(`[data-field="${key}-num"]`);
+        if (rangeEl && document.activeElement !== rangeEl) rangeEl.value = String(num);
+        if (numEl && document.activeElement !== numEl) numEl.value = String(num);
+      }
+      scheduleRender();
     }
 
     function toggleDecorFlip(i, axis) {
@@ -1004,9 +1134,9 @@
         return;
       }
       wrap.innerHTML = decorLayers.map((d, i) => `
-        <div class="border border-slate-200 rounded-2xl p-3 bg-slate-50/70 space-y-2">
+        <div data-decor-idx="${i}" class="border border-slate-200 rounded-2xl p-3 bg-slate-50/70 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-slate-800">${i + 1}. ${d.name}</span>
+            <span class="text-xs font-extrabold text-slate-800">${i + 1}. ${escapeHtml(d.name)}</span>
             <div class="flex items-center gap-1">
               <button onclick="moveDecorLayer(${i},-1)" class="px-2 py-0.5 rounded bg-white border text-xs font-bold">↑</button>
               <button onclick="moveDecorLayer(${i},1)" class="px-2 py-0.5 rounded bg-white border text-xs font-bold">↓</button>
@@ -1018,32 +1148,32 @@
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-bold">
             <label>X (%)
               <div class="flex gap-1 items-center">
-                <input type="range" min="0" max="100" value="${d.x}" oninput="updateDecor(${i},'x',this.value);this.nextElementSibling.value=this.value;" class="w-full accent-purple-600" />
-                <input type="number" min="-50" max="150" value="${d.x}" oninput="updateDecor(${i},'x',this.value);this.previousElementSibling.value=this.value;" class="w-12 rounded border px-1 py-0.5 font-mono" />
+                <input data-field="x-range" type="range" min="0" max="100" value="${d.x}" oninput="updateDecor(${i},'x',this.value)" class="w-full accent-purple-600" />
+                <input data-field="x-num" type="number" step="1" value="${d.x}" oninput="updateDecor(${i},'x',this.value)" class="w-14 rounded border px-1 py-0.5 font-mono" />
               </div>
             </label>
             <label>Y (%)
               <div class="flex gap-1 items-center">
-                <input type="range" min="0" max="100" value="${d.y}" oninput="updateDecor(${i},'y',this.value);this.nextElementSibling.value=this.value;" class="w-full accent-purple-600" />
-                <input type="number" min="-50" max="150" value="${d.y}" oninput="updateDecor(${i},'y',this.value);this.previousElementSibling.value=this.value;" class="w-12 rounded border px-1 py-0.5 font-mono" />
+                <input data-field="y-range" type="range" min="0" max="100" value="${d.y}" oninput="updateDecor(${i},'y',this.value)" class="w-full accent-purple-600" />
+                <input data-field="y-num" type="number" step="1" value="${d.y}" oninput="updateDecor(${i},'y',this.value)" class="w-14 rounded border px-1 py-0.5 font-mono" />
               </div>
             </label>
             <label>Tam (x)
               <div class="flex gap-1 items-center">
-                <input type="range" min="0.3" max="2.5" step="0.1" value="${d.scale}" oninput="updateDecor(${i},'scale',this.value);this.nextElementSibling.value=this.value;" class="w-full accent-purple-600" />
-                <input type="number" min="0.1" max="5" step="0.1" value="${d.scale}" oninput="updateDecor(${i},'scale',this.value);this.previousElementSibling.value=this.value;" class="w-12 rounded border px-1 py-0.5 font-mono" />
+                <input data-field="scale-range" type="range" min="0.3" max="2.5" step="0.1" value="${d.scale}" oninput="updateDecor(${i},'scale',this.value)" class="w-full accent-purple-600" />
+                <input data-field="scale-num" type="number" step="0.1" value="${d.scale}" oninput="updateDecor(${i},'scale',this.value)" class="w-14 rounded border px-1 py-0.5 font-mono" />
               </div>
             </label>
             <label>Girar (°)
               <div class="flex gap-1 items-center">
-                <input type="range" min="-180" max="180" value="${d.rotate || 0}" oninput="updateDecor(${i},'rotate',this.value);this.nextElementSibling.value=this.value;" class="w-full accent-purple-600" />
-                <input type="number" min="-360" max="360" value="${d.rotate || 0}" oninput="updateDecor(${i},'rotate',this.value);this.previousElementSibling.value=this.value;" class="w-12 rounded border px-1 py-0.5 font-mono" />
+                <input data-field="rotate-range" type="range" min="-180" max="180" value="${d.rotate || 0}" oninput="updateDecor(${i},'rotate',this.value)" class="w-full accent-purple-600" />
+                <input data-field="rotate-num" type="number" step="1" value="${d.rotate || 0}" oninput="updateDecor(${i},'rotate',this.value)" class="w-14 rounded border px-1 py-0.5 font-mono" />
               </div>
             </label>
             <label>Opac (%)
               <div class="flex gap-1 items-center">
-                <input type="range" min="10" max="100" value="${d.opacity}" oninput="updateDecor(${i},'opacity',this.value);this.nextElementSibling.value=this.value;" class="w-full accent-purple-600" />
-                <input type="number" min="0" max="100" value="${d.opacity}" oninput="updateDecor(${i},'opacity',this.value);this.previousElementSibling.value=this.value;" class="w-12 rounded border px-1 py-0.5 font-mono" />
+                <input data-field="opacity-range" type="range" min="10" max="100" value="${d.opacity}" oninput="updateDecor(${i},'opacity',this.value)" class="w-full accent-purple-600" />
+                <input data-field="opacity-num" type="number" step="1" value="${d.opacity}" oninput="updateDecor(${i},'opacity',this.value)" class="w-14 rounded border px-1 py-0.5 font-mono" />
               </div>
             </label>
           </div>
@@ -1075,7 +1205,7 @@
         <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="text-sm font-extrabold text-slate-900">${l.name} ${l.isCustom ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-primary-light text-primary ml-1">Manual</span>' : ''}</div>
+              <div class="text-sm font-extrabold text-slate-900">${escapeHtml(l.name)} ${l.isCustom ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-primary-light text-primary ml-1">Manual</span>' : ''}</div>
               <div class="text-xs font-bold text-accent">${l.h} × ${l.w} cm ${l.shape === 'round' ? '(Redonda)' : ''}</div>
             </div>
             <div class="flex items-center gap-1">
@@ -1103,7 +1233,7 @@
       wrap.innerHTML = labelsData.map((l, i) => `
         <div class="border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="text-xs font-extrabold text-slate-900 truncate">${l.name}</div>
+            <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(l.name)}</div>
             <div class="text-[11px] text-slate-500">${l.h} × ${l.w} cm</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -1198,7 +1328,6 @@
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
-    // Paleta & Configurações
     function openSettingsModal() {
       renderCustomPalette();
       const m = document.getElementById('settingsModal');
@@ -1253,7 +1382,7 @@
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-6 h-6 rounded-full border shrink-0" style="background:${c.hex}"></span>
             <div class="min-w-0">
-              <div class="text-xs font-extrabold truncate">${c.name}</div>
+              <div class="text-xs font-extrabold truncate">${escapeHtml(c.name)}</div>
               <div class="text-[10px] font-mono text-slate-500">${c.hex}</div>
             </div>
           </div>
@@ -1337,7 +1466,6 @@
       showToast('Tema restaurado!', '↺');
     }
 
-    // Histórico
     function getHistory() {
       try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
     }
@@ -1415,10 +1543,10 @@
       wrap.innerHTML = list.map(item => `
         <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
-            <div class="font-extrabold text-sm text-slate-900">${item.state.childName || 'Sem nome'} ${item.state.childSurname || ''}</div>
+            <div class="font-extrabold text-sm text-slate-900">${escapeHtml(item.state.childName || 'Sem nome')} ${escapeHtml(item.state.childSurname || '')}</div>
             <span class="text-[10px] text-slate-400">${item.savedAt}</span>
           </div>
-          <div class="text-xs text-slate-500">${item.state.schoolName || ''} • ${item.state.className || ''}</div>
+          <div class="text-xs text-slate-500">${escapeHtml(item.state.schoolName || '')} • ${escapeHtml(item.state.className || '')}</div>
           <div class="flex gap-2">
             <button onclick="loadFromHistory('${item.id}')" class="flex-1 py-2 rounded-xl bg-primary text-white text-xs font-extrabold">Editar</button>
             <button onclick="deleteHistoryItem('${item.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-extrabold">Excluir</button>
@@ -1449,7 +1577,6 @@
       if (step === 'history') renderHistory();
     }
 
-    // Init
     (function init() {
       const saved = getSavedSettings();
       if (saved.customPalette?.length) customPalette = saved.customPalette;
