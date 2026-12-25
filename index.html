@@ -326,8 +326,21 @@
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="aiPrompt" type="text" placeholder="Ex: capivara astronauta fofa, dinossauro aquarela..." class="flex-1 rounded-xl border border-purple-300 px-3 py-2 text-sm focus:outline-none focus:border-primary" />
-            <button onclick="generateMascotAI()" class="px-4 py-2 rounded-xl bg-accent text-white text-sm font-extrabold hover:opacity-95">✨ Gerar Mascote com IA</button>
+            <button id="aiGenerateBtn" onclick="generateMascotAI()" class="px-4 py-2 rounded-xl bg-accent text-white text-sm font-extrabold hover:opacity-95">✨ Gerar Mascote com IA</button>
           </div>
+          <details class="rounded-2xl bg-slate-50 border border-slate-200 p-3 text-xs">
+            <summary class="font-extrabold text-slate-700 cursor-pointer">Configurar API Gemini / Proxy (opcional • salvo no navegador)</summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Endpoint Proxy (recomendado em produção)</label>
+                <input id="aiProxyUrl" type="url" placeholder="https://seu-worker.workers.dev/api/mascot" oninput="saveAiConfig()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Chave Gemini API (apenas testes locais)</label>
+                <input id="aiApiKey" type="password" placeholder="AIza..." oninput="saveAiConfig()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 bg-white" />
+              </div>
+            </div>
+          </details>
           <div class="flex items-center gap-3 flex-wrap">
             <label class="px-4 py-2 rounded-xl bg-primary-light text-primary text-xs font-extrabold cursor-pointer hover:opacity-90">
               📁 Enviar imagem de fundo
@@ -877,10 +890,70 @@
     function uploadOverlayPng(e) { const f = e.target.files?.[0]; if (f) readFileAsDataURL(f, d => { state.overlayPng = d; syncState(); }); }
     function clearOverlayPng() { state.overlayPng = ''; syncState(); }
 
-    function generateMascotAI() {
+    function saveAiConfig() {
+      const proxyUrl = document.getElementById('aiProxyUrl')?.value.trim() || '';
+      const apiKey = document.getElementById('aiApiKey')?.value.trim() || '';
+      saveSettings({ aiConfig: { proxyUrl, apiKey } });
+    }
+
+    async function generateMascotAI() {
       const prompt = document.getElementById('aiPrompt').value.trim();
       if (!prompt) return showToast('Digite um tema para o mascote.', '⚠️');
-      showToast('Configure seu endpoint/chave da API Gemini para gerar imagens na hora.', '🤖');
+
+      const savedAi = getSavedSettings().aiConfig || {};
+      const proxyUrl = (document.getElementById('aiProxyUrl')?.value || savedAi.proxyUrl || '').trim();
+      const apiKey = (document.getElementById('aiApiKey')?.value || savedAi.apiKey || '').trim();
+
+      if (!proxyUrl && !apiKey) {
+        return showToast('Abra "Configurar API Gemini / Proxy" para informar endpoint ou chave.', '🤖');
+      }
+
+      const btn = document.getElementById('aiGenerateBtn');
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Gerando...';
+
+      try {
+        const fullPrompt = `Ilustração infantil fofa para etiqueta escolar, fundo colorido suave, sem texto, alta qualidade: ${prompt}`;
+        let imageDataUrl = '';
+
+        if (proxyUrl) {
+          const res = await fetch(proxyUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: fullPrompt }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          imageDataUrl = data.imageDataUrl || (data.base64 ? `data:image/png;base64,${data.base64}` : '');
+        } else {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              instances: [{ prompt: fullPrompt }],
+              parameters: { sampleCount: 1, aspectRatio: '4:3' },
+            }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
+          if (!b64) throw new Error('Resposta sem imagem');
+          imageDataUrl = `data:image/png;base64,${b64}`;
+        }
+
+        if (!imageDataUrl) throw new Error('Imagem vazia');
+        state.bgImage = imageDataUrl;
+        syncState();
+        showToast('Mascote gerado e aplicado no fundo!', '✨');
+      } catch (err) {
+        console.error(err);
+        showToast('Falha ao gerar imagem. Verifique endpoint/chave/CORS.', '❌');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
     }
 
     function addEmojiDecor(emoji, label) {
@@ -1384,6 +1457,12 @@
       if (saved.brandName) document.getElementById('brandNameInput').value = saved.brandName;
       if (saved.brandSub) document.getElementById('brandSubInput').value = saved.brandSub;
       if (saved.logoSize) document.getElementById('logoSizeInput').value = saved.logoSize;
+      if (saved.aiConfig) {
+        const proxyEl = document.getElementById('aiProxyUrl');
+        const keyEl = document.getElementById('aiApiKey');
+        if (proxyEl && saved.aiConfig.proxyUrl) proxyEl.value = saved.aiConfig.proxyUrl;
+        if (keyEl && saved.aiConfig.apiKey) keyEl.value = saved.aiConfig.apiKey;
+      }
       applyBrandSettings();
       if (saved.logoData) {
         const img = document.getElementById('headerLogoImg');
