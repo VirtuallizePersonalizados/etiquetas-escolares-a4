@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Criador de Etiquetas Escolares A4</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&family=Pacifico&family=Bubblegum+Sans&family=Baloo+2:wght@600;700;800&family=Comic+Neue:wght@700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --color-primary: #9333ea;
+      --color-primary-hover: #7e22ce;
+      --color-primary-light: #f3e8ff;
+      --color-accent: #ec4899;
+      --color-header-bg: #ffffff;
+      --app-bg: #f8f5ff;
+      --app-bg-dot: #e9d8fd;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--app-bg);
+      background-image: radial-gradient(var(--app-bg-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #1e293b;
+    }
+
+    .bg-primary { background-color: var(--color-primary) !important; }
+    .hover\:bg-primary-hover:hover { background-color: var(--color-primary-hover) !important; }
+    .bg-primary-light { background-color: var(--color-primary-light) !important; }
+    .bg-accent { background-color: var(--color-accent) !important; }
+    .bg-header { background-color: var(--color-header-bg) !important; }
+    .text-primary { color: var(--color-primary) !important; }
+    .text-accent { color: var(--color-accent) !important; }
+    .border-primary { border-color: var(--color-primary) !important; }
+    .border-accent { border-color: var(--color-accent) !important; }
+
+    /* Folha A4 na tela */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      padding: 6mm;
+      box-sizing: border-box;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .a4-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .a4-scale-wrapper {
+      overflow-x: auto;
+      padding: 12px 4px 28px;
+    }
+
+    /* Etiqueta base */
+    .label-box {
+      position: relative;
+      overflow: hidden;
+      background-color: #ffffff;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    .label-round {
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    /* Regras exatas de impressão A4 */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        background-image: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #step-3 {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .a4-scale-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+      .a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        padding: 5mm !important;
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOAST DE NOTIFICAÇÃO -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-[120] hidden items-center gap-2 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl transition-all">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Salvo com sucesso!</span>
+  </div>
+
+  <!-- CABEÇALHO COMPACTO E FIXO NO TOPO -->
+  <header class="no-print sticky top-0 z-40 bg-header border-b border-slate-200/80 shadow-sm backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <!-- Marca / Logo -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="headerLogoWrap" class="flex items-center justify-center rounded-xl overflow-hidden bg-primary text-white font-black text-sm shrink-0 shadow-sm" style="width: 40px; height: 40px;">
+            <img id="headerLogoImg" src="" alt="Logo" class="hidden w-full h-full object-contain bg-white" />
+            <span id="headerLogoFallback">EE</span>
+          </div>
+          <div class="min-w-0">
+            <h1 id="headerBrandName" class="text-sm sm:text-base font-extrabold text-slate-900 truncate leading-tight">Criador de Etiquetas Escolares A4</h1>
+            <p id="headerBrandSub" class="text-[11px] font-medium text-slate-500 truncate">Personalize, gere mascotes com IA e imprima em tamanho real</p>
+          </div>
+        </div>
+
+        <!-- Botão Personalizar App (Mobile) -->
+        <button onclick="openSettingsModal()" class="lg:hidden inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm shrink-0 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18 1.5 1.5 0 001.5-1.5c0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-1a1.5 1.5 0 011.5-1.5H16a5 5 0 005-5c0-4.42-4.03-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg>
+          Personalizar
+        </button>
+      </div>
+
+      <!-- Navegação em 3 etapas + Botão Personalizar App (Desktop) -->
+      <div class="flex items-center justify-between lg:justify-end gap-2">
+        <nav class="flex items-center bg-slate-100/90 p-1 rounded-2xl border border-slate-200 w-full sm:w-auto overflow-x-auto">
+          <button id="nav-step-1" onclick="goToStep(1)" class="flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition bg-primary text-white shadow-sm">
+            1. Crie
+          </button>
+          <button id="nav-step-2" onclick="goToStep(2)" class="flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+            2. Visualize e ajuste
+          </button>
+          <button id="nav-step-3" onclick="goToStep(3)" class="flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+            3. Imprima A4
+          </button>
+        </nav>
+
+        <button onclick="openSettingsModal()" class="hidden lg:inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl shadow-sm shrink-0 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18 1.5 1.5 0 001.5-1.5c0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-1a1.5 1.5 0 011.5-1.5H16a5 5 0 005-5c0-4.42-4.03-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg>
+          Personalizar App
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- ================= ETAPA 1: CRIE ================= -->
+    <section id="step-1" class="no-print grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Coluna Esquerda: Prévia ao Vivo Fixa -->
+      <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-primary bg-primary-light px-2 py-0.5 rounded-full">Prévia ao vivo</span>
+              <h2 class="text-sm font-extrabold text-slate-900 mt-1">Etiqueta Modelo (6,1 × 9,17 cm)</h2>
+            </div>
+            <button onclick="resetAllText()" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 transition">Limpar</button>
+          </div>
+
+          <div class="bg-slate-100 rounded-2xl p-4 sm:p-6 flex items-center justify-center border border-dashed border-slate-300 min-h-[240px]">
+            <div id="livePreviewBox" class="label-box shadow-md border-2 border-primary rounded-xl" style="width: 300px; height: 200px;"></div>
+          </div>
+
+          <p class="text-[11px] text-slate-500 text-center mt-3">
+            Todas as alterações de texto, fonte, alinhamento, fundo e camada transparente são aplicadas em todos os tamanhos (padrão e manuais).
+          </p>
+
+          <button onclick="goToStep(2)" class="mt-4 w-full bg-primary hover:bg-primary-hover text-white font-bold text-sm py-3 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+            Próximo: Visualize e ajuste
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Controles -->
+      <div class="lg:col-span-7 space-y-4">
+        <!-- Bloco 1: Dados do Aluno -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-primary-light text-primary flex items-center justify-center text-xs font-black">1</span>
+            Dados da Criança
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nome da criança</label>
+              <input id="inputFirstName" type="text" value="Davi" oninput="syncState()" placeholder="Ex: Davi" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Sobrenome</label>
+              <input id="inputLastName" type="text" value="Miguel" oninput="syncState()" placeholder="Ex: Miguel" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Escola</label>
+              <input id="inputSchool" type="text" value="Colégio SESC" oninput="syncState()" placeholder="Ex: Colégio SESC" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Série / Turma</label>
+              <input id="inputGrade" type="text" value="Grupo 2" oninput="syncState()" placeholder="Ex: 1º Ano A" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Outro texto (opcional)</label>
+              <input id="inputExtra" type="text" value="" oninput="syncState()" placeholder="Ex: Prof.ª Ana • Período Manhã • Tel: (11) 99999-9999" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloco 2: Tipografia e Contorno -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-primary-light text-primary flex items-center justify-center text-xs font-black">2</span>
+            Tipografia e Estilo do Texto
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Fonte</label>
+              <select id="inputFont" onchange="syncState()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-400">
+                <option value="'Fredoka', sans-serif">Fredoka (Arredondada)</option>
+                <option value="'Baloo 2', cursive">Baloo 2 (Divertida)</option>
+                <option value="'Bubblegum Sans', cursive">Bubblegum Sans (Infantil)</option>
+                <option value="'Pacifico', cursive">Pacifico (Cursiva)</option>
+                <option value="'Nunito', sans-serif">Nunito (Clean e Legível)</option>
+                <option value="'Comic Neue', cursive">Comic Neue (Escolar)</option>
+                <option value="'Inter', sans-serif">Inter (Moderna)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cor do Texto</label>
+                <input id="inputTextColor" type="color" value="#1e3a1e" oninput="syncState()" class="w-full h-9 rounded-xl cursor-pointer border border-slate-200 p-0.5 bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cor do Contorno</label>
+                <input id="inputStrokeColor" type="color" value="#ffffff" oninput="syncState()" class="w-full h-9 rounded-xl cursor-pointer border border-slate-200 p-0.5 bg-white" />
+              </div>
+            </div>
+            <div>
+              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <span>Tamanho do Texto</span>
+                <span id="fontScaleVal">100%</span>
+              </label>
+              <input id="inputFontScale" type="range" min="60" max="150" value="100" oninput="syncState()" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <span>Espessura do Contorno</span>
+                <span id="strokeWidthVal">2px</span>
+              </label>
+              <input id="inputStrokeWidth" type="range" min="0" max="6" step="0.5" value="2" oninput="syncState()" class="w-full accent-purple-600" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloco 3: Alinhamento e Posição de Texto -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-primary-light text-primary flex items-center justify-center text-xs font-black">3</span>
+              Alinhamento e Posição do Texto
+            </h3>
+            <button onclick="resetTextPosition()" class="text-xs font-bold text-primary hover:underline">Resetar posição</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Alinhamento Horizontal</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="setTextAlign('left')" id="btn-align-left" class="py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">Esquerda</button>
+                <button onclick="setTextAlign('center')" id="btn-align-center" class="py-1.5 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary">Centro</button>
+                <button onclick="setTextAlign('right')" id="btn-align-right" class="py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">Direita</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Alinhamento Vertical</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="setVerticalAlign('flex-start')" id="btn-valign-flex-start" class="py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">Topo</button>
+                <button onclick="setVerticalAlign('center')" id="btn-valign-center" class="py-1.5 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary">Meio</button>
+                <button onclick="setVerticalAlign('flex-end')" id="btn-valign-flex-end" class="py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">Base</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div>
+              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <span>Deslocamento X</span>
+                <span id="offsetXVal">0%</span>
+              </label>
+              <input id="inputOffsetX" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <span>Deslocamento Y</span>
+                <span id="offsetYVal">0%</span>
+              </label>
+              <input id="inputOffsetY" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <span>Espaço Linhas</span>
+                <span id="lineHeightVal">1.10</span>
+              </label>
+              <input id="inputLineHeight" type="range" min="0.8" max="1.8" step="0.05" value="1.1" oninput="syncState()" class="w-full accent-purple-600" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloco 4: Mascote / Fundo com IA (Gemini) ou Upload -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-primary-light text-primary flex items-center justify-center text-xs font-black">4</span>
+            Mascote / Fundo com IA ou Imagem Própria
+          </h3>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="aiThemeInput" type="text" placeholder="Ex: capivara astronauta fofa, dinossauro aquarela..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            <button id="btnGenerateAI" onclick="generateMascotAI()" class="bg-accent hover:opacity-90 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition shrink-0 flex items-center justify-center gap-1.5">
+              <span>✨</span> Gerar Mascote com IA
+            </button>
+          </div>
+          <p id="aiStatusMsg" class="hidden text-xs font-semibold text-primary"></p>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <label class="cursor-pointer bg-primary-light hover:opacity-90 text-primary text-xs font-bold px-3.5 py-2 rounded-xl border border-primary/20 transition">
+              📁 Enviar imagem de fundo
+              <input type="file" accept="image/*" class="hidden" onchange="handleBgUpload(event)" />
+            </label>
+            <button onclick="removeBgImage()" class="text-xs font-bold text-rose-500 hover:bg-rose-50 px-3 py-2 rounded-xl transition">Remover fundo</button>
+          </div>
+        </div>
+
+        <!-- Bloco 5: Camada Transparente (Overlay) -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-primary-light text-primary flex items-center justify-center text-xs font-black">5</span>
+            Camada Transparente (Overlay sobre o fundo)
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Cor do Véu Transparente</label>
+              <input id="inputOverlayColor" type="color" value="#ffffff" oninput="syncState()" class="w-full h-9 rounded-xl cursor-pointer border border-slate-200 p-0.5 bg-white" />
+            </div>
+            <div>
+              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                <span>Opacidade do Véu</span>
+                <span id="overlayOpacityVal">25%</span>
+              </label>
+              <input id="inputOverlayOpacity" type="range" min="0" max="90" value="25" oninput="syncState()" class="w-full accent-purple-600" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 transition">
+              🖼️ Sobrepor PNG transparente
+              <input type="file" accept="image/png,image/webp" class="hidden" onchange="handleOverlayUpload(event)" />
+            </label>
+            <button onclick="removeOverlayPng()" class="text-xs font-bold text-rose-500 hover:bg-rose-50 px-3 py-2 rounded-xl transition">Remover PNG</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ETAPA 2: VISUALIZE E AJUSTE ================= -->
+    <section id="step-2" class="no-print hidden space-y-5">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">2. Visualize e Ajuste suas Etiquetas</h2>
+          <p class="text-xs text-slate-500">Use <strong>↑ Subir / ↓ Descer</strong> para reorganizar, baixe em PNG individual ou crie um tamanho sob medida.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openCustomSizeModal()" class="bg-accent hover:opacity-90 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+            <span>+</span> Criar tamanho manual
+          </button>
+          <button onclick="goToStep(1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition">← Voltar</button>
+          <button onclick="goToStep(3)" class="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">Montar Folha A4 →</button>
+        </div>
+      </div>
+
+      <!-- Grade de cartões das etiquetas -->
+      <div id="step2Grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ================= ETAPA 3: IMPRIMA NA FOLHA A4 ================= -->
+    <section id="step-3" class="hidden space-y-5">
+      <!-- Controles (Ocultos na impressão) -->
+      <div class="no-print bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">3. Imprima na Folha A4 (21 × 29,7 cm)</h2>
+            <p class="text-xs text-slate-500">Ajuste quantidades, pacotes prontos e corte. Ao imprimir, selecione escala <strong>100% / Tamanho real</strong>.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openCustomSizeModal()" class="bg-accent hover:opacity-90 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+              <span>+</span> Criar tamanho manual
+            </button>
+            <button onclick="goToStep(2)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition">← Voltar</button>
+            <button onclick="window.print()" class="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-md transition flex items-center gap-2">
+              🖨️ Imprimir Folha A4
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Pacotes Prontos -->
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Pacotes Prontos</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="applyPackage('basic')" class="py-2 px-2 rounded-xl border border-slate-200 bg-white hover:bg-primary-light hover:text-primary text-xs font-bold transition">Básico</button>
+              <button onclick="applyPackage('standard')" class="py-2 px-2 rounded-xl border border-primary bg-primary text-white text-xs font-bold transition">Meu Padrão</button>
+              <button onclick="applyPackage('complete')" class="py-2 px-2 rounded-xl border border-slate-200 bg-white hover:bg-primary-light hover:text-primary text-xs font-bold transition">Completo</button>
+            </div>
+          </div>
+
+          <!-- Corte -->
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Como você vai cortar?</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="gap-with" onclick="setPrintGap(true)" class="py-2 px-3 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary">
+                ✂️ Com espaço (tesoura)
+              </button>
+              <button id="gap-without" onclick="setPrintGap(false)" class="py-2 px-3 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">
+                📐 Sem espaço (estilete)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista compacta de reorganização e quantidades -->
+        <div id="step3List" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Folha A4 Visual -->
+      <div class="a4-scale-wrapper">
+        <div id="a4Sheet" class="a4-sheet">
+          <div id="a4Grid" class="a4-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MODAL CRIAR / EDITAR TAMANHO MANUAL ================= -->
+  <div id="customSizeModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div>
+          <h2 id="customSizeModalTitle" class="text-base font-extrabold text-slate-900">Criar tamanho manual</h2>
+          <p class="text-[11px] text-slate-500">Informe as medidas em centímetros (ex: 3,5 ou 3.5).</p>
+        </div>
+        <button onclick="closeCustomSizeModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">×</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nome da etiqueta</label>
+          <input id="csName" type="text" placeholder="Ex: Etiqueta Caderno, Redonda Pote..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Formato</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="csShapeRect" onclick="setCustomShape('rect')" class="py-2 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary">
+              ▭ Retangular
+            </button>
+            <button type="button" id="csShapeRound" onclick="setCustomShape('round')" class="py-2 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">
+              ● Redonda
+            </button>
+          </div>
+        </div>
+
+        <!-- Campos Retangular -->
+        <div id="csRectFields" class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Altura (cm)</label>
+            <input id="csHeight" type="text" inputmode="decimal" placeholder="Ex: 3,5" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Largura (cm)</label>
+            <input id="csWidth" type="text" inputmode="decimal" placeholder="Ex: 7,0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+          </div>
+        </div>
+
+        <!-- Campo Redonda -->
+        <div id="csRoundFields" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Diâmetro (cm)</label>
+          <input id="csDiameter" type="text" inputmode="decimal" placeholder="Ex: 5,0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Quantidade inicial na folha A4</label>
+          <input id="csQty" type="number" min="0" max="200" value="4" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button onclick="closeCustomSizeModal()" class="text-xs font-bold text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl transition">Cancelar</button>
+        <button id="btnSaveCustomSize" onclick="saveCustomSize()" class="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-5 py-2 rounded-xl shadow-sm transition">
+          Salvar etiqueta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL PERSONALIZAR APP ================= -->
+  <div id="settingsModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Personalizar App</h2>
+          <p class="text-[11px] text-slate-500">Sua paleta de cores, logo, nome da marca e tema salvos no navegador.</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">×</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-6">
+        <!-- 1. Minhas Cores Salvas (Paleta da Logo) em destaque no topo -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Minhas Cores Salvas (Paleta da Logo)</h3>
+            <button onclick="resetCustomPalette()" class="text-[11px] font-bold text-primary hover:underline">Restaurar paleta padrão</button>
+          </div>
+
+          <button onclick="extractColorsFromLogo()" class="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm transition">
+            🪄 Extrair cores da minha logo
+          </button>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <input id="paletteColorPicker" type="color" value="#ec4899" oninput="syncPaletteHex(this.value)" class="w-10 h-10 rounded-xl cursor-pointer border border-slate-200 p-0.5 bg-white shrink-0" />
+              <div class="flex-1">
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Código HEX</label>
+                <input id="paletteHexInput" type="text" value="#EC4899" maxlength="7" oninput="syncPalettePicker(this.value)" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-mono uppercase bg-white" />
+              </div>
+              <div class="flex-1">
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Nome (opcional)</label>
+                <input id="paletteNameInput" type="text" placeholder="Ex: Rosa Logo" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs bg-white" />
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button id="btnSavePaletteColor" onclick="savePaletteColor()" class="flex-1 bg-primary hover:bg-primary-hover text-white text-xs font-bold py-2 rounded-xl transition">
+                + Adicionar cor à paleta
+              </button>
+              <button id="btnCancelPaletteEdit" onclick="cancelPaletteEdit()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition">
+                Cancelar
+              </button>
+            </div>
+          </div>
+
+          <div id="customPaletteList" class="space-y-2"></div>
+        </div>
+
+        <!-- 2. Logo e Marca -->
+        <div class="space-y-3 pt-4 border-t border-slate-100">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">2. Logo e Marca</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nome da Marca / Ateliê</label>
+              <input id="brandNameInput" type="text" placeholder="Criador de Etiquetas Escolares A4" oninput="updateBrandSettings()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Subtítulo (opcional)</label>
+              <input id="brandSubInput" type="text" placeholder="Personalize, gere mascotes..." oninput="updateBrandSettings()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-400" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label class="flex-1 text-center cursor-pointer bg-primary-light hover:opacity-90 text-primary text-xs font-bold px-3 py-2.5 rounded-xl border border-primary/20 transition">
+              📁 Enviar minha logo
+              <input id="logoUploadInput" type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+            </label>
+            <button onclick="removeBrandLogo()" class="text-xs font-bold text-rose-500 hover:bg-rose-50 px-3 py-2.5 rounded-xl transition">Remover logo</button>
+          </div>
+
+          <div>
+            <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+              <span>Altura da logo no cabeçalho</span>
+              <span id="logoSizeVal">40px</span>
+            </label>
+            <input id="logoSizeInput" type="range" min="28" max="64" value="40" oninput="updateBrandSettings()" class="w-full accent-purple-600" />
+          </div>
+        </div>
+
+        <!-- 3. Cores do Aplicativo (Tema) -->
+        <div class="space-y-3 pt-4 border-t border-slate-100">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">3. Cores do Aplicativo (Tema)</h3>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="applyThemePreset('#db2777', '#d97706', '#ffffff', '#fff7fb')" class="text-[11px] font-bold px-3 py-1.5 rounded-full border border-pink-200 bg-pink-50 text-pink-700 hover:opacity-80">Rosa & Dourado</button>
+            <button onclick="applyThemePreset('#2563eb', '#10b981', '#ffffff', '#f0f7ff')" class="text-[11px] font-bold px-3 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:opacity-80">Azul & Menta</button>
+            <button onclick="applyThemePreset('#9333ea', '#f43f5e', '#ffffff', '#f8f5ff')" class="text-[11px] font-bold px-3 py-1.5 rounded-full border border-purple-200 bg-purple-50 text-purple-700 hover:opacity-80">Lilás & Coral</button>
+            <button onclick="applyThemePreset('#4d7c6f', '#c29b61', '#ffffff', '#f3f7f5')" class="text-[11px] font-bold px-3 py-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 hover:opacity-80">Verde Sálvia</button>
+            <button onclick="applyThemePreset('#1e293b', '#f59e0b', '#f8fafc', '#f1f5f9')" class="text-[11px] font-bold px-3 py-1.5 rounded-full border border-slate-300 bg-slate-800 text-white hover:opacity-90">Clássico Escuro</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cor Primária</label>
+              <div class="flex items-center gap-1.5">
+                <input id="themePrimaryPicker" type="color" value="#9333ea" oninput="applyManualThemeFromPickers()" class="w-9 h-9 rounded-lg cursor-pointer border border-slate-200 p-0.5 bg-white shrink-0" />
+                <input id="themePrimaryHex" type="text" value="#9333EA" maxlength="7" oninput="applyManualThemeFromHex('primary', this.value)" class="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-mono uppercase" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cor de Destaque</label>
+              <div class="flex items-center gap-1.5">
+                <input id="themeAccentPicker" type="color" value="#ec4899" oninput="applyManualThemeFromPickers()" class="w-9 h-9 rounded-lg cursor-pointer border border-slate-200 p-0.5 bg-white shrink-0" />
+                <input id="themeAccentHex" type="text" value="#EC4899" maxlength="7" oninput="applyManualThemeFromHex('accent', this.value)" class="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-mono uppercase" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fundo Cabeçalho</label>
+              <div class="flex items-center gap-1.5">
+                <input id="themeHeaderPicker" type="color" value="#ffffff" oninput="applyManualThemeFromPickers()" class="w-9 h-9 rounded-lg cursor-pointer border border-slate-200 p-0.5 bg-white shrink-0" />
+                <input id="themeHeaderHex" type="text" value="#FFFFFF" maxlength="7" oninput="applyManualThemeFromHex('header', this.value)" class="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-mono uppercase" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+        <button onclick="resetFullAppTheme()" class="text-xs font-bold text-slate-500 hover:text-rose-600 transition">↺ Restaurar tudo</button>
+        <button onclick="closeSettingsModal()" class="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-5 py-2 rounded-xl shadow-sm transition">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT ================= -->
+  <script>
+    const STORAGE_KEY = 'etiquetas_escolares_app_v3';
+
+    const DEFAULT_PALETTE = [
+      { id: 'def_1', name: 'Roxo', hex: '#9333EA' },
+      { id: 'def_2', name: 'Rosa Logo', hex: '#DB2777' },
+      { id: 'def_3', name: 'Dourado', hex: '#D97706' },
+      { id: 'def_4', name: 'Verde Menta', hex: '#059669' },
+      { id: 'def_5', name: 'Azul', hex: '#2563EB' }
+    ];
+
+    const DEFAULT_LABELS = [
+      { id: 'lbl_big', name: 'Etiqueta Grande', h: 6.1, w: 9.17, round: false, qty: 2, usage: 'Cadernos, livros, pastas', custom: false },
+      { id: 'lbl_med1', name: 'Etiqueta Média', h: 3.94, w: 5.98, round: false, qty: 4, usage: 'Agenda, estojo, lancheira', custom: false },
+      { id: 'lbl_med2', name: 'Etiqueta Retangular', h: 2.14, w: 4.36, round: false, qty: 6, usage: 'Cola, tesoura, apontador', custom: false },
+      { id: 'lbl_round', name: 'Etiqueta Redonda', h: 4.0, w: 4.0, round: true, qty: 4, usage: 'Tampas, potes, garrafinha', custom: false },
+      { id: 'lbl_slim', name: 'Etiqueta Lápis PP', h: 1.52, w: 4.03, round: false, qty: 8, usage: 'Lápis, canetinhas, pincel', custom: false },
+      { id: 'lbl_mini', name: 'Etiqueta Mini', h: 2.0, w: 3.0, round: false, qty: 6, usage: 'Borracha, régua, itens P', custom: false },
+      { id: 'lbl_micro', name: 'Etiqueta Micro', h: 0.5, w: 3.01, round: false, qty: 6, usage: 'Lápis de cor e giz', custom: false }
+    ];
+
+    let labelsData = DEFAULT_LABELS.map(l => ({ ...l }));
+
+    const state = {
+      firstName: 'Davi',
+      lastName: 'Miguel',
+      school: 'Colégio SESC',
+      grade: 'Grupo 2',
+      extra: '',
+      font: "'Fredoka', sans-serif",
+      textColor: '#1e3a1e',
+      strokeColor: '#ffffff',
+      fontScale: 100,
+      strokeWidth: 2,
+      textAlign: 'center',
+      verticalAlign: 'center',
+      offsetX: 0,
+      offsetY: 0,
+      lineHeight: 1.1,
+      bgImage: '',
+      overlayColor: '#ffffff',
+      overlayOpacity: 25,
+      overlayPng: '',
+      printGap: true
+    };
+
+    let customPalette = [...DEFAULT_PALETTE];
+    let editingPaletteId = null;
+    let editingCustomSizeId = null;
+    let customShape = 'rect';
+
+    // Helpers
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function parseDecimalCm(val) {
+      if (!val) return NaN;
+      return parseFloat(String(val).trim().replace(',', '.'));
+    }
+
+    function calcPerSheet(h, w) {
+      const cols = Math.max(1, Math.floor(19.8 / (w + 0.2)));
+      const rows = Math.max(1, Math.floor(28.5 / (h + 0.2)));
+      return cols * rows;
+    }
+
+    function normalizeHex(hex) {
+      if (!hex) return '';
+      let h = hex.trim().toUpperCase();
+      if (!h.startsWith('#')) h = '#' + h;
+      return /^#[0-9A-F]{6}$/.test(h) ? h : '';
+    }
+
+    function hexToRgba(hex, alphaPercent) {
+      const clean = (normalizeHex(hex) || '#FFFFFF').replace('#', '');
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alphaPercent / 100})`;
+    }
+
+    function getSavedSettings() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+      catch { return {}; }
+    }
+
+    function saveSettings(partial) {
+      const merged = { ...getSavedSettings(), ...partial };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+    }
+
+    function persistLabels() {
+      saveSettings({ labelsData });
+    }
+
+    // Navegação
+    function goToStep(step) {
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`step-${n}`).classList.toggle('hidden', n !== step);
+        const nav = document.getElementById(`nav-step-${n}`);
+        if (n === step) {
+          nav.className = 'flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition bg-primary text-white shadow-sm';
+        } else {
+          nav.className = 'flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        }
+      });
+      if (step === 2) renderStep2();
+      if (step === 3) renderStep3();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // HTML interno de cada etiqueta
+    function buildLabelInnerHTML(widthCm, heightCm, scaleFactor = 1) {
+      const isMicro = heightCm <= 0.8;
+      const isTiny = heightCm <= 1.7;
+      const baseSize = Math.min(widthCm, heightCm) * 5.2 * (state.fontScale / 100) * scaleFactor;
+      const nameFontSize = Math.max(6, Math.min(28, baseSize));
+      const subFontSize = Math.max(5, nameFontSize * 0.45);
+      const strokeCss = state.strokeWidth > 0 ? `${(state.strokeWidth * 0.5).toFixed(1)}px ${state.strokeColor}` : '0 transparent';
+      const overlayRgba = hexToRgba(state.overlayColor, state.overlayOpacity);
+
+      const alignItemsMap = { left: 'flex-start', center: 'center', right: 'flex-end' };
+      const fullName = [state.firstName, state.lastName].filter(Boolean).join(' ') || 'Nome do Aluno';
+
+      return `
+        ${state.bgImage ? `<div style="position:absolute;inset:0;background-image:url('${state.bgImage}');background-size:cover;background-position:center;"></div>` : `<div style="position:absolute;inset:0;background:linear-gradient(135deg,#e0f2fe 0%,#f0fdf4 100%);"></div>`}
+        <div style="position:absolute;inset:0;background-color:${overlayRgba};"></div>
+        ${state.overlayPng ? `<img src="${state.overlayPng}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;" />` : ''}
+        <div style="position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;justify-content:${state.verticalAlign};align-items:${alignItemsMap[state.textAlign]};text-align:${state.textAlign};padding:${isMicro ? '1px 4px' : '4% 6%'};box-sizing:border-box;transform:translate(${state.offsetX}%, ${state.offsetY}%);line-height:${state.lineHeight};font-family:${state.font};color:${state.textColor};-webkit-text-stroke:${strokeCss};paint-order:stroke fill;">
+          <div style="font-weight:800;font-size:${isMicro ? '6px' : nameFontSize + 'px'};word-break:break-word;">${isMicro ? fullName : (state.firstName || 'Nome')}</div>
+          ${!isMicro && state.lastName ? `<div style="font-weight:800;font-size:${(nameFontSize * 0.72).toFixed(1)}px;">${state.lastName}</div>` : ''}
+          ${!isMicro && !isTiny && state.school ? `<div style="font-weight:700;font-size:${subFontSize.toFixed(1)}px;margin-top:2px;">${state.school}</div>` : ''}
+          ${!isMicro && !isTiny && state.grade ? `<div style="font-weight:700;font-size:${(subFontSize * 0.92).toFixed(1)}px;">${state.grade}</div>` : ''}
+          ${!isMicro && !isTiny && state.extra ? `<div style="font-weight:600;font-size:${(subFontSize * 0.8).toFixed(1)}px;">${state.extra}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function syncState() {
+      state.firstName = document.getElementById('inputFirstName').value;
+      state.lastName = document.getElementById('inputLastName').value;
+      state.school = document.getElementById('inputSchool').value;
+      state.grade = document.getElementById('inputGrade').value;
+      state.extra = document.getElementById('inputExtra').value;
+      state.font = document.getElementById('inputFont').value;
+      state.textColor = document.getElementById('inputTextColor').value;
+      state.strokeColor = document.getElementById('inputStrokeColor').value;
+      state.fontScale = Number(document.getElementById('inputFontScale').value);
+      state.strokeWidth = Number(document.getElementById('inputStrokeWidth').value);
+      state.offsetX = Number(document.getElementById('inputOffsetX').value);
+      state.offsetY = Number(document.getElementById('inputOffsetY').value);
+      state.lineHeight = Number(document.getElementById('inputLineHeight').value);
+      state.overlayColor = document.getElementById('inputOverlayColor').value;
+      state.overlayOpacity = Number(document.getElementById('inputOverlayOpacity').value);
+
+      document.getElementById('fontScaleVal').textContent = state.fontScale + '%';
+      document.getElementById('strokeWidthVal').textContent = state.strokeWidth + 'px';
+      document.getElementById('offsetXVal').textContent = state.offsetX + '%';
+      document.getElementById('offsetYVal').textContent = state.offsetY + '%';
+      document.getElementById('lineHeightVal').textContent = state.lineHeight.toFixed(2);
+      document.getElementById('overlayOpacityVal').textContent = state.overlayOpacity + '%';
+
+      renderLivePreview();
+    }
+
+    function renderLivePreview() {
+      const box = document.getElementById('livePreviewBox');
+      if (!box) return;
+      box.innerHTML = buildLabelInnerHTML(9.17, 6.1, 1.0);
+    }
+
+    function setTextAlign(align) {
+      state.textAlign = align;
+      ['left', 'center', 'right'].forEach(a => {
+        const btn = document.getElementById(`btn-align-${a}`);
+        btn.className = a === align
+          ? 'py-1.5 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary'
+          : 'py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
+      });
+      renderLivePreview();
+    }
+
+    function setVerticalAlign(valign) {
+      state.verticalAlign = valign;
+      ['flex-start', 'center', 'flex-end'].forEach(v => {
+        const btn = document.getElementById(`btn-valign-${v}`);
+        btn.className = v === valign
+          ? 'py-1.5 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary'
+          : 'py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
+      });
+      renderLivePreview();
+    }
+
+    function resetTextPosition() {
+      document.getElementById('inputOffsetX').value = 0;
+      document.getElementById('inputOffsetY').value = 0;
+      document.getElementById('inputLineHeight').value = 1.1;
+      setTextAlign('center');
+      setVerticalAlign('center');
+      syncState();
+      showToast('Posição do texto resetada.', '↺');
+    }
+
+    function resetAllText() {
+      document.getElementById('inputFirstName').value = '';
+      document.getElementById('inputLastName').value = '';
+      document.getElementById('inputSchool').value = '';
+      document.getElementById('inputGrade').value = '';
+      document.getElementById('inputExtra').value = '';
+      syncState();
+    }
+
+    // Uploads
+    function handleBgUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.bgImage = e.target.result;
+        renderLivePreview();
+        showToast('Imagem de fundo carregada!', '🖼️');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeBgImage() {
+      state.bgImage = '';
+      renderLivePreview();
+      showToast('Fundo removido.', '🗑️');
+    }
+
+    function handleOverlayUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.overlayPng = e.target.result;
+        renderLivePreview();
+        showToast('PNG transparente adicionado!', '✨');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeOverlayPng() {
+      state.overlayPng = '';
+      renderLivePreview();
+      showToast('PNG transparente removido.', '🗑️');
+    }
+
+    // Gerador de Mascote IA (Gemini)
+    async function generateMascotAI() {
+      const theme = document.getElementById('aiThemeInput').value.trim();
+      const statusEl = document.getElementById('aiStatusMsg');
+      const btn = document.getElementById('btnGenerateAI');
+
+      if (!theme) {
+        showToast('Digite um tema para gerar o mascote.', '⚠️');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = `Gerando mascote "${theme}" com IA... aguarde.`;
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${apiKey}`;
+        const prompt = `Cute children's school label background illustration featuring ${theme}. Soft pastel watercolor style, adorable mascot positioned nicely on the left side, clean light space on the right side for text, no text, no letters, high quality, cheerful.`;
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+        };
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+
+        if (!base64Data) throw new Error('Imagem não retornada pela API.');
+
+        state.bgImage = `data:image/png;base64,${base64Data}`;
+        renderLivePreview();
+        statusEl.textContent = `Mascote "${theme}" gerado com sucesso!`;
+        showToast('Mascote gerado com IA!', '✨');
+      } catch (err) {
+        statusEl.textContent = 'Não foi possível gerar agora. Você também pode enviar uma imagem própria.';
+        showToast('Erro ao gerar imagem com IA.', '❌');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    }
+
+    // ================= CRIAR / EDITAR / EXCLUIR TAMANHO MANUAL =================
+    function setCustomShape(shape) {
+      customShape = shape;
+      const isRound = shape === 'round';
+      document.getElementById('csRectFields').classList.toggle('hidden', isRound);
+      document.getElementById('csRoundFields').classList.toggle('hidden', !isRound);
+
+      document.getElementById('csShapeRect').className = !isRound
+        ? 'py-2 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary'
+        : 'py-2 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
+      document.getElementById('csShapeRound').className = isRound
+        ? 'py-2 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary'
+        : 'py-2 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
+    }
+
+    function openCustomSizeModal(editId = null) {
+      editingCustomSizeId = editId;
+      const modal = document.getElementById('customSizeModal');
+      const title = document.getElementById('customSizeModalTitle');
+      const btn = document.getElementById('btnSaveCustomSize');
+
+      if (editId) {
+        const item = labelsData.find(l => l.id === editId);
+        if (!item) return;
+        title.textContent = 'Editar tamanho manual';
+        btn.textContent = 'Salvar alterações';
+        document.getElementById('csName').value = item.name;
+        setCustomShape(item.round ? 'round' : 'rect');
+        document.getElementById('csHeight').value = String(item.h).replace('.', ',');
+        document.getElementById('csWidth').value = String(item.w).replace('.', ',');
+        document.getElementById('csDiameter').value = String(item.h).replace('.', ',');
+        document.getElementById('csQty').value = item.qty;
+      } else {
+        title.textContent = 'Criar tamanho manual';
+        btn.textContent = 'Salvar etiqueta';
+        document.getElementById('csName').value = '';
+        setCustomShape('rect');
+        document.getElementById('csHeight').value = '';
+        document.getElementById('csWidth').value = '';
+        document.getElementById('csDiameter').value = '';
+        document.getElementById('csQty').value = 4;
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeCustomSizeModal() {
+      document.getElementById('customSizeModal').classList.add('hidden');
+      editingCustomSizeId = null;
+    }
+
+    function saveCustomSize() {
+      const name = document.getElementById('csName').value.trim();
+      const qty = Math.max(0, parseInt(document.getElementById('csQty').value, 10) || 0);
+
+      let h = 0, w = 0;
+      const isRound = customShape === 'round';
+
+      if (isRound) {
+        const d = parseDecimalCm(document.getElementById('csDiameter').value);
+        if (isNaN(d) || d <= 0 || d > 20) {
+          showToast('Informe um diâmetro válido entre 0,5 e 20 cm.', '⚠️');
+          return;
+        }
+        h = d;
+        w = d;
+      } else {
+        h = parseDecimalCm(document.getElementById('csHeight').value);
+        w = parseDecimalCm(document.getElementById('csWidth').value);
+        if (isNaN(h) || isNaN(w) || h <= 0 || w <= 0 || h > 28 || w > 20) {
+          showToast('Informe altura e largura válidas para folha A4.', '⚠️');
+          return;
+        }
+      }
+
+      const finalName = name || (isRound ? `Redonda ${String(h).replace('.', ',')} cm` : `Personalizada ${String(h).replace('.', ',')}×${String(w).replace('.', ',')} cm`);
+
+      if (editingCustomSizeId) {
+        const item = labelsData.find(l => l.id === editingCustomSizeId);
+        if (item) {
+          item.name = finalName;
+          item.h = h;
+          item.w = w;
+          item.round = isRound;
+          item.qty = qty;
+        }
+        showToast('Tamanho manual atualizado!', '✅');
+      } else {
+        labelsData.push({
+          id: 'custom_' + Date.now(),
+          name: finalName,
+          h,
+          w,
+          round: isRound,
+          qty,
+          usage: 'Tamanho criado manualmente',
+          custom: true
+        });
+        showToast('Nova etiqueta criada e adicionada!', '🎉');
+      }
+
+      persistLabels();
+      closeCustomSizeModal();
+      renderStep2();
+      renderStep3();
+    }
+
+    function deleteCustomSize(id) {
+      labelsData = labelsData.filter(l => l.id !== id);
+      persistLabels();
+      renderStep2();
+      renderStep3();
+      showToast('Etiqueta removida.', '🗑️');
+    }
+
+    // Reorganizar e Quantidades
+    function moveLabel(index, direction) {
+      const target = index + direction;
+      if (target < 0 || target >= labelsData.length) return;
+      const temp = labelsData[index];
+      labelsData[index] = labelsData[target];
+      labelsData[target] = temp;
+      persistLabels();
+      renderStep2();
+      renderStep3();
+      showToast('Ordem atualizada!', '↕️');
+    }
+
+    function changeQty(id, delta) {
+      const item = labelsData.find(l => l.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, item.qty + delta);
+      persistLabels();
+      renderStep2();
+      renderStep3();
+    }
+
+    function fillSheetWith(id) {
+      const item = labelsData.find(l => l.id === id);
+      if (!item) return;
+      item.qty = calcPerSheet(item.h, item.w);
+      persistLabels();
+      renderStep3();
+      showToast(`${item.name}: ${item.qty} unid. na folha.`, '📄');
+    }
+
+    function applyPackage(pkg) {
+      const maps = {
+        basic: { lbl_big: 2, lbl_med1: 2, lbl_med2: 4, lbl_round: 2, lbl_slim: 4, lbl_mini: 0, lbl_micro: 0 },
+        standard: { lbl_big: 2, lbl_med1: 4, lbl_med2: 6, lbl_round: 4, lbl_slim: 8, lbl_mini: 6, lbl_micro: 6 },
+        complete: { lbl_big: 4, lbl_med1: 6, lbl_med2: 8, lbl_round: 8, lbl_slim: 12, lbl_mini: 8, lbl_micro: 10 }
+      };
+      const m = maps[pkg];
+      if (!m) return;
+      labelsData.forEach(l => {
+        if (!l.custom && m[l.id] !== undefined) l.qty = m[l.id];
+      });
+      persistLabels();
+      renderStep3();
+      showToast('Pacote aplicado na folha A4!', '📦');
+    }
+
+    // Download individual em PNG (via canvas)
+    function downloadLabelPNG(id) {
+      const lbl = labelsData.find(l => l.id === id);
+      if (!lbl) return;
+
+      const scalePx = 118.11; // ~300 DPI em px/cm
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(100, Math.round(lbl.w * scalePx));
+      canvas.height = Math.max(60, Math.round(lbl.h * scalePx));
+      const ctx = canvas.getContext('2d');
+
+      const drawAll = (bgImg, ovImg) => {
+        ctx.save();
+        if (lbl.round) {
+          ctx.beginPath();
+          ctx.arc(canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) / 2, 0, Math.PI * 2);
+          ctx.clip();
+        }
+
+        // Fundo
+        if (bgImg) {
+          const ratio = Math.max(canvas.width / bgImg.width, canvas.height / bgImg.height);
+          const nw = bgImg.width * ratio, nh = bgImg.height * ratio;
+          ctx.drawImage(bgImg, (canvas.width - nw) / 2, (canvas.height - nh) / 2, nw, nh);
+        } else {
+          const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          grad.addColorStop(0, '#e0f2fe');
+          grad.addColorStop(1, '#f0fdf4');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Véu transparente
+        ctx.fillStyle = hexToRgba(state.overlayColor, state.overlayOpacity);
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // PNG transparente
+        if (ovImg) {
+          ctx.drawImage(ovImg, 0, 0, canvas.width, canvas.height);
+        }
+
+        // Textos
+        const lines = [];
+        const isMicro = lbl.h <= 0.8;
+        const isTiny = lbl.h <= 1.7;
+        const baseFont = Math.min(canvas.width, canvas.height) * 0.22 * (state.fontScale / 100);
+
+        if (isMicro) {
+          lines.push({ text: [state.firstName, state.lastName].filter(Boolean).join(' ') || 'Nome', size: Math.max(18, canvas.height * 0.55) });
+        } else {
+          lines.push({ text: state.firstName || 'Nome', size: baseFont });
+          if (state.lastName) lines.push({ text: state.lastName, size: baseFont * 0.72 });
+          if (!isTiny && state.school) lines.push({ text: state.school, size: baseFont * 0.44 });
+          if (!isTiny && state.grade) lines.push({ text: state.grade, size: baseFont * 0.4 });
+          if (!isTiny && state.extra) lines.push({ text: state.extra, size: baseFont * 0.34 });
+        }
+
+        ctx.textAlign = state.textAlign;
+        ctx.textBaseline = 'middle';
+        let x = canvas.width / 2;
+        if (state.textAlign === 'left') x = canvas.width * 0.08;
+        if (state.textAlign === 'right') x = canvas.width * 0.92;
+        x += (state.offsetX / 100) * canvas.width;
+
+        const totalHeight = lines.reduce((acc, l) => acc + l.size * state.lineHeight, 0);
+        let startY = (canvas.height - totalHeight) / 2;
+        if (state.verticalAlign === 'flex-start') startY = canvas.height * 0.08;
+        if (state.verticalAlign === 'flex-end') startY = canvas.height - totalHeight - canvas.height * 0.08;
+        startY += (state.offsetY / 100) * canvas.height;
+
+        lines.forEach(line => {
+          ctx.font = `800 ${line.size}px ${state.font.replace(/'/g, '')}`;
+          const y = startY + (line.size * state.lineHeight) / 2;
+          if (state.strokeWidth > 0) {
+            ctx.lineWidth = state.strokeWidth * 2.4;
+            ctx.strokeStyle = state.strokeColor;
+            ctx.lineJoin = 'round';
+            ctx.strokeText(line.text, x, y);
+          }
+          ctx.fillStyle = state.textColor;
+          ctx.fillText(line.text, x, y);
+          startY += line.size * state.lineHeight;
+        });
+
+        ctx.restore();
+
+        const link = document.createElement('a');
+        link.download = `${lbl.name.toLowerCase().replace(/\s+/g, '-')}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Etiqueta baixada em PNG!', '📥');
+      };
+
+      const loadImg = src => new Promise(res => {
+        if (!src) return res(null);
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+
+      Promise.all([loadImg(state.bgImage), loadImg(state.overlayPng)]).then(([bg, ov]) => drawAll(bg, ov));
+    }
+
+    // Renderizar Etapa 2
+    function renderStep2() {
+      const grid = document.getElementById('step2Grid');
+      if (!grid) return;
+
+      grid.innerHTML = labelsData.map((lbl, idx) => {
+        const previewScale = Math.min(240 / (lbl.w * 37.8), 110 / (lbl.h * 37.8));
+        const pxW = Math.max(24, Math.round(lbl.w * 37.8 * previewScale));
+        const pxH = Math.max(16, Math.round(lbl.h * 37.8 * previewScale));
+
+        return `
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h3 class="text-sm font-extrabold text-slate-900 truncate">${lbl.name}</h3>
+                  ${lbl.custom ? `<span class="text-[9px] font-bold uppercase tracking-wider bg-accent text-white px-1.5 py-0.5 rounded-full">Manual</span>` : ''}
+                </div>
+                <p class="text-[11px] font-semibold text-primary">${String(lbl.h).replace('.', ',')} × ${String(lbl.w).replace('.', ',')} cm ${lbl.round ? '(Redonda)' : ''}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="moveLabel(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Subir" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold hover:bg-slate-100 disabled:opacity-30">↑</button>
+                <button onclick="moveLabel(${idx}, 1)" ${idx === labelsData.length - 1 ? 'disabled' : ''} title="Descer" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold hover:bg-slate-100 disabled:opacity-30">↓</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-100 rounded-2xl p-3 flex items-center justify-center min-h-[130px] border border-dashed border-slate-300">
+              <div class="label-box shadow-sm border border-primary/40 ${lbl.round ? 'label-round' : 'rounded-md'}" style="width:${pxW}px;height:${pxH}px;">
+                ${buildLabelInnerHTML(lbl.w, lbl.h, previewScale * 0.85)}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-xs pt-1">
+              <div class="flex items-center gap-1.5">
+                <button onclick="downloadLabelPNG('${lbl.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">⬇ PNG</button>
+                ${lbl.custom ? `
+                  <button onclick="openCustomSizeModal('${lbl.id}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold px-2 py-1.5 rounded-lg transition" title="Editar">✎</button>
+                  <button onclick="deleteCustomSize('${lbl.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold px-2 py-1.5 rounded-lg transition" title="Excluir">×</button>
+                ` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="changeQty('${lbl.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">-</button>
+                <span class="w-6 text-center font-extrabold">${lbl.qty}</span>
+                <button onclick="changeQty('${lbl.id}', 1)" class="w-7 h-7 rounded-lg bg-primary text-white font-bold">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Etapa 3
+    function setPrintGap(withGap) {
+      state.printGap = withGap;
+      document.getElementById('gap-with').className = withGap
+        ? 'py-2 px-3 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary'
+        : 'py-2 px-3 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
+      document.getElementById('gap-without').className = !withGap
+        ? 'py-2 px-3 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary'
+        : 'py-2 px-3 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
+      renderA4Sheet();
+    }
+
+    function renderStep3() {
+      const list = document.getElementById('step3List');
+      if (list) {
+        list.innerHTML = labelsData.map((lbl, idx) => `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-900 truncate">${lbl.name}</span>
+                ${lbl.custom ? `<span class="text-[9px] font-bold bg-accent text-white px-1.5 py-0.5 rounded-full">Manual</span>` : ''}
+              </div>
+              <div class="text-[10px] font-semibold text-primary">${String(lbl.h).replace('.', ',')} × ${String(lbl.w).replace('.', ',')} cm</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="moveLabel(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-[11px] font-bold disabled:opacity-30">↑</button>
+              <button onclick="moveLabel(${idx}, 1)" ${idx === labelsData.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-[11px] font-bold disabled:opacity-30">↓</button>
+              <button onclick="changeQty('${lbl.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-200 font-bold text-xs">-</button>
+              <span class="w-6 text-center text-xs font-extrabold">${lbl.qty}</span>
+              <button onclick="changeQty('${lbl.id}', 1)" class="w-7 h-7 rounded-lg bg-primary text-white font-bold text-xs">+</button>
+              <button onclick="fillSheetWith('${lbl.id}')" class="ml-1 text-[10px] font-bold bg-primary-light text-primary px-2 py-1.5 rounded-lg hover:opacity-80">+ Cheia</button>
+              ${lbl.custom ? `
+                <button onclick="openCustomSizeModal('${lbl.id}')" class="text-[11px] text-sky-600 px-1.5 py-1" title="Editar">✎</button>
+                <button onclick="deleteCustomSize('${lbl.id}')" class="text-[11px] text-rose-600 px-1.5 py-1" title="Excluir">×</button>
+              ` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+      renderA4Sheet();
+    }
+
+    function renderA4Sheet() {
+      const grid = document.getElementById('a4Grid');
+      if (!grid) return;
+      grid.style.gap = state.printGap ? '2mm' : '0mm';
+
+      let html = '';
+      labelsData.forEach(lbl => {
+        for (let i = 0; i < lbl.qty; i++) {
+          html += `
+            <div class="label-box ${lbl.round ? 'label-round' : ''}" style="width:${lbl.w}cm;height:${lbl.h}cm;border:${state.printGap ? '0.2mm dashed #cbd5e1' : '0.1mm solid #e2e8f0'};">
+              ${buildLabelInnerHTML(lbl.w, lbl.h, 1)}
+            </div>
+          `;
+        }
+      });
+      grid.innerHTML = html || `<div class="w-full py-20 text-center text-sm text-slate-400 font-semibold">Adicione quantidades acima para montar a folha A4.</div>`;
+    }
+
+    // ================= PERSONALIZAR APP (LOGO, TEMA & PALETA) =================
+    function openSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('hidden');
+      renderCustomPalette();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function applyThemeCSS(primary, accent, headerBg, appBg) {
+      const root = document.documentElement.style;
+      if (primary) {
+        root.setProperty('--color-primary', primary);
+        root.setProperty('--color-primary-hover', primary);
+        root.setProperty('--color-primary-light', hexToRgba(primary, 13));
+        root.setProperty('--app-bg-dot', hexToRgba(primary, 18));
+        document.getElementById('themePrimaryPicker').value = primary;
+        document.getElementById('themePrimaryHex').value = primary.toUpperCase();
+      }
+      if (accent) {
+        root.setProperty('--color-accent', accent);
+        document.getElementById('themeAccentPicker').value = accent;
+        document.getElementById('themeAccentHex').value = accent.toUpperCase();
+      }
+      if (headerBg) {
+        root.setProperty('--color-header-bg', headerBg);
+        document.getElementById('themeHeaderPicker').value = headerBg;
+        document.getElementById('themeHeaderHex').value = headerBg.toUpperCase();
+      }
+      if (appBg) root.setProperty('--app-bg', appBg);
+    }
+
+    function applyThemePreset(primary, accent, headerBg, appBg) {
+      applyThemeCSS(primary, accent, headerBg, appBg);
+      saveSettings({ primary, accent, headerBg, appBg });
+      showToast('Tema aplicado!', '🎨');
+    }
+
+    function applyManualThemeFromPickers() {
+      const primary = document.getElementById('themePrimaryPicker').value.toUpperCase();
+      const accent = document.getElementById('themeAccentPicker').value.toUpperCase();
+      const headerBg = document.getElementById('themeHeaderPicker').value.toUpperCase();
+      applyThemeCSS(primary, accent, headerBg);
+      saveSettings({ primary, accent, headerBg });
+    }
+
+    function applyManualThemeFromHex(target, val) {
+      const hex = normalizeHex(val);
+      if (!hex) return;
+      if (target === 'primary') { applyThemeCSS(hex, null, null); saveSettings({ primary: hex }); }
+      if (target === 'accent') { applyThemeCSS(null, hex, null); saveSettings({ accent: hex }); }
+      if (target === 'header') { applyThemeCSS(null, null, hex); saveSettings({ headerBg: hex }); }
+    }
+
+    function updateBrandSettings() {
+      const name = document.getElementById('brandNameInput').value.trim() || 'Criador de Etiquetas Escolares A4';
+      const sub = document.getElementById('brandSubInput').value.trim() || 'Personalize, gere mascotes com IA e imprima em tamanho real';
+      const logoSize = Number(document.getElementById('logoSizeInput').value);
+
+      document.getElementById('headerBrandName').textContent = name;
+      document.getElementById('headerBrandSub').textContent = sub;
+      document.getElementById('logoSizeVal').textContent = logoSize + 'px';
+
+      const wrap = document.getElementById('headerLogoWrap');
+      wrap.style.width = logoSize + 'px';
+      wrap.style.height = logoSize + 'px';
+
+      saveSettings({ brandName: name, brandSub: sub, logoSize });
+    }
+
+    function setHeaderLogoVisual(dataUrl) {
+      const img = document.getElementById('headerLogoImg');
+      const fallback = document.getElementById('headerLogoFallback');
+      const wrap = document.getElementById('headerLogoWrap');
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.classList.remove('hidden');
+        fallback.classList.add('hidden');
+        wrap.classList.remove('bg-primary');
+        wrap.classList.add('bg-white', 'border', 'border-slate-200');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        wrap.classList.add('bg-primary');
+        wrap.classList.remove('bg-white', 'border', 'border-slate-200');
+      }
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const dataUrl = e.target.result;
+        setHeaderLogoVisual(dataUrl);
+        saveSettings({ logoData: dataUrl });
+        showToast('Logo salva! Clique em "Extrair cores da minha logo".', '🎉');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeBrandLogo() {
+      setHeaderLogoVisual('');
+      document.getElementById('logoUploadInput').value = '';
+      saveSettings({ logoData: '' });
+      showToast('Logo removida.', '🗑️');
+    }
+
+    function syncPaletteHex(val) {
+      document.getElementById('paletteHexInput').value = val.toUpperCase();
+    }
+
+    function syncPalettePicker(val) {
+      const norm = normalizeHex(val);
+      if (norm) document.getElementById('paletteColorPicker').value = norm;
+    }
+
+    function savePaletteColor() {
+      const hex = normalizeHex(document.getElementById('paletteHexInput').value) || document.getElementById('paletteColorPicker').value.toUpperCase();
+      const name = document.getElementById('paletteNameInput').value.trim() || hex;
+
+      if (editingPaletteId) {
+        const item = customPalette.find(c => c.id === editingPaletteId);
+        if (item) { item.hex = hex; item.name = name; }
+        cancelPaletteEdit();
+        showToast(`Cor "${name}" atualizada!`, '✅');
+      } else {
+        customPalette.push({ id: 'c_' + Date.now(), name, hex });
+        document.getElementById('paletteNameInput').value = '';
+        showToast(`Cor "${name}" adicionada!`, '🎨');
+      }
+
+      saveSettings({ customPalette });
+      renderCustomPalette();
+    }
+
+    function editPaletteColor(id) {
+      const item = customPalette.find(c => c.id === id);
+      if (!item) return;
+      editingPaletteId = id;
+      document.getElementById('paletteColorPicker').value = item.hex;
+      document.getElementById('paletteHexInput').value = item.hex;
+      document.getElementById('paletteNameInput').value = item.name;
+      document.getElementById('btnSavePaletteColor').textContent = 'Salvar alteração';
+      document.getElementById('btnCancelPaletteEdit').classList.remove('hidden');
+    }
+
+    function cancelPaletteEdit() {
+      editingPaletteId = null;
+      document.getElementById('btnSavePaletteColor').textContent = '+ Adicionar cor à paleta';
+      document.getElementById('btnCancelPaletteEdit').classList.add('hidden');
+      document.getElementById('paletteNameInput').value = '';
+    }
+
+    function deletePaletteColor(id) {
+      customPalette = customPalette.filter(c => c.id !== id);
+      if (editingPaletteId === id) cancelPaletteEdit();
+      saveSettings({ customPalette });
+      renderCustomPalette();
+      showToast('Cor removida da paleta.', '🗑️');
+    }
+
+    function applyPaletteColorAs(target, hex, name) {
+      if (target === 'primary') { applyThemeCSS(hex, null, null); saveSettings({ primary: hex }); showToast(`${name} aplicada como Primária!`, '🎨'); }
+      if (target === 'accent') { applyThemeCSS(null, hex, null); saveSettings({ accent: hex }); showToast(`${name} aplicada como Destaque!`, '✨'); }
+      if (target === 'header') { applyThemeCSS(null, null, hex); saveSettings({ headerBg: hex }); showToast(`${name} aplicada no Cabeçalho!`, '🖌️'); }
+    }
+
+    function resetCustomPalette() {
+      customPalette = [...DEFAULT_PALETTE];
+      cancelPaletteEdit();
+      saveSettings({ customPalette });
+      renderCustomPalette();
+      showToast('Paleta restaurada para o padrão.', '↺');
+    }
+
+    function renderCustomPalette() {
+      const list = document.getElementById('customPaletteList');
+      if (!list) return;
+      if (!customPalette.length) {
+        list.innerHTML = `<p class="text-[11px] text-slate-400">Nenhuma cor salva ainda.</p>`;
+        return;
+      }
+
+      list.innerHTML = customPalette.map(c => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-full border border-slate-300 shrink-0" style="background-color:${c.hex};"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-800 truncate max-w-[110px]">${c.name}</div>
+              <div class="text-[10px] font-mono text-slate-400">${c.hex}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            <button onclick="applyPaletteColorAs('primary', '${c.hex}', '${c.name.replace(/'/g, '')}')" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg">Primária</button>
+            <button onclick="applyPaletteColorAs('accent', '${c.hex}', '${c.name.replace(/'/g, '')}')" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg">Destaque</button>
+            <button onclick="applyPaletteColorAs('header', '${c.hex}', '${c.name.replace(/'/g, '')}')" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg">Cabeçalho</button>
+            <button onclick="editPaletteColor('${c.id}')" title="Editar" class="text-[11px] text-slate-500 hover:text-sky-600 px-1.5 py-1">✎</button>
+            <button onclick="deletePaletteColor('${c.id}')" title="Excluir" class="text-[11px] text-slate-500 hover:text-rose-600 px-1.5 py-1">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function extractColorsFromLogo() {
+      const img = document.getElementById('headerLogoImg');
+      if (!img || !img.src || img.classList.contains('hidden')) {
+        showToast('Envie sua logo primeiro para extrair as cores.', '⚠️');
+        return;
+      }
+      try {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const size = 64;
+        canvas.width = size;
+        canvas.height = size;
+        ctx.drawImage(img, 0, 0, size, size);
+        const pixels = ctx.getImageData(0, 0, size, size).data;
+
+        const counts = {};
+        for (let i = 0; i < pixels.length; i += 4) {
+          const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], a = pixels[i + 3];
+          if (a < 180) continue;
+          const qr = Math.round(r / 24) * 24;
+          const qg = Math.round(g / 24) * 24;
+          const qb = Math.round(b / 24) * 24;
+          if (qr > 240 && qg > 240 && qb > 240) continue;
+          if (qr < 20 && qg < 20 && qb < 20) continue;
+          const hex = '#' + [qr, qg, qb].map(v => Math.min(255, v).toString(16).padStart(2, '0')).join('').toUpperCase();
+          counts[hex] = (counts[hex] || 0) + 1;
+        }
+
+        const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]);
+        if (!top.length) {
+          showToast('Não encontrei cores marcantes na logo.', '⚠️');
+          return;
+        }
+
+        let added = 0;
+        top.forEach((hex, idx) => {
+          if (!customPalette.some(c => c.hex.toUpperCase() === hex)) {
+            customPalette.push({ id: 'lg_' + Date.now() + '_' + idx, name: `Logo ${idx + 1}`, hex });
+            added++;
+          }
+        });
+        saveSettings({ customPalette });
+        renderCustomPalette();
+        showToast(added ? `${added} cor(es) extraída(s) da logo!` : 'Essas cores já estavam salvas.', '🪄');
+      } catch (e) {
+        showToast('Erro ao ler pixels da logo.', '❌');
+      }
+    }
+
+    function resetFullAppTheme() {
+      localStorage.removeItem(STORAGE_KEY);
+      labelsData = DEFAULT_LABELS.map(l => ({ ...l }));
+      customPalette = [...DEFAULT_PALETTE];
+      applyThemeCSS('#9333EA', '#EC4899', '#FFFFFF', '#f8f5ff');
+      document.getElementById('brandNameInput').value = '';
+      document.getElementById('brandSubInput').value = '';
+      document.getElementById('logoSizeInput').value = 40;
+      setHeaderLogoVisual('');
+      updateBrandSettings();
+      renderCustomPalette();
+      renderStep2();
+      renderStep3();
+      showToast('Configurações restauradas!', '↺');
+    }
+
+    function initApp() {
+      const saved = getSavedSettings();
+      if (Array.isArray(saved.labelsData) && saved.labelsData.length) {
+        labelsData = saved.labelsData;
+      }
+      if (Array.isArray(saved.customPalette)) customPalette = saved.customPalette;
+      if (saved.primary || saved.accent || saved.headerBg || saved.appBg) {
+        applyThemeCSS(saved.primary, saved.accent, saved.headerBg, saved.appBg);
+      }
+      if (saved.brandName) {
+        document.getElementById('brandNameInput').value = saved.brandName;
+        document.getElementById('headerBrandName').textContent = saved.brandName;
+      }
+      if (saved.brandSub) {
+        document.getElementById('brandSubInput').value = saved.brandSub;
+        document.getElementById('headerBrandSub').textContent = saved.brandSub;
+      }
+      if (saved.logoSize) {
+        document.getElementById('logoSizeInput').value = saved.logoSize;
+        document.getElementById('logoSizeVal').textContent = saved.logoSize + 'px';
+        const wrap = document.getElementById('headerLogoWrap');
+        wrap.style.width = saved.logoSize + 'px';
+        wrap.style.height = saved.logoSize + 'px';
+      }
+      if (saved.logoData) setHeaderLogoVisual(saved.logoData);
+
+      renderLivePreview();
+      renderCustomPalette();
+    }
+
+    // Expose inline-handler functions globally for sandboxed/iframe event dispatch
+    window.goToStep = goToStep;
+    window.openSettingsModal = openSettingsModal;
+    window.closeSettingsModal = closeSettingsModal;
+    window.openCustomSizeModal = openCustomSizeModal;
+    window.closeCustomSizeModal = closeCustomSizeModal;
+    window.setCustomShape = setCustomShape;
+    window.saveCustomSize = saveCustomSize;
+    window.deleteCustomSize = deleteCustomSize;
+    window.moveLabel = moveLabel;
+    window.changeQty = changeQty;
+    window.fillSheetWith = fillSheetWith;
+    window.applyPackage = applyPackage;
+    window.downloadLabelPNG = downloadLabelPNG;
+    window.setPrintGap = setPrintGap;
+    window.syncState = syncState;
+    window.setTextAlign = setTextAlign;
+    window.setVerticalAlign = setVerticalAlign;
+    window.resetTextPosition = resetTextPosition;
+    window.resetAllText = resetAllText;
+    window.handleBgUpload = handleBgUpload;
+    window.removeBgImage = removeBgImage;
+    window.handleOverlayUpload = handleOverlayUpload;
+    window.removeOverlayPng = removeOverlayPng;
+    window.generateMascotAI = generateMascotAI;
+    window.applyThemePreset = applyThemePreset;
+    window.applyManualThemeFromPickers = applyManualThemeFromPickers;
+    window.applyManualThemeFromHex = applyManualThemeFromHex;
+    window.updateBrandSettings = updateBrandSettings;
+    window.handleLogoUpload = handleLogoUpload;
+    window.removeBrandLogo = removeBrandLogo;
+    window.syncPaletteHex = syncPaletteHex;
+    window.syncPalettePicker = syncPalettePicker;
+    window.savePaletteColor = savePaletteColor;
+    window.editPaletteColor = editPaletteColor;
+    window.cancelPaletteEdit = cancelPaletteEdit;
+    window.deletePaletteColor = deletePaletteColor;
+    window.applyPaletteColorAs = applyPaletteColorAs;
+    window.resetCustomPalette = resetCustomPalette;
+    window.extractColorsFromLogo = extractColorsFromLogo;
+    window.resetFullAppTheme = resetFullAppTheme;
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
