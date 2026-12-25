@@ -352,14 +352,14 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
             <div>
               <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                <span>Deslocamento X</span>
+                <span>Deslocamento X (Geral)</span>
                 <span id="offsetXVal">0%</span>
               </label>
               <input id="inputOffsetX" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
             </div>
             <div>
               <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                <span>Deslocamento Y</span>
+                <span>Deslocamento Y (Geral)</span>
                 <span id="offsetYVal">0%</span>
               </label>
               <input id="inputOffsetY" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
@@ -370,6 +370,37 @@
                 <span id="lineHeightVal">1.10</span>
               </label>
               <input id="inputLineHeight" type="range" min="0.8" max="1.8" step="0.05" value="1.1" oninput="syncState()" class="w-full accent-purple-600" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
+            <div>
+              <label class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                <span>Nome X</span>
+                <span id="nameOffsetXVal">0%</span>
+              </label>
+              <input id="inputNameOffsetX" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <label class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                <span>Nome Y</span>
+                <span id="nameOffsetYVal">0%</span>
+              </label>
+              <input id="inputNameOffsetY" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <label class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                <span>Dados X</span>
+                <span id="metaOffsetXVal">0%</span>
+              </label>
+              <input id="inputMetaOffsetX" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <label class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                <span>Dados Y</span>
+                <span id="metaOffsetYVal">0%</span>
+              </label>
+              <input id="inputMetaOffsetY" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
             </div>
           </div>
         </div>
@@ -451,6 +482,74 @@
 
           <div id="decorLayersList" class="space-y-2"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= ETAPA 2: VISUALIZE E AJUSTE ================= -->
+    <section id="step-2" class="no-print hidden space-y-5">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">2. Visualize, Reorganize e Ajuste os Tamanhos</h2>
+          <p class="text-xs text-slate-500">Use <strong>↑ / ↓</strong> para mudar a ordem, crie tamanhos manuais em centímetros ou baixe cada etiqueta em PNG.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openCustomSizeModal()" class="bg-accent hover:opacity-90 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+            + Criar tamanho manual
+          </button>
+          <button onclick="goToStep(3)" class="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+            Ir para Folha A4 →
+          </button>
+        </div>
+      </div>
+
+      <div id="step2Grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ================= ETAPA 3: IMPRIMA A4 ================= -->
+    <section id="step-3" class="space-y-5">
+      <div class="no-print grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">3. Montagem da Folha A4</h2>
+            <p class="text-xs text-slate-500">Escolha um pacote pronto, ajuste quantidades ou reordene as etiquetas.</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="applyPackage('basic')" class="py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700">Pacote Básico</button>
+            <button onclick="applyPackage('standard')" class="py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700">Pacote Médio</button>
+            <button onclick="applyPackage('complete')" class="py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700">Pacote Completo</button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Espaçamento para corte</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="gap-with" onclick="setPrintGap(true)" class="py-2 px-3 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary">✂ Com espaço</button>
+              <button id="gap-without" onclick="setPrintGap(false)" class="py-2 px-3 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">📏 Sem espaço</button>
+            </div>
+          </div>
+
+          <div id="step3List" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+            <button onclick="saveCurrentProjectToHistory()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-3 rounded-2xl transition">
+              💾 Salvar no Histórico
+            </button>
+            <button onclick="window.print()" class="bg-primary hover:bg-primary-hover text-white text-xs font-bold py-3 rounded-2xl shadow-md transition">
+              🖨️ Imprimir Folha A4
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 a4-scale-wrapper">
+          <div class="a4-sheet">
+            <div id="a4Grid" class="a4-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Versão visível apenas na impressão -->
+      <div class="hidden print:block a4-sheet">
+        <div id="a4GridPrint" class="a4-grid"></div>
       </div>
     </section>
 
@@ -716,6 +815,10 @@
       verticalAlign: 'center',
       offsetX: 0,
       offsetY: 0,
+      nameOffsetX: 0,
+      nameOffsetY: 0,
+      metaOffsetX: 0,
+      metaOffsetY: 0,
       lineHeight: 1.1,
       bgImage: '',
       overlayColor: '#ffffff',
@@ -852,6 +955,10 @@
       document.getElementById('inputStrokeWidth').value = state.strokeWidth ?? 2;
       document.getElementById('inputOffsetX').value = state.offsetX ?? 0;
       document.getElementById('inputOffsetY').value = state.offsetY ?? 0;
+      document.getElementById('inputNameOffsetX').value = state.nameOffsetX ?? 0;
+      document.getElementById('inputNameOffsetY').value = state.nameOffsetY ?? 0;
+      document.getElementById('inputMetaOffsetX').value = state.metaOffsetX ?? 0;
+      document.getElementById('inputMetaOffsetY').value = state.metaOffsetY ?? 0;
       document.getElementById('inputLineHeight').value = state.lineHeight ?? 1.1;
       document.getElementById('inputOverlayColor').value = state.overlayColor || '#ffffff';
       document.getElementById('inputOverlayOpacity').value = state.overlayOpacity ?? 25;
@@ -1023,7 +1130,10 @@
       const fullName = [state.firstName, state.lastName].filter(Boolean).join(' ') || 'Nome do Aluno';
       const decorHTML = (state.decorLayers || []).map((layer, i) => {
         const z = 1.2 + i * 0.1;
-        const pos = `position:absolute;left:${layer.x}%;top:${layer.y}%;transform:translate(-50%,-50%) scale(${layer.scale});opacity:${layer.opacity / 100};z-index:${z};pointer-events:none;`;
+        const flipX = layer.flipX ? -1 : 1;
+        const flipY = layer.flipY ? -1 : 1;
+        const rot = layer.rotate || 0;
+        const pos = `position:absolute;left:${layer.x}%;top:${layer.y}%;transform:translate(-50%,-50%) rotate(${rot}deg) scale(${layer.scale * flipX},${layer.scale * flipY});opacity:${layer.opacity / 100};z-index:${z};pointer-events:none;`;
         if (layer.type === 'image' && layer.src) {
           return `<img src="${layer.src}" alt="" style="${pos}max-width:45%;max-height:45%;object-fit:contain;" />`;
         }
@@ -1043,11 +1153,15 @@
         ${decorHTML}
         ${state.overlayPng ? `<img src="${state.overlayPng}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1.9;" />` : ''}
         <div style="position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;justify-content:${state.verticalAlign};align-items:${alignItemsMap[state.textAlign]};text-align:${state.textAlign};padding:${isMicro ? '1px 4px' : '4% 6%'};box-sizing:border-box;transform:translate(${state.offsetX}%, ${state.offsetY}%);line-height:${state.lineHeight};font-family:${state.font};color:${state.textColor};-webkit-text-stroke:${strokeCss};paint-order:stroke fill;">
-          <div style="font-weight:800;font-size:${isMicro ? '6px' : nameFontSize + 'px'};word-break:break-word;">${isMicro ? fullName : (state.firstName || 'Nome')}</div>
-          ${!isMicro && state.lastName ? `<div style="font-weight:800;font-size:${(nameFontSize * 0.72).toFixed(1)}px;">${state.lastName}</div>` : ''}
-          ${!isMicro && !isTiny && state.school ? `<div style="font-weight:700;font-size:${subFontSize.toFixed(1)}px;margin-top:2px;">${state.school}</div>` : ''}
-          ${!isMicro && !isTiny && state.grade ? `<div style="font-weight:700;font-size:${(subFontSize * 0.92).toFixed(1)}px;">${state.grade}</div>` : ''}
-          ${!isMicro && !isTiny && state.extra ? `<div style="font-weight:600;font-size:${(subFontSize * 0.8).toFixed(1)}px;">${state.extra}</div>` : ''}
+          <div style="transform:translate(${state.nameOffsetX}%, ${state.nameOffsetY}%);">
+            <div style="font-weight:800;font-size:${isMicro ? '6px' : nameFontSize + 'px'};word-break:break-word;">${isMicro ? fullName : (state.firstName || 'Nome')}</div>
+            ${!isMicro && state.lastName ? `<div style="font-weight:800;font-size:${(nameFontSize * 0.72).toFixed(1)}px;">${state.lastName}</div>` : ''}
+          </div>
+          <div style="transform:translate(${state.metaOffsetX}%, ${state.metaOffsetY}%);">
+            ${!isMicro && !isTiny && state.school ? `<div style="font-weight:700;font-size:${subFontSize.toFixed(1)}px;margin-top:2px;">${state.school}</div>` : ''}
+            ${!isMicro && !isTiny && state.grade ? `<div style="font-weight:700;font-size:${(subFontSize * 0.92).toFixed(1)}px;">${state.grade}</div>` : ''}
+            ${!isMicro && !isTiny && state.extra ? `<div style="font-weight:600;font-size:${(subFontSize * 0.8).toFixed(1)}px;">${state.extra}</div>` : ''}
+          </div>
         </div>
       `;
     }
@@ -1131,6 +1245,9 @@
         x: 50,
         y: 50,
         scale: 1,
+        rotate: 0,
+        flipX: false,
+        flipY: false,
         opacity: 90
       });
       renderDecorLayers();
@@ -1151,6 +1268,9 @@
           x: 50,
           y: 50,
           scale: 1,
+          rotate: 0,
+          flipX: false,
+          flipY: false,
           opacity: 95
         });
         renderDecorLayers();
@@ -1174,7 +1294,17 @@
     function updateDecorLayer(id, prop, val) {
       const layer = state.decorLayers.find(l => l.id === id);
       if (!layer) return;
-      layer[prop] = (prop === 'color') ? val : Number(val);
+      if (prop === 'color') layer.color = val;
+      else if (prop === 'flipX' || prop === 'flipY') layer[prop] = Boolean(val);
+      else layer[prop] = Number(val);
+      renderLivePreview();
+    }
+
+    function toggleDecorFlip(id, axis) {
+      const layer = state.decorLayers.find(l => l.id === id);
+      if (!layer) return;
+      layer[axis] = !layer[axis];
+      renderDecorLayers();
       renderLivePreview();
     }
 
@@ -1197,14 +1327,17 @@
             <span class="text-xs font-extrabold text-slate-800 truncate">${idx + 1}. ${l.label}</span>
             <div class="flex items-center gap-1">
               ${l.type === 'preset' ? `<input type="color" value="${l.color || '#f59e0b'}" oninput="updateDecorLayer('${l.id}','color',this.value)" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" />` : ''}
+              <button type="button" onclick="toggleDecorFlip('${l.id}','flipX')" class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${l.flipX ? 'bg-primary text-white border-primary' : 'bg-white text-slate-700'}" title="Inverter horizontal">↔</button>
+              <button type="button" onclick="toggleDecorFlip('${l.id}','flipY')" class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${l.flipY ? 'bg-primary text-white border-primary' : 'bg-white text-slate-700'}" title="Inverter vertical">↕</button>
               <button type="button" onclick="moveDecorLayer(${idx},-1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-white border text-[11px] font-bold disabled:opacity-30">↑</button>
               <button type="button" onclick="moveDecorLayer(${idx},1)" ${idx === state.decorLayers.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-white border text-[11px] font-bold disabled:opacity-30">↓</button>
               <button type="button" onclick="removeDecorLayer('${l.id}')" class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[11px] font-bold">×</button>
             </div>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-semibold text-slate-600">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px] font-semibold text-slate-600">
             <label>X ${l.x}%<input type="range" min="5" max="95" value="${l.x}" oninput="updateDecorLayer('${l.id}','x',this.value)" class="w-full accent-purple-600" /></label>
             <label>Y ${l.y}%<input type="range" min="5" max="95" value="${l.y}" oninput="updateDecorLayer('${l.id}','y',this.value)" class="w-full accent-purple-600" /></label>
+            <label>Girar ${l.rotate || 0}°<input type="range" min="-180" max="180" value="${l.rotate || 0}" oninput="updateDecorLayer('${l.id}','rotate',this.value);renderDecorLayers();" class="w-full accent-purple-600" /></label>
             <label>Tam ${l.scale}x<input type="range" min="0.4" max="2.5" step="0.1" value="${l.scale}" oninput="updateDecorLayer('${l.id}','scale',this.value)" class="w-full accent-purple-600" /></label>
             <label>Opac ${l.opacity}%<input type="range" min="10" max="100" value="${l.opacity}" oninput="updateDecorLayer('${l.id}','opacity',this.value)" class="w-full accent-purple-600" /></label>
           </div>
@@ -1227,6 +1360,10 @@
       state.strokeWidth = Number(document.getElementById('inputStrokeWidth').value);
       state.offsetX = Number(document.getElementById('inputOffsetX').value);
       state.offsetY = Number(document.getElementById('inputOffsetY').value);
+      state.nameOffsetX = Number(document.getElementById('inputNameOffsetX').value);
+      state.nameOffsetY = Number(document.getElementById('inputNameOffsetY').value);
+      state.metaOffsetX = Number(document.getElementById('inputMetaOffsetX').value);
+      state.metaOffsetY = Number(document.getElementById('inputMetaOffsetY').value);
       state.lineHeight = Number(document.getElementById('inputLineHeight').value);
       state.overlayColor = document.getElementById('inputOverlayColor').value;
       state.overlayOpacity = Number(document.getElementById('inputOverlayOpacity').value);
@@ -1237,6 +1374,10 @@
       document.getElementById('strokeWidthVal').textContent = state.strokeWidth + 'px';
       document.getElementById('offsetXVal').textContent = state.offsetX + '%';
       document.getElementById('offsetYVal').textContent = state.offsetY + '%';
+      document.getElementById('nameOffsetXVal').textContent = state.nameOffsetX + '%';
+      document.getElementById('nameOffsetYVal').textContent = state.nameOffsetY + '%';
+      document.getElementById('metaOffsetXVal').textContent = state.metaOffsetX + '%';
+      document.getElementById('metaOffsetYVal').textContent = state.metaOffsetY + '%';
       document.getElementById('lineHeightVal').textContent = state.lineHeight.toFixed(2);
       document.getElementById('overlayOpacityVal').textContent = state.overlayOpacity + '%';
 
@@ -1274,6 +1415,10 @@
     function resetTextPosition() {
       document.getElementById('inputOffsetX').value = 0;
       document.getElementById('inputOffsetY').value = 0;
+      document.getElementById('inputNameOffsetX').value = 0;
+      document.getElementById('inputNameOffsetY').value = 0;
+      document.getElementById('inputMetaOffsetX').value = 0;
+      document.getElementById('inputMetaOffsetY').value = 0;
       document.getElementById('inputLineHeight').value = 1.1;
       setTextAlign('center');
       setVerticalAlign('center');
@@ -1725,8 +1870,10 @@
 
     function renderA4Sheet() {
       const grid = document.getElementById('a4Grid');
+      const printGrid = document.getElementById('a4GridPrint');
       if (!grid) return;
       grid.style.gap = state.printGap ? '2mm' : '0mm';
+      if (printGrid) printGrid.style.gap = state.printGap ? '2mm' : '0mm';
 
       let html = '';
       labelsData.forEach(lbl => {
@@ -1737,6 +1884,11 @@
             </div>
           `;
         }
+      });
+      const content = html || `<div class="w-full py-20 text-center text-sm text-slate-400 font-semibold">Adicione quantidades acima para montar a folha A4.</div>`;
+      grid.innerHTML = content;
+      if (printGrid) printGrid.innerHTML = content;
+    }
       });
       grid.innerHTML = html || `<div class="w-full py-20 text-center text-sm text-slate-400 font-semibold">Adicione quantidades acima para montar a folha A4.</div>`;
     }
@@ -2052,6 +2204,7 @@
     window.handleDecorImageUpload = handleDecorImageUpload;
     window.moveDecorLayer = moveDecorLayer;
     window.updateDecorLayer = updateDecorLayer;
+    window.toggleDecorFlip = toggleDecorFlip;
     window.removeDecorLayer = removeDecorLayer;
     window.fillSheetWith = fillSheetWith;
     window.applyPackage = applyPackage;
