@@ -4,2254 +4,1396 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Criador de Etiquetas Escolares A4</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&family=Pacifico&family=Bubblegum+Sans&family=Baloo+2:wght@600;700;800&family=Comic+Neue:wght@700&display=swap" rel="stylesheet" />
-
+  <link id="googleFontsLink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@500;700;800&family=Pacifico&display=swap" />
   <style>
     :root {
-      --color-primary: #9333ea;
-      --color-primary-hover: #7e22ce;
-      --color-primary-light: #f3e8ff;
-      --color-accent: #ec4899;
-      --color-header-bg: #ffffff;
+      --app-primary: #9333ea;
+      --app-primary-light: #f3e8ff;
+      --app-accent: #ec4899;
+      --app-header-bg: #ffffff;
       --app-bg: #f8f5ff;
-      --app-bg-dot: #e9d8fd;
     }
-
     body {
-      font-family: 'Inter', sans-serif;
       background-color: var(--app-bg);
-      background-image: radial-gradient(var(--app-bg-dot) 1px, transparent 1px);
-      background-size: 20px 20px;
-      color: #1e293b;
+      background-image: radial-gradient(color-mix(in srgb, var(--app-primary) 14%, transparent) 1px, transparent 1px);
+      background-size: 18px 18px;
+      font-family: 'Nunito', sans-serif;
     }
-
-    .bg-primary { background-color: var(--color-primary) !important; }
-    .hover\:bg-primary-hover:hover { background-color: var(--color-primary-hover) !important; }
-    .bg-primary-light { background-color: var(--color-primary-light) !important; }
-    .bg-accent { background-color: var(--color-accent) !important; }
-    .bg-header { background-color: var(--color-header-bg) !important; }
-    .text-primary { color: var(--color-primary) !important; }
-    .text-accent { color: var(--color-accent) !important; }
-    .border-primary { border-color: var(--color-primary) !important; }
-    .border-accent { border-color: var(--color-accent) !important; }
-
-    /* Folha A4 na tela */
+    .text-primary { color: var(--app-primary); }
+    .bg-primary { background-color: var(--app-primary); }
+    .bg-primary-light { background-color: var(--app-primary-light); }
+    .border-primary { border-color: var(--app-primary); }
+    .text-accent { color: var(--app-accent); }
+    .bg-accent { background-color: var(--app-accent); }
+    .label-shadow-stroke {
+      paint-order: stroke fill;
+      stroke-linejoin: round;
+    }
+    .drag-target {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .drag-target:active {
+      cursor: grabbing;
+    }
+    .drag-selected {
+      outline: 2px dashed var(--app-accent);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
     .a4-sheet {
       width: 210mm;
       min-height: 297mm;
       background: #ffffff;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
-      padding: 6mm;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.14);
+      padding: 8mm;
       box-sizing: border-box;
-      margin: 0 auto;
-      position: relative;
-    }
-
-    .a4-grid {
       display: flex;
       flex-wrap: wrap;
       align-content: flex-start;
-      justify-content: center;
-      width: 100%;
     }
-
-    .a4-scale-wrapper {
-      overflow-x: auto;
-      padding: 12px 4px 28px;
-    }
-
-    /* Etiqueta base */
-    .label-box {
-      position: relative;
-      overflow: hidden;
-      background-color: #ffffff;
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      box-sizing: border-box;
-      user-select: none;
-    }
-
-    .label-round {
-      border-radius: 9999px;
-    }
-
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
-
-    /* Regras exatas de impressão A4 */
-    @page {
-      size: A4 portrait;
-      margin: 0;
-    }
-
     @media print {
-      body {
-        background: #ffffff !important;
-        background-image: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      #step-3 {
-        display: block !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .a4-scale-wrapper {
-        padding: 0 !important;
-        margin: 0 !important;
-        overflow: visible !important;
-      }
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
       .a4-sheet {
         box-shadow: none !important;
         margin: 0 !important;
-        width: 210mm !important;
-        height: 297mm !important;
-        min-height: 297mm !important;
-        padding: 5mm !important;
-        page-break-after: avoid;
+        padding: 6mm !important;
+        width: 210mm;
+        min-height: 297mm;
       }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- TOAST DE NOTIFICAÇÃO -->
-  <div id="toast" class="no-print fixed bottom-5 right-5 z-[120] hidden items-center gap-2 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl transition-all">
-    <span id="toastIcon">✅</span>
-    <span id="toastMsg">Salvo com sucesso!</span>
+<body class="min-h-screen text-slate-800">
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white text-sm font-bold px-4 py-3 rounded-2xl shadow-xl no-print">
+    <span id="toastIcon">✨</span>
+    <span id="toastMsg">Pronto!</span>
   </div>
 
-  <!-- CABEÇALHO COMPACTO E FIXO NO TOPO -->
-  <header class="no-print sticky top-0 z-40 bg-header border-b border-slate-200/80 shadow-sm backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-      <!-- Marca / Logo -->
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="headerLogoWrap" class="flex items-center justify-center rounded-xl overflow-hidden bg-primary text-white font-black text-sm shrink-0 shadow-sm" style="width: 40px; height: 40px;">
-            <img id="headerLogoImg" src="" alt="Logo" class="hidden w-full h-full object-contain bg-white" />
-            <span id="headerLogoFallback">EE</span>
-          </div>
-          <div class="min-w-0">
-            <h1 id="headerBrandName" class="text-sm sm:text-base font-extrabold text-slate-900 truncate leading-tight">Criador de Etiquetas Escolares A4</h1>
-            <p id="headerBrandSub" class="text-[11px] font-medium text-slate-500 truncate">Personalize, gere mascotes com IA e imprima em tamanho real</p>
-          </div>
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 backdrop-blur no-print" style="background-color: var(--app-header-bg);">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="headerLogoWrap" class="w-10 h-10 rounded-2xl bg-primary-light flex items-center justify-center overflow-hidden border border-slate-200 shrink-0">
+          <img id="headerLogoImg" src="" alt="Logo" class="hidden w-full h-full object-contain" />
+          <span id="headerLogoFallback" class="text-lg">🏷️</span>
         </div>
-
-        <!-- Botão Personalizar App (Mobile) -->
-        <button onclick="openSettingsModal()" class="lg:hidden inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm shrink-0 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18 1.5 1.5 0 001.5-1.5c0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-1a1.5 1.5 0 011.5-1.5H16a5 5 0 005-5c0-4.42-4.03-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg>
-          Personalizar
-        </button>
+        <div class="min-w-0">
+          <h1 id="headerBrandName" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Criador de Etiquetas Escolares A4</h1>
+          <p id="headerBrandSub" class="text-xs text-slate-500 truncate">Personalize, gere mascotes com IA e imprima em tamanho real</p>
+        </div>
       </div>
 
-      <!-- Navegação em 3 etapas + Histórico + Botão Personalizar App (Desktop) -->
-      <div class="flex items-center justify-between lg:justify-end gap-2">
-        <nav class="flex items-center bg-slate-100/90 p-1 rounded-2xl border border-slate-200 w-full sm:w-auto overflow-x-auto">
-          <button id="nav-step-1" onclick="goToStep(1)" class="flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition bg-primary text-white shadow-sm">
-            1. Crie
-          </button>
-          <button id="nav-step-2" onclick="goToStep(2)" class="flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
-            2. Visualize e ajuste
-          </button>
-          <button id="nav-step-3" onclick="goToStep(3)" class="flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
-            3. Imprima A4
-          </button>
-          <button id="nav-step-4" onclick="goToStep(4)" class="flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
-            Histórico <span id="historyCountBadge" class="ml-1 inline-flex items-center justify-center px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-700">0</span>
+      <div class="flex items-center gap-2 flex-wrap">
+        <nav class="flex items-center bg-slate-100 p-1 rounded-2xl text-xs sm:text-sm font-bold">
+          <button id="nav-1" onclick="goToStep(1)" class="px-3 py-1.5 rounded-xl bg-white text-primary shadow-xs">1. Crie</button>
+          <button id="nav-2" onclick="goToStep(2)" class="px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900">2. Ajustar</button>
+          <button id="nav-3" onclick="goToStep(3)" class="px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900">3. Imprimir A4</button>
+          <button id="nav-history" onclick="goToStep('history')" class="px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 flex items-center gap-1">
+            Histórico <span id="historyCountBadge" class="px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700 text-[10px]">0</span>
           </button>
         </nav>
-
-        <button onclick="openSettingsModal()" class="hidden lg:inline-flex items-center gap-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl shadow-sm shrink-0 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 100 18 1.5 1.5 0 001.5-1.5c0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-1a1.5 1.5 0 011.5-1.5H16a5 5 0 005-5c0-4.42-4.03-8-9-8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg>
-          Personalizar App
+        <button onclick="openSettingsModal()" class="px-3.5 py-2 rounded-2xl bg-accent text-white text-xs sm:text-sm font-extrabold shadow hover:opacity-95">
+          🎨 Personalizar App
         </button>
       </div>
     </div>
   </header>
 
-  <!-- CONTEÚDO PRINCIPAL -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
-
-    <!-- ================= ETAPA 1: CRIE ================= -->
-    <section id="step-1" class="no-print grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Coluna Esquerda: Prévia ao Vivo Fixa -->
-      <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5">
-          <div class="flex items-center justify-between mb-3">
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <!-- STEP 1 -->
+    <section id="step-1" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Prévia ao vivo -->
+      <div class="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
             <div>
-              <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-primary bg-primary-light px-2 py-0.5 rounded-full">Prévia ao vivo</span>
-              <h2 class="text-sm font-extrabold text-slate-900 mt-1">Etiqueta Modelo (6,1 × 9,17 cm)</h2>
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-primary-light text-primary">Prévia ao vivo</span>
+              <h2 class="text-sm font-extrabold text-slate-800 mt-1">Etiqueta Modelo (6,1 × 9,17 cm)</h2>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="saveCurrentProjectToHistory()" class="text-[11px] font-bold text-primary hover:underline">Salvar no histórico</button>
-              <button onclick="resetAllText()" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 transition">Limpar</button>
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <button onclick="saveCurrentToHistory()" class="text-primary hover:underline">Salvar</button>
+              <button onclick="clearFormFields()" class="text-slate-400 hover:text-rose-600">Limpar</button>
             </div>
           </div>
 
-          <div class="bg-slate-100 rounded-2xl p-4 sm:p-6 flex items-center justify-center border border-dashed border-slate-300 min-h-[240px]">
-            <div id="livePreviewBox" class="label-box shadow-md border-2 border-primary rounded-xl" style="width: 300px; height: 200px;"></div>
+          <div class="bg-slate-100/90 border border-dashed border-slate-300 rounded-2xl p-4 flex items-center justify-center min-h-[220px]">
+            <div id="livePreviewCanvas" class="relative w-full max-w-[270px] aspect-[9.17/6.1] rounded-2xl overflow-hidden border-2 border-primary shadow-md bg-white"></div>
           </div>
 
-          <p class="text-[11px] text-slate-500 text-center mt-3">
-            Todas as alterações de texto, fonte, alinhamento, fundo e camada transparente são aplicadas em todos os tamanhos (padrão e manuais).
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-600">
+            <div class="flex items-center gap-1 flex-wrap" id="dragModeButtons">
+              <button type="button" onclick="setDragTarget('name')" data-drag="name" class="px-2.5 py-1 rounded-lg bg-primary text-white">Arrastar: Nome</button>
+              <button type="button" onclick="setDragTarget('meta')" data-drag="meta" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Dados</button>
+              <button type="button" onclick="setDragTarget('decor')" data-drag="decor" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Camada</button>
+            </div>
+            <span class="text-[10px] text-slate-400">Arraste direto na etiqueta</span>
+          </div>
+
+          <p class="text-[11px] text-slate-500 mt-2 text-center">
+            Todas as alterações de texto, fonte, alinhamento, camadas e fundo são aplicadas em todos os tamanhos.
           </p>
 
-          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button onclick="saveCurrentProjectToHistory()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-2xl shadow-sm transition">
+          <div class="grid grid-cols-2 gap-2 mt-4">
+            <button onclick="saveCurrentToHistory()" class="py-2.5 px-3 rounded-2xl bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-800">
               💾 Salvar no Histórico
             </button>
-            <button onclick="goToStep(2)" class="bg-primary hover:bg-primary-hover text-white font-bold text-xs py-3 rounded-2xl shadow-md transition flex items-center justify-center gap-1.5">
-              Próximo: Ajustar
-              <span>→</span>
+            <button onclick="goToStep(2)" class="py-2.5 px-3 rounded-2xl bg-primary text-white text-xs font-extrabold hover:opacity-95">
+              Próximo: Ajustar →
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Coluna Direita: Controles -->
-      <div class="lg:col-span-7 space-y-4">
-        <!-- Bloco 1: Dados do Aluno -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
-          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-primary-light text-primary flex items-center justify-center text-xs font-black">1</span>
-            Dados da Criança
-          </h3>
+      <!-- Controles -->
+      <div class="lg:col-span-8 space-y-5">
+        <!-- 1. Dados -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-primary-light text-primary font-extrabold text-xs flex items-center justify-center">1</span>
+            <h3 class="font-extrabold text-slate-900">Dados da Criança</h3>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nome da criança</label>
-              <input id="inputFirstName" type="text" value="Davi" oninput="syncState()" placeholder="Ex: Davi" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nome da criança</label>
+              <input id="childName" type="text" value="Davi" oninput="syncState()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:border-primary" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Sobrenome</label>
-              <input id="inputLastName" type="text" value="Miguel" oninput="syncState()" placeholder="Ex: Miguel" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">Sobrenome</label>
+              <input id="childSurname" type="text" value="Miguel" oninput="syncState()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:border-primary" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Escola</label>
-              <input id="inputSchool" type="text" value="Colégio SESC" oninput="syncState()" placeholder="Ex: Colégio SESC" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">Escola</label>
+              <input id="schoolName" type="text" value="Colégio SESC" oninput="syncState()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:border-primary" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Série / Turma</label>
-              <input id="inputGrade" type="text" value="Grupo 2" oninput="syncState()" placeholder="Ex: 1º Ano A" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">Série / Turma</label>
+              <input id="className" type="text" value="Grupo 2" oninput="syncState()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:border-primary" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Outro texto (opcional)</label>
-              <input id="inputExtra" type="text" value="" oninput="syncState()" placeholder="Ex: Prof.ª Ana • Período Manhã • Tel: (11) 99999-9999" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">Outro texto (opcional)</label>
+              <input id="extraText" type="text" placeholder="Ex: Prof.ª Ana • Período Manhã • Tel: (11) 99999-9999" oninput="syncState()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:border-primary" />
             </div>
           </div>
         </div>
 
-        <!-- Bloco 2: Tipografia e Contorno -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+        <!-- 2. Tipografia -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-primary-light text-primary flex items-center justify-center text-xs font-black">2</span>
-              Tipografia e Estilo do Texto
-            </h3>
-            <label class="cursor-pointer text-[11px] font-bold text-primary hover:underline">
-              + Adicionar fonte
-              <input type="file" accept=".ttf,.otf,.woff,.woff2,font/*" class="hidden" onchange="handleFontFileUpload(event)" />
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-primary-light text-primary font-extrabold text-xs flex items-center justify-center">2</span>
+              <h3 class="font-extrabold text-slate-900">Tipografia e Estilo do Texto</h3>
+            </div>
+            <label class="text-xs font-extrabold text-primary cursor-pointer hover:underline">
+              + Enviar fonte (.ttf/.otf/.woff2)
+              <input type="file" accept=".ttf,.otf,.woff,.woff2" onchange="uploadCustomFontFile(event)" class="hidden" />
             </label>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Fonte</label>
-              <select id="inputFont" onchange="syncState()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-400">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Fonte</label>
+              <select id="fontSelect" onchange="syncState()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white">
                 <option value="'Fredoka', sans-serif">Fredoka (Arredondada)</option>
-                <option value="'Baloo 2', cursive">Baloo 2 (Divertida)</option>
-                <option value="'Bubblegum Sans', cursive">Bubblegum Sans (Infantil)</option>
+                <option value="'Nunito', sans-serif">Nunito (Limpa)</option>
                 <option value="'Pacifico', cursive">Pacifico (Cursiva)</option>
-                <option value="'Nunito', sans-serif">Nunito (Clean e Legível)</option>
-                <option value="'Comic Neue', cursive">Comic Neue (Escolar)</option>
-                <option value="'Inter', sans-serif">Inter (Moderna)</option>
               </select>
-              <div class="flex gap-1.5 mt-1.5">
-                <input id="googleFontInput" type="text" placeholder="Nome Google Font (ex: Righteous)" class="flex-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-purple-400" />
-                <button type="button" onclick="addGoogleFont()" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition">Add</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Cor do Texto</label>
-                <input id="inputTextColor" type="color" value="#1e3a1e" oninput="syncState()" class="w-full h-9 rounded-xl cursor-pointer border border-slate-200 p-0.5 bg-white" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Cor do Contorno</label>
-                <input id="inputStrokeColor" type="color" value="#ffffff" oninput="syncState()" class="w-full h-9 rounded-xl cursor-pointer border border-slate-200 p-0.5 bg-white" />
-              </div>
             </div>
             <div>
-              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                <span>Tamanho Geral do Texto</span>
-                <span id="fontScaleVal">100%</span>
-              </label>
-              <input id="inputFontScale" type="range" min="60" max="150" value="100" oninput="syncState()" class="w-full accent-purple-600" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">Cor do Texto</label>
+              <input id="textColor" type="color" value="#1e293b" oninput="syncState()" class="w-full h-10 rounded-xl border border-slate-300 p-1 cursor-pointer" />
             </div>
             <div>
-              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                <span>Espessura do Contorno</span>
-                <span id="strokeWidthVal">2px</span>
-              </label>
-              <input id="inputStrokeWidth" type="range" min="0" max="6" step="0.5" value="2" oninput="syncState()" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                <span>Tamanho Nome / Sobrenome</span>
-                <span id="nameScaleVal">100%</span>
-              </label>
-              <input id="inputNameScale" type="range" min="60" max="160" value="100" oninput="syncState()" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                <span>Tamanho Outros Dados</span>
-                <span id="metaScaleVal">100%</span>
-              </label>
-              <input id="inputMetaScale" type="range" min="60" max="160" value="100" oninput="syncState()" class="w-full accent-purple-600" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">Cor do Contorno</label>
+              <input id="strokeColor" type="color" value="#ffffff" oninput="syncState()" class="w-full h-10 rounded-xl border border-slate-300 p-1 cursor-pointer" />
             </div>
           </div>
-        </div>
-
-        <!-- Bloco 3: Alinhamento e Posição de Texto -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-primary-light text-primary flex items-center justify-center text-xs font-black">3</span>
-              Alinhamento e Posição do Texto
-            </h3>
-            <button onclick="resetTextPosition()" class="text-xs font-bold text-primary hover:underline">Resetar posição</button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Alinhamento Horizontal</label>
-              <div class="grid grid-cols-3 gap-1.5">
-                <button onclick="setTextAlign('left')" id="btn-align-left" class="py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">Esquerda</button>
-                <button onclick="setTextAlign('center')" id="btn-align-center" class="py-1.5 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary">Centro</button>
-                <button onclick="setTextAlign('right')" id="btn-align-right" class="py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">Direita</button>
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Alinhamento Vertical</label>
-              <div class="grid grid-cols-3 gap-1.5">
-                <button onclick="setVerticalAlign('flex-start')" id="btn-valign-flex-start" class="py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">Topo</button>
-                <button onclick="setVerticalAlign('center')" id="btn-valign-center" class="py-1.5 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary">Meio</button>
-                <button onclick="setVerticalAlign('flex-end')" id="btn-valign-flex-end" class="py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">Base</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-            <div>
-              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                <span>Deslocamento X (Geral)</span>
-                <span id="offsetXVal">0%</span>
-              </label>
-              <input id="inputOffsetX" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                <span>Deslocamento Y (Geral)</span>
-                <span id="offsetYVal">0%</span>
-              </label>
-              <input id="inputOffsetY" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                <span>Espaço Linhas</span>
-                <span id="lineHeightVal">1.10</span>
-              </label>
-              <input id="inputLineHeight" type="range" min="0.8" max="1.8" step="0.05" value="1.1" oninput="syncState()" class="w-full accent-purple-600" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
-            <div>
-              <label class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                <span>Nome X</span>
-                <span id="nameOffsetXVal">0%</span>
-              </label>
-              <input id="inputNameOffsetX" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <label class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                <span>Nome Y</span>
-                <span id="nameOffsetYVal">0%</span>
-              </label>
-              <input id="inputNameOffsetY" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <label class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                <span>Dados X</span>
-                <span id="metaOffsetXVal">0%</span>
-              </label>
-              <input id="inputMetaOffsetX" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <label class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                <span>Dados Y</span>
-                <span id="metaOffsetYVal">0%</span>
-              </label>
-              <input id="inputMetaOffsetY" type="range" min="-45" max="45" value="0" oninput="syncState()" class="w-full accent-purple-600" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Bloco 4: Mascote / Fundo com IA (Gemini) ou Upload -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
-          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-primary-light text-primary flex items-center justify-center text-xs font-black">4</span>
-            Mascote / Fundo com IA ou Imagem Própria
-          </h3>
 
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="aiThemeInput" type="text" placeholder="Ex: capivara astronauta fofa, dinossauro aquarela..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
-            <button id="btnGenerateAI" onclick="generateMascotAI()" class="bg-accent hover:opacity-90 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition shrink-0 flex items-center justify-center gap-1.5">
-              <span>✨</span> Gerar Mascote com IA
-            </button>
+            <input id="googleFontInput" type="text" placeholder="Nome Google Font (ex: Righteous, Baloo 2)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <button onclick="addGoogleFont()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-extrabold hover:bg-slate-800">Add Fonte</button>
           </div>
-          <p id="aiStatusMsg" class="hidden text-xs font-semibold text-primary"></p>
 
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <label class="cursor-pointer bg-primary-light hover:opacity-90 text-primary text-xs font-bold px-3.5 py-2 rounded-xl border border-primary/20 transition">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
+                <span>Tamanho Geral</span>
+                <input id="fontScaleNum" type="number" min="30" max="250" step="1" value="100" oninput="syncFromNumber('fontScale','fontScaleNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
+              </div>
+              <input id="fontScale" type="range" min="60" max="150" value="100" oninput="syncFromRange('fontScale','fontScaleNum')" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
+                <span>Espessura Contorno (px)</span>
+                <input id="strokeWidthNum" type="number" min="0" max="15" step="0.5" value="2.5" oninput="syncFromNumber('strokeWidth','strokeWidthNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
+              </div>
+              <input id="strokeWidth" type="range" min="0" max="8" step="0.5" value="2.5" oninput="syncFromRange('strokeWidth','strokeWidthNum')" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
+                <span>Tamanho Nome (%)</span>
+                <input id="nameScaleNum" type="number" min="30" max="250" step="1" value="105" oninput="syncFromNumber('nameScale','nameScaleNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
+              </div>
+              <input id="nameScale" type="range" min="60" max="160" value="105" oninput="syncFromRange('nameScale','nameScaleNum')" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
+                <span>Tamanho Outros Dados (%)</span>
+                <input id="metaScaleNum" type="number" min="30" max="250" step="1" value="100" oninput="syncFromNumber('metaScale','metaScaleNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
+              </div>
+              <input id="metaScale" type="range" min="60" max="150" value="100" oninput="syncFromRange('metaScale','metaScaleNum')" class="w-full accent-purple-600" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Alinhamento e Posição -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-primary-light text-primary font-extrabold text-xs flex items-center justify-center">3</span>
+              <h3 class="font-extrabold text-slate-900">Alinhamento e Posição do Texto</h3>
+            </div>
+            <button onclick="resetTextPosition()" class="text-xs font-extrabold text-primary hover:underline">Resetar posição</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <span class="block text-xs font-bold text-slate-600 mb-1.5">Alinhamento Horizontal</span>
+              <div class="grid grid-cols-3 gap-1.5" id="alignHGroup">
+                <button onclick="setAlignH('left')" data-val="left" class="py-2 rounded-xl border text-xs font-extrabold">Esquerda</button>
+                <button onclick="setAlignH('center')" data-val="center" class="py-2 rounded-xl border text-xs font-extrabold bg-primary text-white border-primary">Centro</button>
+                <button onclick="setAlignH('right')" data-val="right" class="py-2 rounded-xl border text-xs font-extrabold">Direita</button>
+              </div>
+            </div>
+            <div>
+              <span class="block text-xs font-bold text-slate-600 mb-1.5">Alinhamento Vertical</span>
+              <div class="grid grid-cols-3 gap-1.5" id="alignVGroup">
+                <button onclick="setAlignV('flex-start')" data-val="flex-start" class="py-2 rounded-xl border text-xs font-extrabold">Topo</button>
+                <button onclick="setAlignV('center')" data-val="center" class="py-2 rounded-xl border text-xs font-extrabold bg-primary text-white border-primary">Meio</button>
+                <button onclick="setAlignV('flex-end')" data-val="flex-end" class="py-2 rounded-xl border text-xs font-extrabold">Base</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
+                <span>Nome X (%)</span>
+                <input id="nameOffsetXNum" type="number" min="-100" max="100" step="1" value="0" oninput="syncFromNumber('nameOffsetX','nameOffsetXNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
+              </div>
+              <input id="nameOffsetX" type="range" min="-40" max="40" value="0" oninput="syncFromRange('nameOffsetX','nameOffsetXNum')" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
+                <span>Nome Y (%)</span>
+                <input id="nameOffsetYNum" type="number" min="-100" max="100" step="1" value="0" oninput="syncFromNumber('nameOffsetY','nameOffsetYNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
+              </div>
+              <input id="nameOffsetY" type="range" min="-40" max="40" value="0" oninput="syncFromRange('nameOffsetY','nameOffsetYNum')" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
+                <span>Espaço Linhas</span>
+                <input id="lineHeightNum" type="number" min="0.6" max="3" step="0.05" value="1.15" oninput="syncFromNumber('lineHeight','lineHeightNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
+              </div>
+              <input id="lineHeight" type="range" min="0.85" max="1.8" step="0.05" value="1.15" oninput="syncFromRange('lineHeight','lineHeightNum')" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
+                <span>Outros Dados X (%)</span>
+                <input id="metaOffsetXNum" type="number" min="-100" max="100" step="1" value="0" oninput="syncFromNumber('metaOffsetX','metaOffsetXNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
+              </div>
+              <input id="metaOffsetX" type="range" min="-40" max="40" value="0" oninput="syncFromRange('metaOffsetX','metaOffsetXNum')" class="w-full accent-purple-600" />
+            </div>
+            <div>
+              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
+                <span>Outros Dados Y (%)</span>
+                <input id="metaOffsetYNum" type="number" min="-100" max="100" step="1" value="0" oninput="syncFromNumber('metaOffsetY','metaOffsetYNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
+              </div>
+              <input id="metaOffsetY" type="range" min="-40" max="40" value="0" oninput="syncFromRange('metaOffsetY','metaOffsetYNum')" class="w-full accent-purple-600" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. IA / Fundo -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-primary-light text-primary font-extrabold text-xs flex items-center justify-center">4</span>
+            <h3 class="font-extrabold text-slate-900">Mascote / Fundo com IA ou Imagem Própria</h3>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="aiPrompt" type="text" placeholder="Ex: capivara astronauta fofa, dinossauro aquarela..." class="flex-1 rounded-xl border border-purple-300 px-3 py-2 text-sm focus:outline-none focus:border-primary" />
+            <button onclick="generateMascotAI()" class="px-4 py-2 rounded-xl bg-accent text-white text-sm font-extrabold hover:opacity-95">✨ Gerar Mascote com IA</button>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <label class="px-4 py-2 rounded-xl bg-primary-light text-primary text-xs font-extrabold cursor-pointer hover:opacity-90">
               📁 Enviar imagem de fundo
-              <input type="file" accept="image/*" class="hidden" onchange="handleBgUpload(event)" />
+              <input type="file" accept="image/*" onchange="uploadBgImage(event)" class="hidden" />
             </label>
-            <button onclick="removeBgImage()" class="text-xs font-bold text-rose-500 hover:bg-rose-50 px-3 py-2 rounded-xl transition">Remover fundo</button>
+            <button onclick="clearBgImage()" class="text-xs font-bold text-rose-600 hover:underline">Remover fundo</button>
           </div>
         </div>
 
-        <!-- Bloco 5: Camada Transparente (Overlay) -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
-          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-primary-light text-primary flex items-center justify-center text-xs font-black">5</span>
-            Camada Transparente (Overlay sobre o fundo)
-          </h3>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- 5. Camada Transparente -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-primary-light text-primary font-extrabold text-xs flex items-center justify-center">5</span>
+            <h3 class="font-extrabold text-slate-900">Camada Transparente (Overlay sobre o fundo)</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Cor do Véu Transparente</label>
-              <input id="inputOverlayColor" type="color" value="#ffffff" oninput="syncState()" class="w-full h-9 rounded-xl cursor-pointer border border-slate-200 p-0.5 bg-white" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">Cor do Véu Transparente</label>
+              <input id="veilColor" type="color" value="#ffffff" oninput="syncState()" class="w-full h-10 rounded-xl border border-slate-300 p-1 cursor-pointer" />
             </div>
             <div>
-              <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-                <span>Opacidade do Véu</span>
-                <span id="overlayOpacityVal">25%</span>
-              </label>
-              <input id="inputOverlayOpacity" type="range" min="0" max="90" value="25" oninput="syncState()" class="w-full accent-purple-600" />
+              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
+                <span>Opacidade do Véu (%)</span>
+                <input id="veilOpacityNum" type="number" min="0" max="100" step="1" value="15" oninput="syncFromNumber('veilOpacity','veilOpacityNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
+              </div>
+              <input id="veilOpacity" type="range" min="0" max="80" value="15" oninput="syncFromRange('veilOpacity','veilOpacityNum')" class="w-full accent-purple-600" />
             </div>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 transition">
+          <div class="flex items-center gap-3 flex-wrap">
+            <label class="px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-extrabold cursor-pointer hover:bg-slate-200">
               🖼️ Sobrepor PNG transparente
-              <input type="file" accept="image/png,image/webp" class="hidden" onchange="handleOverlayUpload(event)" />
+              <input type="file" accept="image/png,image/webp,image/svg+xml" onchange="uploadOverlayPng(event)" class="hidden" />
             </label>
-            <button onclick="removeOverlayPng()" class="text-xs font-bold text-rose-500 hover:bg-rose-50 px-3 py-2 rounded-xl transition">Remover PNG</button>
+            <button onclick="clearOverlayPng()" class="text-xs font-bold text-rose-600 hover:underline">Remover PNG</button>
           </div>
         </div>
 
-        <!-- Bloco 6: Elementos Decorativos em Camadas -->
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-primary-light text-primary flex items-center justify-center text-xs font-black">6</span>
-              Elementos Decorativos (Camadas)
-            </h3>
-            <label class="cursor-pointer text-[11px] font-bold text-primary hover:underline">
-              + PNG/SVG próprio
-              <input type="file" accept="image/png,image/svg+xml,image/webp" class="hidden" onchange="handleDecorImageUpload(event)" />
-            </label>
-          </div>
-
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="addDecorPreset('star','Estrela')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200">⭐ Estrela</button>
-            <button type="button" onclick="addDecorPreset('heart','Coração')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200">💖 Coração</button>
-            <button type="button" onclick="addDecorPreset('ribbon','Faixa')" class="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold border border-purple-200">🎀 Faixa</button>
-            <button type="button" onclick="addDecorPreset('sparkle','Brilho')" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold border border-sky-200">✨ Brilho</button>
-            <button type="button" onclick="addDecorPreset('badge','Selo')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200">🏷️ Selo</button>
-          </div>
-
-          <div id="decorLayersList" class="space-y-2"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= ETAPA 2: VISUALIZE E AJUSTE ================= -->
-    <section id="step-2" class="no-print hidden space-y-5">
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-900">2. Visualize, Reorganize e Ajuste os Tamanhos</h2>
-          <p class="text-xs text-slate-500">Use <strong>↑ / ↓</strong> para mudar a ordem, crie tamanhos manuais em centímetros ou baixe cada etiqueta em PNG.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="openCustomSizeModal()" class="bg-accent hover:opacity-90 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
-            + Criar tamanho manual
-          </button>
-          <button onclick="goToStep(3)" class="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
-            Ir para Folha A4 →
-          </button>
-        </div>
-      </div>
-
-      <div id="step2Grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- ================= ETAPA 3: IMPRIMA A4 ================= -->
-    <section id="step-3" class="space-y-5">
-      <div class="no-print grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900">3. Montagem da Folha A4</h2>
-            <p class="text-xs text-slate-500">Escolha um pacote pronto, ajuste quantidades ou reordene as etiquetas.</p>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="applyPackage('basic')" class="py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700">Pacote Básico</button>
-            <button onclick="applyPackage('standard')" class="py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700">Pacote Médio</button>
-            <button onclick="applyPackage('complete')" class="py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700">Pacote Completo</button>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Espaçamento para corte</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button id="gap-with" onclick="setPrintGap(true)" class="py-2 px-3 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary">✂ Com espaço</button>
-              <button id="gap-without" onclick="setPrintGap(false)" class="py-2 px-3 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">📏 Sem espaço</button>
+        <!-- 6. Camadas Decorativas -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-primary-light text-primary font-extrabold text-xs flex items-center justify-center">6</span>
+              <h3 class="font-extrabold text-slate-900">Elementos Decorativos (Camadas)</h3>
             </div>
+            <label class="text-xs font-extrabold text-primary cursor-pointer hover:underline">
+              + PNG/SVG próprio
+              <input type="file" accept="image/png,image/svg+xml,image/webp" onchange="uploadDecorLayer(event)" class="hidden" />
+            </label>
           </div>
 
-          <div id="step3List" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-            <button onclick="saveCurrentProjectToHistory()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-3 rounded-2xl transition">
-              💾 Salvar no Histórico
-            </button>
-            <button onclick="window.print()" class="bg-primary hover:bg-primary-hover text-white text-xs font-bold py-3 rounded-2xl shadow-md transition">
-              🖨️ Imprimir Folha A4
-            </button>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="addEmojiDecor('⭐','Estrela')" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-extrabold">⭐ Estrela</button>
+            <button onclick="addEmojiDecor('💖','Coração')" class="px-3 py-1.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-extrabold">💖 Coração</button>
+            <button onclick="addEmojiDecor('🎀','Faixa')" class="px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-extrabold">🎀 Faixa</button>
+            <button onclick="addEmojiDecor('✨','Brilho')" class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-extrabold">✨ Brilho</button>
+            <button onclick="addEmojiDecor('🏷️','Selo')" class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-extrabold">🏷️ Selo</button>
           </div>
+
+          <div id="decorLayersList" class="space-y-2.5"></div>
         </div>
-
-        <div class="lg:col-span-7 a4-scale-wrapper">
-          <div class="a4-sheet">
-            <div id="a4Grid" class="a4-grid"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Versão visível apenas na impressão -->
-      <div class="hidden print:block a4-sheet">
-        <div id="a4GridPrint" class="a4-grid"></div>
       </div>
     </section>
 
-    <!-- ================= ETAPA 4: HISTÓRICO DE ETIQUETAS ================= -->
-    <section id="step-4" class="no-print hidden space-y-5">
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <!-- STEP 2 -->
+    <section id="step-2" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="text-base font-extrabold text-slate-900">Histórico de Etiquetas Criadas</h2>
-          <p class="text-xs text-slate-500">Salve pedidos/alunos para reabrir e editar depois. Fica salvo neste navegador (e você pode exportar backup).</p>
+          <h2 class="text-lg font-extrabold text-slate-900">2. Visualize, Reorganize e Ajuste Manualmente</h2>
+          <p class="text-xs text-slate-500">Use ↑/↓ para ordenar, crie tamanhos manuais ou clique em <strong>Ajustar Manual</strong> para mover nome, dados ou fundo em etiquetas pequenas/redondas.</p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="saveCurrentProjectToHistory()" class="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
-            + Salvar atual
-          </button>
-          <button onclick="exportHistoryJSON()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-            ⬇ Exportar JSON
-          </button>
-          <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-            ⬆ Importar JSON
-            <input type="file" accept="application/json,.json" class="hidden" onchange="importHistoryJSON(event)" />
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openCustomSizeModal()" class="px-4 py-2 rounded-2xl bg-primary text-white text-xs font-extrabold">+ Criar Tamanho Manual</button>
+          <button onclick="resetLabelsOrder()" class="px-3 py-2 rounded-2xl bg-slate-100 text-slate-700 text-xs font-extrabold">↺ Restaurar padrão</button>
+          <button onclick="goToStep(3)" class="px-4 py-2 rounded-2xl bg-slate-900 text-white text-xs font-extrabold">Ir para Folha A4 →</button>
+        </div>
+      </div>
+
+      <div id="step2Grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section id="step-3" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">3. Montagem da Folha A4 (Tamanho Real em cm)</h2>
+            <p class="text-xs text-slate-500">Ajuste as quantidades de cada etiqueta e clique em Imprimir / Salvar PDF.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="flex items-center gap-1.5 text-xs font-bold bg-slate-100 px-3 py-2 rounded-xl cursor-pointer">
+              <input id="showCutGuides" type="checkbox" checked onchange="renderA4Sheet()" class="accent-purple-600" />
+              Guias de corte
+            </label>
+            <button onclick="window.print()" class="px-4 py-2.5 rounded-2xl bg-primary text-white text-xs font-extrabold shadow">🖨️ Imprimir / PDF A4</button>
+          </div>
+        </div>
+        <div id="step3QtyControls" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <div class="overflow-x-auto pb-6 flex justify-center">
+        <div id="a4Sheet" class="a4-sheet"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="step-history" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Histórico de Etiquetas Criadas</h2>
+          <p class="text-xs text-slate-500">Salvo neste navegador. Carregue para editar, duplique ou exporte backup em JSON.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="saveCurrentToHistory()" class="px-4 py-2 rounded-2xl bg-primary text-white text-xs font-extrabold">+ Salvar Atual</button>
+          <button onclick="exportHistoryJSON()" class="px-3.5 py-2 rounded-2xl bg-slate-100 text-slate-800 text-xs font-extrabold">Exportar JSON</button>
+          <label class="px-3.5 py-2 rounded-2xl bg-slate-100 text-slate-800 text-xs font-extrabold cursor-pointer">
+            Importar JSON
+            <input type="file" accept="application/json" onchange="importHistoryJSON(event)" class="hidden" />
           </label>
-          <button onclick="clearHistoryAll()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-            Limpar tudo
-          </button>
         </div>
       </div>
-
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4">
-        <input id="historySearchInput" type="text" oninput="renderHistory()" placeholder="Buscar por nome da criança, escola ou turma..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
-      </div>
-
-      <div id="historyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="historyList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
   </main>
 
-  <!-- ================= MODAL CRIAR / EDITAR TAMANHO MANUAL ================= -->
-  <div id="customSizeModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <div>
-          <h2 id="customSizeModalTitle" class="text-base font-extrabold text-slate-900">Criar tamanho manual</h2>
-          <p class="text-[11px] text-slate-500">Informe as medidas em centímetros (ex: 3,5 ou 3.5).</p>
-        </div>
-        <button onclick="closeCustomSizeModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">×</button>
+  <!-- Modal: Personalizar App -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">🎨 Personalizar App & Paleta da Logo</h3>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
 
-      <div class="p-5 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Nome da etiqueta</label>
-          <input id="csName" type="text" placeholder="Ex: Etiqueta Caderno, Redonda Pote..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Formato</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="csShapeRect" onclick="setCustomShape('rect')" class="py-2 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary">
-              ▭ Retangular
-            </button>
-            <button type="button" id="csShapeRound" onclick="setCustomShape('round')" class="py-2 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200">
-              ● Redonda
-            </button>
-          </div>
-        </div>
-
-        <!-- Campos Retangular -->
-        <div id="csRectFields" class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Altura (cm)</label>
-            <input id="csHeight" type="text" inputmode="decimal" placeholder="Ex: 3,5" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Largura (cm)</label>
-            <input id="csWidth" type="text" inputmode="decimal" placeholder="Ex: 7,0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
-          </div>
-        </div>
-
-        <!-- Campo Redonda -->
-        <div id="csRoundFields" class="hidden">
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Diâmetro (cm)</label>
-          <input id="csDiameter" type="text" inputmode="decimal" placeholder="Ex: 5,0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Quantidade inicial na folha A4</label>
-          <input id="csQty" type="number" min="0" max="200" value="4" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
-        </div>
-      </div>
-
-      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
-        <button onclick="closeCustomSizeModal()" class="text-xs font-bold text-slate-600 hover:bg-slate-200 px-4 py-2 rounded-xl transition">Cancelar</button>
-        <button id="btnSaveCustomSize" onclick="saveCustomSize()" class="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-5 py-2 rounded-xl shadow-sm transition">
-          Salvar etiqueta
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= MODAL PERSONALIZAR APP ================= -->
-  <div id="settingsModal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <div>
-          <h2 class="text-base font-extrabold text-slate-900">Personalizar App</h2>
-          <p class="text-[11px] text-slate-500">Sua paleta de cores, logo, nome da marca e tema salvos no navegador.</p>
-        </div>
-        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">×</button>
-      </div>
-
-      <div class="p-5 overflow-y-auto space-y-6">
-        <!-- 1. Minhas Cores Salvas (Paleta da Logo) em destaque no topo -->
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Minhas Cores Salvas (Paleta da Logo)</h3>
-            <button onclick="resetCustomPalette()" class="text-[11px] font-bold text-primary hover:underline">Restaurar paleta padrão</button>
-          </div>
-
-          <button onclick="extractColorsFromLogo()" class="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm transition">
+      <!-- Paleta da Logo -->
+      <div class="bg-purple-50/70 border border-purple-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h4 class="text-sm font-extrabold text-slate-900">Paleta de Cores da Minha Logo</h4>
+          <button onclick="extractColorsFromLogo()" class="px-3 py-1.5 rounded-xl bg-white border border-purple-300 text-primary text-xs font-extrabold hover:bg-purple-100">
             🪄 Extrair cores da minha logo
           </button>
-
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
-            <div class="flex items-center gap-2">
-              <input id="paletteColorPicker" type="color" value="#ec4899" oninput="syncPaletteHex(this.value)" class="w-10 h-10 rounded-xl cursor-pointer border border-slate-200 p-0.5 bg-white shrink-0" />
-              <div class="flex-1">
-                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Código HEX</label>
-                <input id="paletteHexInput" type="text" value="#EC4899" maxlength="7" oninput="syncPalettePicker(this.value)" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-mono uppercase bg-white" />
-              </div>
-              <div class="flex-1">
-                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Nome (opcional)</label>
-                <input id="paletteNameInput" type="text" placeholder="Ex: Rosa Logo" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs bg-white" />
-              </div>
-            </div>
-            <div class="flex gap-2">
-              <button id="btnSavePaletteColor" onclick="savePaletteColor()" class="flex-1 bg-primary hover:bg-primary-hover text-white text-xs font-bold py-2 rounded-xl transition">
-                + Adicionar cor à paleta
-              </button>
-              <button id="btnCancelPaletteEdit" onclick="cancelPaletteEdit()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition">
-                Cancelar
-              </button>
-            </div>
-          </div>
-
-          <div id="customPaletteList" class="space-y-2"></div>
         </div>
-
-        <!-- 2. Logo e Marca -->
-        <div class="space-y-3 pt-4 border-t border-slate-100">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">2. Logo e Marca</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nome da Marca / Ateliê</label>
-              <input id="brandNameInput" type="text" placeholder="Criador de Etiquetas Escolares A4" oninput="updateBrandSettings()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-400" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Subtítulo (opcional)</label>
-              <input id="brandSubInput" type="text" placeholder="Personalize, gere mascotes..." oninput="updateBrandSettings()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-400" />
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <label class="flex-1 text-center cursor-pointer bg-primary-light hover:opacity-90 text-primary text-xs font-bold px-3 py-2.5 rounded-xl border border-primary/20 transition">
-              📁 Enviar minha logo
-              <input id="logoUploadInput" type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
-            </label>
-            <button onclick="removeBrandLogo()" class="text-xs font-bold text-rose-500 hover:bg-rose-50 px-3 py-2.5 rounded-xl transition">Remover logo</button>
-          </div>
-
-          <div>
-            <label class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
-              <span>Altura da logo no cabeçalho</span>
-              <span id="logoSizeVal">40px</span>
-            </label>
-            <input id="logoSizeInput" type="range" min="28" max="64" value="40" oninput="updateBrandSettings()" class="w-full accent-purple-600" />
-          </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="paletteColorHex" type="color" value="#9333ea" class="h-10 w-full rounded-xl border border-slate-300 p-1" />
+          <input id="paletteColorName" type="text" placeholder="Nome (ex: Rosa Logo)" class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <button id="paletteSaveBtn" onclick="savePaletteColor()" class="rounded-xl bg-primary text-white text-xs font-extrabold py-2">+ Adicionar</button>
         </div>
+        <div id="customPaletteList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
 
-        <!-- 3. Cores do Aplicativo (Tema) -->
-        <div class="space-y-3 pt-4 border-t border-slate-100">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">3. Cores do Aplicativo (Tema)</h3>
-
-          <div class="flex flex-wrap gap-2">
-            <button onclick="applyThemePreset('#db2777', '#d97706', '#ffffff', '#fff7fb')" class="text-[11px] font-bold px-3 py-1.5 rounded-full border border-pink-200 bg-pink-50 text-pink-700 hover:opacity-80">Rosa & Dourado</button>
-            <button onclick="applyThemePreset('#2563eb', '#10b981', '#ffffff', '#f0f7ff')" class="text-[11px] font-bold px-3 py-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:opacity-80">Azul & Menta</button>
-            <button onclick="applyThemePreset('#9333ea', '#f43f5e', '#ffffff', '#f8f5ff')" class="text-[11px] font-bold px-3 py-1.5 rounded-full border border-purple-200 bg-purple-50 text-purple-700 hover:opacity-80">Lilás & Coral</button>
-            <button onclick="applyThemePreset('#4d7c6f', '#c29b61', '#ffffff', '#f3f7f5')" class="text-[11px] font-bold px-3 py-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 hover:opacity-80">Verde Sálvia</button>
-            <button onclick="applyThemePreset('#1e293b', '#f59e0b', '#f8fafc', '#f1f5f9')" class="text-[11px] font-bold px-3 py-1.5 rounded-full border border-slate-300 bg-slate-800 text-white hover:opacity-90">Clássico Escuro</button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cor Primária</label>
-              <div class="flex items-center gap-1.5">
-                <input id="themePrimaryPicker" type="color" value="#9333ea" oninput="applyManualThemeFromPickers()" class="w-9 h-9 rounded-lg cursor-pointer border border-slate-200 p-0.5 bg-white shrink-0" />
-                <input id="themePrimaryHex" type="text" value="#9333EA" maxlength="7" oninput="applyManualThemeFromHex('primary', this.value)" class="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-mono uppercase" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cor de Destaque</label>
-              <div class="flex items-center gap-1.5">
-                <input id="themeAccentPicker" type="color" value="#ec4899" oninput="applyManualThemeFromPickers()" class="w-9 h-9 rounded-lg cursor-pointer border border-slate-200 p-0.5 bg-white shrink-0" />
-                <input id="themeAccentHex" type="text" value="#EC4899" maxlength="7" oninput="applyManualThemeFromHex('accent', this.value)" class="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-mono uppercase" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fundo Cabeçalho</label>
-              <div class="flex items-center gap-1.5">
-                <input id="themeHeaderPicker" type="color" value="#ffffff" oninput="applyManualThemeFromPickers()" class="w-9 h-9 rounded-lg cursor-pointer border border-slate-200 p-0.5 bg-white shrink-0" />
-                <input id="themeHeaderHex" type="text" value="#FFFFFF" maxlength="7" oninput="applyManualThemeFromHex('header', this.value)" class="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-mono uppercase" />
-              </div>
-            </div>
+      <!-- Logo e Marca -->
+      <div class="space-y-3">
+        <h4 class="text-sm font-extrabold text-slate-900">Minha Logo e Marca</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="brandNameInput" type="text" placeholder="Nome do ateliê / marca" oninput="applyBrandSettings()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input id="brandSubInput" type="text" placeholder="Subtítulo" oninput="applyBrandSettings()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <label class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-extrabold cursor-pointer">
+            📤 Enviar Logo
+            <input type="file" accept="image/*" onchange="uploadBrandLogo(event)" class="hidden" />
+          </label>
+          <button onclick="removeBrandLogo()" class="text-xs font-bold text-rose-600">Remover logo</button>
+          <div class="flex items-center gap-2 ml-auto text-xs font-bold">
+            <span>Tamanho:</span>
+            <input id="logoSizeInput" type="range" min="28" max="64" value="40" oninput="applyBrandSettings()" class="w-24 accent-purple-600" />
+            <span id="logoSizeVal">40px</span>
           </div>
         </div>
       </div>
 
-      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-        <button onclick="resetFullAppTheme()" class="text-xs font-bold text-slate-500 hover:text-rose-600 transition">↺ Restaurar tudo</button>
-        <button onclick="closeSettingsModal()" class="bg-primary hover:bg-primary-hover text-white text-xs font-bold px-5 py-2 rounded-xl shadow-sm transition">Concluir</button>
+      <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+        <button onclick="resetFullAppTheme()" class="text-xs font-extrabold text-rose-600 hover:underline">↺ Restaurar tema padrão</button>
+        <button onclick="closeSettingsModal()" class="px-5 py-2 rounded-2xl bg-slate-900 text-white text-xs font-extrabold">Concluir</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= JAVASCRIPT ================= -->
-  <script>
-    const STORAGE_KEY = 'etiquetas_escolares_app_v3';
-    const HISTORY_KEY = 'etiquetas_escolares_history_v1';
+  <!-- Modal: Criar Tamanho Manual -->
+  <div id="customSizeModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">+ Criar Tamanho Manual de Etiqueta</h3>
+        <button onclick="closeCustomSizeModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+      </div>
+      <div class="space-y-3">
+        <input id="customLabelName" type="text" placeholder="Nome (ex: Etiqueta Estojo)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <select id="customLabelShape" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+          <option value="rect">Retangular</option>
+          <option value="round">Redonda</option>
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold mb-1">Altura (cm)</label>
+            <input id="customLabelH" type="text" value="3,5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Largura (cm)</label>
+            <input id="customLabelW" type="text" value="6,0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <button onclick="addCustomLabelSize()" class="w-full py-2.5 rounded-2xl bg-primary text-white text-sm font-extrabold">Salvar Tamanho</button>
+      </div>
+    </div>
+  </div>
 
-    const DEFAULT_PALETTE = [
-      { id: 'def_1', name: 'Roxo', hex: '#9333EA' },
-      { id: 'def_2', name: 'Rosa Logo', hex: '#DB2777' },
-      { id: 'def_3', name: 'Dourado', hex: '#D97706' },
-      { id: 'def_4', name: 'Verde Menta', hex: '#059669' },
-      { id: 'def_5', name: 'Azul', hex: '#2563EB' }
-    ];
+  <!-- Modal: Ajuste Manual por Etiqueta -->
+  <div id="labelOverrideModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="overrideModalTitle" class="text-base font-extrabold text-slate-900">Ajuste Manual</h3>
+        <button onclick="closeOverrideModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+      </div>
+      <div id="overrideModalBody" class="space-y-3 text-xs font-bold"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'etiquetas_a4_settings_v2';
+    const HISTORY_KEY = 'etiquetas_a4_history_v1';
 
     const DEFAULT_LABELS = [
-      { id: 'lbl_big', name: 'Etiqueta Grande', h: 6.1, w: 9.17, round: false, qty: 2, usage: 'Cadernos, livros, pastas', custom: false },
-      { id: 'lbl_med1', name: 'Etiqueta Média', h: 3.94, w: 5.98, round: false, qty: 4, usage: 'Agenda, estojo, lancheira', custom: false },
-      { id: 'lbl_med2', name: 'Etiqueta Retangular', h: 2.14, w: 4.36, round: false, qty: 6, usage: 'Cola, tesoura, apontador', custom: false },
-      { id: 'lbl_round', name: 'Etiqueta Redonda', h: 4.0, w: 4.0, round: true, qty: 4, usage: 'Tampas, potes, garrafinha', custom: false },
-      { id: 'lbl_slim', name: 'Etiqueta Lápis PP', h: 1.52, w: 4.03, round: false, qty: 8, usage: 'Lápis, canetinhas, pincel', custom: false },
-      { id: 'lbl_mini', name: 'Etiqueta Mini', h: 2.0, w: 3.0, round: false, qty: 6, usage: 'Borracha, régua, itens P', custom: false },
-      { id: 'lbl_micro', name: 'Etiqueta Micro', h: 0.5, w: 3.01, round: false, qty: 6, usage: 'Lápis de cor e giz', custom: false }
+      { id: 'g', name: 'Etiqueta Grande', h: 3.94, w: 5.98, shape: 'rect', qty: 6, isCustom: false },
+      { id: 'm', name: 'Etiqueta Média', h: 2.14, w: 4.36, shape: 'rect', qty: 12, isCustom: false },
+      { id: 'round', name: 'Etiqueta Redonda', h: 4.0, w: 4.0, shape: 'round', qty: 8, isCustom: false },
+      { id: 'pp', name: 'Etiqueta Lápis PP', h: 0.5, w: 3.01, shape: 'rect', qty: 10, isCustom: false },
+      { id: 'p1', name: 'Etiqueta P 1', h: 1.52, w: 4.03, shape: 'rect', qty: 8, isCustom: false },
+      { id: 'p2', name: 'Etiqueta P 2', h: 1.52, w: 4.03, shape: 'rect', qty: 8, isCustom: false },
+      { id: 'cad', name: 'Caderno / Pasta', h: 6.1, w: 9.17, shape: 'rect', qty: 4, isCustom: false },
+      { id: 'mini', name: 'Etiqueta Mini', h: 2.0, w: 3.0, shape: 'rect', qty: 10, isCustom: false },
+    ];
+
+    const DEFAULT_PALETTE = [
+      { id: 'p1', name: 'Roxo Ateliê', hex: '#9333ea' },
+      { id: 'p2', name: 'Rosa Chiclete', hex: '#ec4899' },
+      { id: 'p3', name: 'Azul Céu', hex: '#0ea5e9' },
+      { id: 'p4', name: 'Dourado', hex: '#eab308' },
     ];
 
     let labelsData = DEFAULT_LABELS.map(l => ({ ...l }));
-    let historyItems = [];
+    let customPalette = [...DEFAULT_PALETTE];
+    let editingPaletteId = null;
+    let perLabelOverrides = {};
+    let decorLayers = [];
+    let currentStep = 1;
+    let activeOverrideId = null;
+    let activeDragTarget = 'name'; // 'name' | 'meta' | 'decor'
+    let selectedDecorIndex = 0;
+    let dragSession = null;
 
     const state = {
-      firstName: 'Davi',
-      lastName: 'Miguel',
-      school: 'Colégio SESC',
-      grade: 'Grupo 2',
-      extra: '',
-      font: "'Fredoka', sans-serif",
-      customFonts: [],
-      textColor: '#1e3a1e',
+      childName: 'Davi',
+      childSurname: 'Miguel',
+      schoolName: 'Colégio SESC',
+      className: 'Grupo 2',
+      extraText: '',
+      fontFamily: "'Fredoka', sans-serif",
+      textColor: '#1e293b',
       strokeColor: '#ffffff',
       fontScale: 100,
-      nameScale: 100,
+      strokeWidth: 2.5,
+      nameScale: 105,
       metaScale: 100,
-      strokeWidth: 2,
-      textAlign: 'center',
-      verticalAlign: 'center',
-      offsetX: 0,
-      offsetY: 0,
+      alignH: 'center',
+      alignV: 'center',
       nameOffsetX: 0,
       nameOffsetY: 0,
       metaOffsetX: 0,
       metaOffsetY: 0,
-      lineHeight: 1.1,
+      lineHeight: 1.15,
       bgImage: '',
-      overlayColor: '#ffffff',
-      overlayOpacity: 25,
       overlayPng: '',
-      decorLayers: [],
-      printGap: true
+      veilColor: '#ffffff',
+      veilOpacity: 15,
     };
 
-    let customPalette = [...DEFAULT_PALETTE];
-    let editingPaletteId = null;
-    let editingCustomSizeId = null;
-    let customShape = 'rect';
-
-    function showToast(msg, icon = '✅') {
-      const toast = document.getElementById('toast');
-      document.getElementById('toastIcon').textContent = icon;
-      document.getElementById('toastMsg').textContent = msg;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 2800);
-    }
-
-    function parseDecimalCm(val) {
-      if (!val) return NaN;
-      return parseFloat(String(val).trim().replace(',', '.'));
-    }
-
-    function calcPerSheet(h, w) {
-      const cols = Math.max(1, Math.floor(19.8 / (w + 0.2)));
-      const rows = Math.max(1, Math.floor(28.5 / (h + 0.2)));
-      return cols * rows;
-    }
-
-    function normalizeHex(hex) {
-      if (!hex) return '';
-      let h = hex.trim().toUpperCase();
-      if (!h.startsWith('#')) h = '#' + h;
-      return /^#[0-9A-F]{6}$/.test(h) ? h : '';
-    }
-
-    function hexToRgba(hex, alphaPercent) {
-      const clean = (normalizeHex(hex) || '#FFFFFF').replace('#', '');
-      const r = parseInt(clean.substring(0, 2), 16);
-      const g = parseInt(clean.substring(2, 4), 16);
-      const b = parseInt(clean.substring(4, 6), 16);
-      return `rgba(${r}, ${g}, ${b}, ${alphaPercent / 100})`;
-    }
-
-    function getSavedSettings() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
-      catch { return {}; }
-    }
-
-    function saveSettings(partial) {
-      const merged = { ...getSavedSettings(), ...partial };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-    }
-
-    function persistLabels() {
-      saveSettings({ labelsData });
-    }
-
-    // ================= HISTÓRICO =================
-    function loadHistory() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(HISTORY_KEY));
-        historyItems = Array.isArray(raw) ? raw : [];
-      } catch {
-        historyItems = [];
-      }
-      updateHistoryBadge();
-    }
-
-    function persistHistory() {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyItems));
-      updateHistoryBadge();
-    }
-
-    function updateHistoryBadge() {
-      const badge = document.getElementById('historyCountBadge');
-      if (badge) badge.textContent = historyItems.length;
-    }
-
-    function saveCurrentProjectToHistory() {
+    // Sincroniza barra <-> campo numérico sem perder limites amplos digitados manualmente
+    function syncFromRange(rangeId, numId) {
+      const r = document.getElementById(rangeId);
+      const n = document.getElementById(numId);
+      if (r && n) n.value = r.value;
       syncState();
-      const title = [state.firstName, state.lastName].filter(Boolean).join(' ') || 'Sem nome';
-      const entry = {
-        id: 'proj_' + Date.now(),
-        title,
-        school: state.school || '',
-        grade: state.grade || '',
-        savedAt: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
-        state: { ...state },
-        labelsData: labelsData.map(l => ({ ...l }))
-      };
-      historyItems.unshift(entry);
-      if (historyItems.length > 50) historyItems = historyItems.slice(0, 50);
-      persistHistory();
-      showToast(`Salvo no histórico: "${title}"`, '💾');
-      if (!document.getElementById('step-4').classList.contains('hidden')) {
-        renderHistory();
-      }
     }
 
-    function loadHistoryItem(id, targetStep = 1) {
-      const item = historyItems.find(h => h.id === id);
-      if (!item) return;
-
-      Object.assign(state, item.state || {});
-      state.customFonts = Array.isArray(state.customFonts) ? state.customFonts : [];
-      state.decorLayers = Array.isArray(state.decorLayers) ? state.decorLayers : [];
-      renderFontSelectOptions();
-      if (Array.isArray(item.labelsData) && item.labelsData.length) {
-        labelsData = item.labelsData.map(l => ({ ...l }));
-        persistLabels();
+    function syncFromNumber(rangeId, numId) {
+      const r = document.getElementById(rangeId);
+      const n = document.getElementById(numId);
+      if (!n) return;
+      const val = Number(n.value);
+      if (Number.isNaN(val)) return;
+      if (r) {
+        const min = Number(r.min);
+        const max = Number(r.max);
+        r.value = String(Math.min(max, Math.max(min, val)));
       }
-
-      document.getElementById('inputFirstName').value = state.firstName || '';
-      document.getElementById('inputLastName').value = state.lastName || '';
-      document.getElementById('inputSchool').value = state.school || '';
-      document.getElementById('inputGrade').value = state.grade || '';
-      document.getElementById('inputExtra').value = state.extra || '';
-      document.getElementById('inputFont').value = state.font || "'Fredoka', sans-serif";
-      document.getElementById('inputTextColor').value = state.textColor || '#1e3a1e';
-      document.getElementById('inputStrokeColor').value = state.strokeColor || '#ffffff';
-      document.getElementById('inputFontScale').value = state.fontScale ?? 100;
-      document.getElementById('inputNameScale').value = state.nameScale ?? 100;
-      document.getElementById('inputMetaScale').value = state.metaScale ?? 100;
-      document.getElementById('inputStrokeWidth').value = state.strokeWidth ?? 2;
-      document.getElementById('inputOffsetX').value = state.offsetX ?? 0;
-      document.getElementById('inputOffsetY').value = state.offsetY ?? 0;
-      document.getElementById('inputNameOffsetX').value = state.nameOffsetX ?? 0;
-      document.getElementById('inputNameOffsetY').value = state.nameOffsetY ?? 0;
-      document.getElementById('inputMetaOffsetX').value = state.metaOffsetX ?? 0;
-      document.getElementById('inputMetaOffsetY').value = state.metaOffsetY ?? 0;
-      document.getElementById('inputLineHeight').value = state.lineHeight ?? 1.1;
-      document.getElementById('inputOverlayColor').value = state.overlayColor || '#ffffff';
-      document.getElementById('inputOverlayOpacity').value = state.overlayOpacity ?? 25;
-
-      setTextAlign(state.textAlign || 'center');
-      setVerticalAlign(state.verticalAlign || 'center');
       syncState();
-      showToast(`"${item.title}" carregado para edição!`, '✏️');
-      goToStep(targetStep);
     }
 
-    function duplicateHistoryItem(id) {
-      const item = historyItems.find(h => h.id === id);
-      if (!item) return;
-      const copy = {
-        ...item,
-        id: 'proj_' + Date.now(),
-        title: `${item.title} (Cópia)`,
-        savedAt: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
-        state: { ...item.state },
-        labelsData: (item.labelsData || []).map(l => ({ ...l }))
-      };
-      historyItems.unshift(copy);
-      persistHistory();
-      renderHistory();
-      showToast('Cópia criada no histórico!', '📑');
-    }
-
-    function deleteHistoryItem(id) {
-      historyItems = historyItems.filter(h => h.id !== id);
-      persistHistory();
-      renderHistory();
-      showToast('Item removido do histórico.', '🗑️');
-    }
-
-    function clearHistoryAll() {
-      if (!historyItems.length) return;
-      historyItems = [];
-      persistHistory();
-      renderHistory();
-      showToast('Histórico limpo.', '🗑️');
-    }
-
-    function exportHistoryJSON() {
-      const blob = new Blob([JSON.stringify(historyItems, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `historico-etiquetas-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup JSON exportado!', '⬇');
-    }
-
-    function importHistoryJSON(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed)) throw new Error('Formato inválido');
-          historyItems = [...parsed, ...historyItems];
-          persistHistory();
-          renderHistory();
-          showToast(`${parsed.length} item(ns) importado(s)!`, '⬆');
-        } catch {
-          showToast('Arquivo JSON inválido.', '❌');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    function renderHistory() {
-      const grid = document.getElementById('historyGrid');
-      if (!grid) return;
-      const query = (document.getElementById('historySearchInput')?.value || '').trim().toLowerCase();
-
-      const filtered = historyItems.filter(item => {
-        if (!query) return true;
-        return (
-          (item.title || '').toLowerCase().includes(query) ||
-          (item.school || '').toLowerCase().includes(query) ||
-          (item.grade || '').toLowerCase().includes(query)
-        );
+    function setDragTarget(target) {
+      activeDragTarget = target;
+      document.querySelectorAll('#dragModeButtons button').forEach(btn => {
+        const isActive = btn.dataset.drag === target;
+        btn.className = 'px-2.5 py-1 rounded-lg ' + (isActive ? 'bg-primary text-white' : 'bg-slate-200 text-slate-700');
       });
-
-      if (!filtered.length) {
-        grid.innerHTML = `
-          <div class="sm:col-span-2 lg:col-span-3 bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center space-y-2">
-            <p class="text-sm font-bold text-slate-700">Nenhuma etiqueta salva no histórico ainda.</p>
-            <p class="text-xs text-slate-500">Clique em <strong>Salvar no Histórico</strong> na Etapa 1 ou 3 para guardar este pedido.</p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(item => {
-        const totalQty = (item.labelsData || []).reduce((acc, l) => acc + (Number(l.qty) || 0), 0);
-        const thumbBg = item.state?.bgImage
-          ? `background-image:url('${item.state.bgImage}');background-size:cover;background-position:center;`
-          : `background:linear-gradient(135deg,#e0f2fe 0%,#f0fdf4 100%);`;
-
-        return `
-          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 flex flex-col gap-3">
-            <div class="h-24 rounded-2xl border border-slate-200 relative overflow-hidden flex items-center justify-center p-3 text-center" style="${thumbBg}">
-              <div style="position:absolute;inset:0;background:${hexToRgba(item.state?.overlayColor || '#ffffff', item.state?.overlayOpacity ?? 25)};"></div>
-              <div class="relative z-10" style="font-family:${item.state?.font || "'Fredoka', sans-serif"};color:${item.state?.textColor || '#1e3a1e'};">
-                <div class="text-base font-extrabold leading-tight">${item.title}</div>
-                <div class="text-[11px] font-semibold opacity-90">${[item.school, item.grade].filter(Boolean).join(' • ') || 'Etiqueta escolar'}</div>
-              </div>
-            </div>
-
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <h3 class="text-sm font-extrabold text-slate-900 truncate">${item.title}</h3>
-                <p class="text-[11px] text-slate-500">Salvo em ${item.savedAt || '-'} • ${totalQty} unid.</p>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap gap-1.5 pt-1">
-              <button onclick="loadHistoryItem('${item.id}', 1)" class="flex-1 bg-primary hover:bg-primary-hover text-white text-xs font-bold py-2 rounded-xl transition">
-                ✎ Editar
-              </button>
-              <button onclick="loadHistoryItem('${item.id}', 3)" class="bg-primary-light text-primary text-xs font-bold px-3 py-2 rounded-xl hover:opacity-85 transition">
-                A4
-              </button>
-              <button onclick="duplicateHistoryItem('${item.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-2 rounded-xl transition" title="Duplicar">
-                📑
-              </button>
-              <button onclick="deleteHistoryItem('${item.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-2.5 py-2 rounded-xl transition" title="Excluir">
-                ×
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      renderLivePreview();
     }
 
-    // Navegação
-    function goToStep(step) {
-      [1, 2, 3, 4].forEach(n => {
-        document.getElementById(`step-${n}`).classList.toggle('hidden', n !== step);
-        const nav = document.getElementById(`nav-step-${n}`);
-        if (n === step) {
-          nav.className = 'flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition bg-primary text-white shadow-sm';
-        } else {
-          nav.className = 'flex-1 sm:flex-none whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900';
-        }
-      });
-      if (step === 2) renderStep2();
-      if (step === 3) renderStep3();
-      if (step === 4) renderHistory();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function syncState() {
+      state.childName = document.getElementById('childName').value;
+      state.childSurname = document.getElementById('childSurname').value;
+      state.schoolName = document.getElementById('schoolName').value;
+      state.className = document.getElementById('className').value;
+      state.extraText = document.getElementById('extraText').value;
+      state.fontFamily = document.getElementById('fontSelect').value;
+      state.textColor = document.getElementById('textColor').value;
+      state.strokeColor = document.getElementById('strokeColor').value;
+      state.fontScale = Number(document.getElementById('fontScaleNum')?.value ?? document.getElementById('fontScale').value);
+      state.strokeWidth = Number(document.getElementById('strokeWidthNum')?.value ?? document.getElementById('strokeWidth').value);
+      state.nameScale = Number(document.getElementById('nameScaleNum')?.value ?? document.getElementById('nameScale').value);
+      state.metaScale = Number(document.getElementById('metaScaleNum')?.value ?? document.getElementById('metaScale').value);
+      state.nameOffsetX = Number(document.getElementById('nameOffsetXNum')?.value ?? document.getElementById('nameOffsetX').value);
+      state.nameOffsetY = Number(document.getElementById('nameOffsetYNum')?.value ?? document.getElementById('nameOffsetY').value);
+      state.metaOffsetX = Number(document.getElementById('metaOffsetXNum')?.value ?? document.getElementById('metaOffsetX').value);
+      state.metaOffsetY = Number(document.getElementById('metaOffsetYNum')?.value ?? document.getElementById('metaOffsetY').value);
+      state.lineHeight = Number(document.getElementById('lineHeightNum')?.value ?? document.getElementById('lineHeight').value);
+      state.veilColor = document.getElementById('veilColor').value;
+      state.veilOpacity = Number(document.getElementById('veilOpacityNum')?.value ?? document.getElementById('veilOpacity').value);
+
+      renderLivePreview();
+      if (currentStep === 2) renderStep2();
+      if (currentStep === 3) renderA4Sheet();
     }
 
-    // HTML interno de cada etiqueta
-    function buildLabelInnerHTML(widthCm, heightCm, scaleFactor = 1) {
-      const isMicro = heightCm <= 0.8;
-      const isTiny = heightCm <= 1.7;
-      const baseSize = Math.min(widthCm, heightCm) * 5.2 * (state.fontScale / 100) * scaleFactor;
-      const nameFontSize = Math.max(6, Math.min(34, baseSize * (state.nameScale / 100)));
-      const subFontSize = Math.max(5, nameFontSize * 0.45 * (state.metaScale / 100));
-      const strokeCss = state.strokeWidth > 0 ? `${(state.strokeWidth * 0.5).toFixed(1)}px ${state.strokeColor}` : '0 transparent';
-      const overlayRgba = hexToRgba(state.overlayColor, state.overlayOpacity);
+    function renderLabelHTML(label, scaleFactor = 1, interactive = false) {
+      const ov = perLabelOverrides[label.id] || {};
+      const nameX = state.nameOffsetX + (ov.nameX || 0);
+      const nameY = state.nameOffsetY + (ov.nameY || 0);
+      const metaX = state.metaOffsetX + (ov.metaX || 0);
+      const metaY = state.metaOffsetY + (ov.metaY || 0);
+      const textScale = (state.fontScale / 100) * (ov.textScale || 1) * scaleFactor;
+      const bgX = ov.bgX || 0;
+      const bgY = ov.bgY || 0;
+      const bgZoom = ov.bgZoom || 1;
 
-      const alignItemsMap = { left: 'flex-start', center: 'center', right: 'flex-end' };
-      const fullName = [state.firstName, state.lastName].filter(Boolean).join(' ') || 'Nome do Aluno';
-      const decorHTML = (state.decorLayers || []).map((layer, i) => {
-        const z = 1.2 + i * 0.1;
-        const flipX = layer.flipX ? -1 : 1;
-        const flipY = layer.flipY ? -1 : 1;
-        const rot = layer.rotate || 0;
-        const pos = `position:absolute;left:${layer.x}%;top:${layer.y}%;transform:translate(-50%,-50%) rotate(${rot}deg) scale(${layer.scale * flipX},${layer.scale * flipY});opacity:${layer.opacity / 100};z-index:${z};pointer-events:none;`;
-        if (layer.type === 'image' && layer.src) {
-          return `<img src="${layer.src}" alt="" style="${pos}max-width:45%;max-height:45%;object-fit:contain;" />`;
-        }
-        const svgs = {
-          star: `<svg width="28" height="28" viewBox="0 0 24 24" fill="${layer.color || '#f59e0b'}"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`,
-          heart: `<svg width="28" height="28" viewBox="0 0 24 24" fill="${layer.color || '#ec4899'}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
-          ribbon: `<svg width="46" height="18" viewBox="0 0 120 40" fill="${layer.color || '#9333ea'}"><rect x="14" y="6" width="92" height="28" rx="10"/><polygon points="0,10 18,14 18,28 0,32"/><polygon points="120,10 102,14 102,28 120,32"/></svg>`,
-          sparkle: `<svg width="26" height="26" viewBox="0 0 24 24" fill="${layer.color || '#38bdf8'}"><path d="M12 1l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 1z"/></svg>`,
-          badge: `<svg width="30" height="30" viewBox="0 0 24 24" fill="${layer.color || '#10b981'}"><circle cx="12" cy="12" r="9" fill-opacity="0.25" stroke="${layer.color || '#10b981'}" stroke-width="2.5"/><circle cx="12" cy="12" r="4"/></svg>`
-        };
-        return `<div style="${pos}">${svgs[layer.preset] || svgs.star}</div>`;
+      const veilAlpha = Math.round((state.veilOpacity / 100) * 255).toString(16).padStart(2, '0');
+      const fullName = `${state.childName} ${state.childSurname}`.trim();
+      const metaLines = [state.schoolName, state.className, state.extraText].filter(Boolean);
+
+      const decorHtml = decorLayers.map((d, idx) => {
+        const flip = `scale(${d.flipX ? -1 : 1}, ${d.flipY ? -1 : 1})`;
+        const rot = `rotate(${d.rotate || 0}deg)`;
+        const sc = `scale(${d.scale || 1})`;
+        const inner = d.type === 'emoji'
+          ? `<span style="font-size:${22 * scaleFactor}px;line-height:1;">${d.value}</span>`
+          : `<img src="${d.value}" style="max-width:${38 * scaleFactor}%;max-height:${48 * scaleFactor}%;object-fit:contain;" />`;
+        const interAttrs = interactive
+          ? `class="drag-target ${activeDragTarget === 'decor' && selectedDecorIndex === idx ? 'drag-selected' : ''}" onpointerdown="startDrag(event,'decor',${idx})"`
+          : '';
+        return `<div ${interAttrs} style="position:absolute;z-index:${2 + idx};left:${d.x}%;top:${d.y}%;transform:translate(-50%,-50%) ${rot} ${flip} ${sc};opacity:${(d.opacity ?? 95) / 100};pointer-events:${interactive ? 'auto' : 'none'};">${inner}</div>`;
       }).join('');
+
+      const nameAttrs = interactive
+        ? `class="drag-target ${activeDragTarget === 'name' ? 'drag-selected' : ''}" onpointerdown="startDrag(event,'name',0)"`
+        : '';
+      const metaAttrs = interactive
+        ? `class="drag-target ${activeDragTarget === 'meta' ? 'drag-selected' : ''}" onpointerdown="startDrag(event,'meta',0)"`
+        : '';
 
       return `
-        ${state.bgImage ? `<div style="position:absolute;inset:0;background-image:url('${state.bgImage}');background-size:cover;background-position:center;"></div>` : `<div style="position:absolute;inset:0;background:linear-gradient(135deg,#e0f2fe 0%,#f0fdf4 100%);"></div>`}
-        <div style="position:absolute;inset:0;background-color:${overlayRgba};"></div>
-        ${decorHTML}
-        ${state.overlayPng ? `<img src="${state.overlayPng}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1.9;" />` : ''}
-        <div style="position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;justify-content:${state.verticalAlign};align-items:${alignItemsMap[state.textAlign]};text-align:${state.textAlign};padding:${isMicro ? '1px 4px' : '4% 6%'};box-sizing:border-box;transform:translate(${state.offsetX}%, ${state.offsetY}%);line-height:${state.lineHeight};font-family:${state.font};color:${state.textColor};-webkit-text-stroke:${strokeCss};paint-order:stroke fill;">
-          <div style="transform:translate(${state.nameOffsetX}%, ${state.nameOffsetY}%);">
-            <div style="font-weight:800;font-size:${isMicro ? '6px' : nameFontSize + 'px'};word-break:break-word;">${isMicro ? fullName : (state.firstName || 'Nome')}</div>
-            ${!isMicro && state.lastName ? `<div style="font-weight:800;font-size:${(nameFontSize * 0.72).toFixed(1)}px;">${state.lastName}</div>` : ''}
-          </div>
-          <div style="transform:translate(${state.metaOffsetX}%, ${state.metaOffsetY}%);">
-            ${!isMicro && !isTiny && state.school ? `<div style="font-weight:700;font-size:${subFontSize.toFixed(1)}px;margin-top:2px;">${state.school}</div>` : ''}
-            ${!isMicro && !isTiny && state.grade ? `<div style="font-weight:700;font-size:${(subFontSize * 0.92).toFixed(1)}px;">${state.grade}</div>` : ''}
-            ${!isMicro && !isTiny && state.extra ? `<div style="font-weight:600;font-size:${(subFontSize * 0.8).toFixed(1)}px;">${state.extra}</div>` : ''}
+        ${state.bgImage ? `<img src="${state.bgImage}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translate(${bgX}%,${bgY}%) scale(${bgZoom});" />` : ''}
+        <div style="position:absolute;inset:0;background:${state.veilColor}${veilAlpha};pointer-events:none;"></div>
+        ${state.overlayPng ? `<img src="${state.overlayPng}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;" />` : ''}
+        ${decorHtml}
+        <div style="position:relative;z-index:20;width:100%;height:100%;padding:8%;display:flex;flex-direction:column;justify-content:${state.alignV};align-items:${state.alignH === 'left' ? 'flex-start' : state.alignH === 'right' ? 'flex-end' : 'center'};text-align:${state.alignH};font-family:${state.fontFamily};line-height:${state.lineHeight};overflow:visible;pointer-events:none;">
+          <div ${nameAttrs} style="pointer-events:${interactive ? 'auto' : 'none'};transform:translate(${nameX}%,${nameY}%);font-weight:700;font-size:${Math.max(8, 17 * textScale * (state.nameScale / 100))}px;color:${state.textColor};-webkit-text-stroke:${Math.max(0, state.strokeWidth * 0.45 * scaleFactor)}px ${state.strokeColor};paint-order:stroke fill;">${fullName}</div>
+          <div ${metaAttrs} style="pointer-events:${interactive ? 'auto' : 'none'};transform:translate(${metaX}%,${metaY}%);margin-top:2px;font-weight:700;font-size:${Math.max(6, 9.5 * textScale * (state.metaScale / 100))}px;color:${state.textColor};-webkit-text-stroke:${Math.max(0, state.strokeWidth * 0.3 * scaleFactor)}px ${state.strokeColor};paint-order:stroke fill;">
+            ${metaLines.map(line => `<div>${line}</div>`).join('')}
           </div>
         </div>
       `;
     }
 
-    function renderFontSelectOptions() {
-      const sel = document.getElementById('inputFont');
-      if (!sel) return;
-      const base = [
-        { value: "'Fredoka', sans-serif", label: 'Fredoka (Arredondada)' },
-        { value: "'Baloo 2', cursive", label: 'Baloo 2 (Divertida)' },
-        { value: "'Bubblegum Sans', cursive", label: 'Bubblegum Sans (Infantil)' },
-        { value: "'Pacifico', cursive", label: 'Pacifico (Cursiva)' },
-        { value: "'Nunito', sans-serif", label: 'Nunito (Clean e Legível)' },
-        { value: "'Comic Neue', cursive", label: 'Comic Neue (Escolar)' },
-        { value: "'Inter', sans-serif", label: 'Inter (Moderna)' }
-      ];
-      const extras = (state.customFonts || []).map(f => ({ value: f.css, label: `${f.name} (Extra)` }));
-      const all = [...base, ...extras];
-      const current = state.font;
-      sel.innerHTML = all.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
-      sel.value = all.some(o => o.value === current) ? current : base[0].value;
+    function startDrag(e, target, idx) {
+      e.preventDefault();
+      e.stopPropagation();
+      const canvas = document.getElementById('livePreviewCanvas');
+      const rect = canvas.getBoundingClientRect();
+      activeDragTarget = target;
+      if (target === 'decor') selectedDecorIndex = idx;
+      setDragTarget(target);
 
-      let styleTag = document.getElementById('dynamicCustomFontsStyle');
-      if (!styleTag) {
-        styleTag = document.createElement('style');
-        styleTag.id = 'dynamicCustomFontsStyle';
-        document.head.appendChild(styleTag);
+      dragSession = {
+        target,
+        idx,
+        startX: e.clientX,
+        startY: e.clientY,
+        rectW: Math.max(1, rect.width),
+        rectH: Math.max(1, rect.height),
+        initNameX: state.nameOffsetX,
+        initNameY: state.nameOffsetY,
+        initMetaX: state.metaOffsetX,
+        initMetaY: state.metaOffsetY,
+        initDecorX: decorLayers[idx]?.x ?? 50,
+        initDecorY: decorLayers[idx]?.y ?? 50,
+      };
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragSession) return;
+      const dxPct = ((e.clientX - dragSession.startX) / dragSession.rectW) * 100;
+      const dyPct = ((e.clientY - dragSession.startY) / dragSession.rectH) * 100;
+
+      if (dragSession.target === 'name') {
+        const nx = Math.round(dragSession.initNameX + dxPct);
+        const ny = Math.round(dragSession.initNameY + dyPct);
+        document.getElementById('nameOffsetXNum').value = nx;
+        document.getElementById('nameOffsetYNum').value = ny;
+        document.getElementById('nameOffsetX').value = Math.max(-40, Math.min(40, nx));
+        document.getElementById('nameOffsetY').value = Math.max(-40, Math.min(40, ny));
+      } else if (dragSession.target === 'meta') {
+        const mx = Math.round(dragSession.initMetaX + dxPct);
+        const my = Math.round(dragSession.initMetaY + dyPct);
+        document.getElementById('metaOffsetXNum').value = mx;
+        document.getElementById('metaOffsetYNum').value = my;
+        document.getElementById('metaOffsetX').value = Math.max(-40, Math.min(40, mx));
+        document.getElementById('metaOffsetY').value = Math.max(-40, Math.min(40, my));
+      } else if (dragSession.target === 'decor' && decorLayers[dragSession.idx]) {
+        decorLayers[dragSession.idx].x = Math.round(Math.max(0, Math.min(100, dragSession.initDecorX + dxPct)));
+        decorLayers[dragSession.idx].y = Math.round(Math.max(0, Math.min(100, dragSession.initDecorY + dyPct)));
+        renderDecorLayers();
       }
-      styleTag.textContent = (state.customFonts || [])
-        .filter(f => f.src)
-        .map(f => `@font-face{font-family:'${f.name.replace(/'/g, '')}';src:url('${f.src}');}`)
-        .join('\n');
+      syncState();
+    });
+
+    window.addEventListener('pointerup', () => {
+      dragSession = null;
+    });
+
+    function renderLivePreview() {
+      document.getElementById('livePreviewCanvas').innerHTML = renderLabelHTML({ id: 'cad', shape: 'rect' }, 1.15, true);
+    }
+
+    function getSavedSettings() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+    }
+
+    function saveSettings(patch) {
+      const next = { ...getSavedSettings(), ...patch };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
+    }
+
+    function applyThemeCSS(primary, accent, headerBg, bg) {
+      const r = document.documentElement.style;
+      r.setProperty('--app-primary', primary || '#9333ea');
+      r.setProperty('--app-primary-light', (primary || '#9333ea') + '1f');
+      r.setProperty('--app-accent', accent || '#ec4899');
+      r.setProperty('--app-header-bg', headerBg || '#ffffff');
+      r.setProperty('--app-bg', bg || '#f8f5ff');
+      saveSettings({ theme: { primary, accent, headerBg, bg } });
+    }
+
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function setAlignH(val) {
+      state.alignH = val;
+      document.querySelectorAll('#alignHGroup button').forEach(b => {
+        b.className = 'py-2 rounded-xl border text-xs font-extrabold ' + (b.dataset.val === val ? 'bg-primary text-white border-primary' : '');
+      });
+      syncState();
+    }
+
+    function setAlignV(val) {
+      state.alignV = val;
+      document.querySelectorAll('#alignVGroup button').forEach(b => {
+        b.className = 'py-2 rounded-xl border text-xs font-extrabold ' + (b.dataset.val === val ? 'bg-primary text-white border-primary' : '');
+      });
+      syncState();
+    }
+
+    function resetTextPosition() {
+      ['nameOffsetX','nameOffsetY','metaOffsetX','metaOffsetY','nameOffsetXNum','nameOffsetYNum','metaOffsetXNum','metaOffsetYNum'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = 0;
+      });
+      document.getElementById('lineHeight').value = 1.15;
+      document.getElementById('lineHeightNum').value = 1.15;
+      setAlignH('center');
+      setAlignV('center');
+      syncState();
     }
 
     function addGoogleFont() {
-      const raw = (document.getElementById('googleFontInput').value || '').trim();
-      if (!raw) return showToast('Digite o nome de uma fonte do Google Fonts.', '⚠️');
-      const family = raw.replace(/\s+/g, '+');
-      const linkId = 'gf_' + family.toLowerCase();
-      if (!document.getElementById(linkId)) {
-        const link = document.createElement('link');
-        link.id = linkId;
-        link.rel = 'stylesheet';
-        link.href = `https://fonts.googleapis.com/css2?family=${family}:wght@600;700;800&display=swap`;
-        document.head.appendChild(link);
-      }
-      const css = `'${raw}', sans-serif`;
-      if (!state.customFonts.some(f => f.css === css)) state.customFonts.push({ name: raw, css, src: '' });
-      state.font = css;
-      renderFontSelectOptions();
+      const name = document.getElementById('googleFontInput').value.trim();
+      if (!name) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}:wght@400;700&display=swap`;
+      document.head.appendChild(link);
+      const sel = document.getElementById('fontSelect');
+      const opt = document.createElement('option');
+      opt.value = `'${name}', sans-serif`;
+      opt.textContent = name;
+      sel.appendChild(opt);
+      sel.value = opt.value;
       document.getElementById('googleFontInput').value = '';
       syncState();
-      showToast(`Fonte "${raw}" adicionada!`, '🔤');
+      showToast(`Fonte ${name} adicionada!`, '🔤');
     }
 
-    function handleFontFileUpload(event) {
-      const file = event.target.files?.[0];
+    async function uploadCustomFontFile(e) {
+      const file = e.target.files?.[0];
       if (!file) return;
-      const cleanName = file.name.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/[^a-zA-Z0-9 _-]/g, '') || 'FonteExtra';
+      const fontName = file.name.replace(/\.[^.]+$/, '');
+      const url = URL.createObjectURL(file);
+      const face = new FontFace(fontName, `url(${url})`);
+      await face.load();
+      document.fonts.add(face);
+      const sel = document.getElementById('fontSelect');
+      const opt = document.createElement('option');
+      opt.value = `'${fontName}', sans-serif`;
+      opt.textContent = `${fontName} (Arquivo)`;
+      sel.appendChild(opt);
+      sel.value = opt.value;
+      syncState();
+      showToast(`Fonte ${fontName} carregada!`, '🔤');
+    }
+
+    function readFileAsDataURL(file, cb) {
       const reader = new FileReader();
-      reader.onload = e => {
-        const css = `'${cleanName}', sans-serif`;
-        state.customFonts = state.customFonts.filter(f => f.name !== cleanName);
-        state.customFonts.push({ name: cleanName, css, src: e.target.result });
-        state.font = css;
-        renderFontSelectOptions();
-        syncState();
-        showToast(`Fonte "${cleanName}" carregada!`, '🔤');
-      };
+      reader.onload = () => cb(reader.result);
       reader.readAsDataURL(file);
-      event.target.value = '';
     }
 
-    function addDecorPreset(preset, label) {
-      state.decorLayers.push({
-        id: 'dec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        type: 'preset',
-        preset,
-        label,
-        color: '#f59e0b',
-        x: 50,
-        y: 50,
-        scale: 1,
-        rotate: 0,
-        flipX: false,
-        flipY: false,
-        opacity: 90
-      });
+    function uploadBgImage(e) { const f = e.target.files?.[0]; if (f) readFileAsDataURL(f, d => { state.bgImage = d; syncState(); }); }
+    function clearBgImage() { state.bgImage = ''; syncState(); }
+    function uploadOverlayPng(e) { const f = e.target.files?.[0]; if (f) readFileAsDataURL(f, d => { state.overlayPng = d; syncState(); }); }
+    function clearOverlayPng() { state.overlayPng = ''; syncState(); }
+
+    function generateMascotAI() {
+      const prompt = document.getElementById('aiPrompt').value.trim();
+      if (!prompt) return showToast('Digite um tema para o mascote.', '⚠️');
+      showToast('Configure seu endpoint/chave da API Gemini para gerar imagens na hora.', '🤖');
+    }
+
+    function addEmojiDecor(emoji, label) {
+      decorLayers.push({ id: 'd_' + Date.now(), type: 'emoji', name: label, value: emoji, x: 50, y: 50, scale: 1, opacity: 95, rotate: 0, flipX: false, flipY: false });
       renderDecorLayers();
-      renderLivePreview();
-      showToast(`Camada "${label}" adicionada!`, '✨');
+      syncState();
     }
 
-    function handleDecorImageUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        state.decorLayers.push({
-          id: 'dec_' + Date.now(),
-          type: 'image',
-          label: file.name.slice(0, 18),
-          src: e.target.result,
-          x: 50,
-          y: 50,
-          scale: 1,
-          rotate: 0,
-          flipX: false,
-          flipY: false,
-          opacity: 95
-        });
+    function uploadDecorLayer(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      readFileAsDataURL(f, data => {
+        decorLayers.push({ id: 'd_' + Date.now(), type: 'img', name: f.name.replace(/\.[^.]+$/, ''), value: data, x: 50, y: 50, scale: 1, opacity: 95, rotate: 0, flipX: false, flipY: false });
         renderDecorLayers();
-        renderLivePreview();
-        showToast('Elemento adicionado às camadas!', '🖼️');
-      };
-      reader.readAsDataURL(file);
-      event.target.value = '';
+        syncState();
+      });
     }
 
-    function moveDecorLayer(index, dir) {
-      const target = index + dir;
-      if (target < 0 || target >= state.decorLayers.length) return;
-      const tmp = state.decorLayers[index];
-      state.decorLayers[index] = state.decorLayers[target];
-      state.decorLayers[target] = tmp;
+    function moveDecorLayer(i, dir) {
+      const ni = i + dir;
+      if (ni < 0 || ni >= decorLayers.length) return;
+      [decorLayers[i], decorLayers[ni]] = [decorLayers[ni], decorLayers[i]];
       renderDecorLayers();
-      renderLivePreview();
+      syncState();
     }
 
-    function updateDecorLayer(id, prop, val) {
-      const layer = state.decorLayers.find(l => l.id === id);
-      if (!layer) return;
-      if (prop === 'color') layer.color = val;
-      else if (prop === 'flipX' || prop === 'flipY') layer[prop] = Boolean(val);
-      else layer[prop] = Number(val);
-      renderLivePreview();
+    function updateDecor(i, key, val) {
+      decorLayers[i][key] = Number(val);
+      syncState();
     }
 
-    function toggleDecorFlip(id, axis) {
-      const layer = state.decorLayers.find(l => l.id === id);
-      if (!layer) return;
-      layer[axis] = !layer[axis];
+    function toggleDecorFlip(i, axis) {
+      decorLayers[i][axis] = !decorLayers[i][axis];
       renderDecorLayers();
-      renderLivePreview();
+      syncState();
     }
 
-    function removeDecorLayer(id) {
-      state.decorLayers = state.decorLayers.filter(l => l.id !== id);
+    function removeDecor(i) {
+      decorLayers.splice(i, 1);
       renderDecorLayers();
-      renderLivePreview();
+      syncState();
     }
 
     function renderDecorLayers() {
-      const list = document.getElementById('decorLayersList');
-      if (!list) return;
-      if (!state.decorLayers.length) {
-        list.innerHTML = `<p class="text-[11px] text-slate-400">Nenhuma camada decorativa adicionada.</p>`;
+      const wrap = document.getElementById('decorLayersList');
+      if (!decorLayers.length) {
+        wrap.innerHTML = '<p class="text-xs text-slate-400">Nenhuma camada decorativa adicionada.</p>';
         return;
       }
-      list.innerHTML = state.decorLayers.map((l, idx) => `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 space-y-2">
+      wrap.innerHTML = decorLayers.map((d, i) => `
+        <div class="border border-slate-200 rounded-2xl p-3 bg-slate-50/70 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-slate-800 truncate">${idx + 1}. ${l.label}</span>
+            <span class="text-xs font-extrabold text-slate-800">${i + 1}. ${d.name}</span>
             <div class="flex items-center gap-1">
-              ${l.type === 'preset' ? `<input type="color" value="${l.color || '#f59e0b'}" oninput="updateDecorLayer('${l.id}','color',this.value)" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" />` : ''}
-              <button type="button" onclick="toggleDecorFlip('${l.id}','flipX')" class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${l.flipX ? 'bg-primary text-white border-primary' : 'bg-white text-slate-700'}" title="Inverter horizontal">↔</button>
-              <button type="button" onclick="toggleDecorFlip('${l.id}','flipY')" class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${l.flipY ? 'bg-primary text-white border-primary' : 'bg-white text-slate-700'}" title="Inverter vertical">↕</button>
-              <button type="button" onclick="moveDecorLayer(${idx},-1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-white border text-[11px] font-bold disabled:opacity-30">↑</button>
-              <button type="button" onclick="moveDecorLayer(${idx},1)" ${idx === state.decorLayers.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-white border text-[11px] font-bold disabled:opacity-30">↓</button>
-              <button type="button" onclick="removeDecorLayer('${l.id}')" class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[11px] font-bold">×</button>
+              <button onclick="moveDecorLayer(${i},-1)" class="px-2 py-0.5 rounded bg-white border text-xs font-bold">↑</button>
+              <button onclick="moveDecorLayer(${i},1)" class="px-2 py-0.5 rounded bg-white border text-xs font-bold">↓</button>
+              <button onclick="toggleDecorFlip(${i},'flipX')" class="px-2 py-0.5 rounded bg-white border text-[10px] font-bold">↔</button>
+              <button onclick="toggleDecorFlip(${i},'flipY')" class="px-2 py-0.5 rounded bg-white border text-[10px] font-bold">↕</button>
+              <button onclick="removeDecor(${i})" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-xs font-bold">×</button>
             </div>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px] font-semibold text-slate-600">
-            <label>X ${l.x}%<input type="range" min="5" max="95" value="${l.x}" oninput="updateDecorLayer('${l.id}','x',this.value)" class="w-full accent-purple-600" /></label>
-            <label>Y ${l.y}%<input type="range" min="5" max="95" value="${l.y}" oninput="updateDecorLayer('${l.id}','y',this.value)" class="w-full accent-purple-600" /></label>
-            <label>Girar ${l.rotate || 0}°<input type="range" min="-180" max="180" value="${l.rotate || 0}" oninput="updateDecorLayer('${l.id}','rotate',this.value);renderDecorLayers();" class="w-full accent-purple-600" /></label>
-            <label>Tam ${l.scale}x<input type="range" min="0.4" max="2.5" step="0.1" value="${l.scale}" oninput="updateDecorLayer('${l.id}','scale',this.value)" class="w-full accent-purple-600" /></label>
-            <label>Opac ${l.opacity}%<input type="range" min="10" max="100" value="${l.opacity}" oninput="updateDecorLayer('${l.id}','opacity',this.value)" class="w-full accent-purple-600" /></label>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-bold">
+            <label>X (%)
+              <div class="flex gap-1 items-center">
+                <input type="range" min="0" max="100" value="${d.x}" oninput="updateDecor(${i},'x',this.value);this.nextElementSibling.value=this.value;" class="w-full accent-purple-600" />
+                <input type="number" min="-50" max="150" value="${d.x}" oninput="updateDecor(${i},'x',this.value);this.previousElementSibling.value=this.value;" class="w-12 rounded border px-1 py-0.5 font-mono" />
+              </div>
+            </label>
+            <label>Y (%)
+              <div class="flex gap-1 items-center">
+                <input type="range" min="0" max="100" value="${d.y}" oninput="updateDecor(${i},'y',this.value);this.nextElementSibling.value=this.value;" class="w-full accent-purple-600" />
+                <input type="number" min="-50" max="150" value="${d.y}" oninput="updateDecor(${i},'y',this.value);this.previousElementSibling.value=this.value;" class="w-12 rounded border px-1 py-0.5 font-mono" />
+              </div>
+            </label>
+            <label>Tam (x)
+              <div class="flex gap-1 items-center">
+                <input type="range" min="0.3" max="2.5" step="0.1" value="${d.scale}" oninput="updateDecor(${i},'scale',this.value);this.nextElementSibling.value=this.value;" class="w-full accent-purple-600" />
+                <input type="number" min="0.1" max="5" step="0.1" value="${d.scale}" oninput="updateDecor(${i},'scale',this.value);this.previousElementSibling.value=this.value;" class="w-12 rounded border px-1 py-0.5 font-mono" />
+              </div>
+            </label>
+            <label>Girar (°)
+              <div class="flex gap-1 items-center">
+                <input type="range" min="-180" max="180" value="${d.rotate || 0}" oninput="updateDecor(${i},'rotate',this.value);this.nextElementSibling.value=this.value;" class="w-full accent-purple-600" />
+                <input type="number" min="-360" max="360" value="${d.rotate || 0}" oninput="updateDecor(${i},'rotate',this.value);this.previousElementSibling.value=this.value;" class="w-12 rounded border px-1 py-0.5 font-mono" />
+              </div>
+            </label>
+            <label>Opac (%)
+              <div class="flex gap-1 items-center">
+                <input type="range" min="10" max="100" value="${d.opacity}" oninput="updateDecor(${i},'opacity',this.value);this.nextElementSibling.value=this.value;" class="w-full accent-purple-600" />
+                <input type="number" min="0" max="100" value="${d.opacity}" oninput="updateDecor(${i},'opacity',this.value);this.previousElementSibling.value=this.value;" class="w-12 rounded border px-1 py-0.5 font-mono" />
+              </div>
+            </label>
           </div>
         </div>
       `).join('');
     }
 
-    function syncState() {
-      state.firstName = document.getElementById('inputFirstName').value;
-      state.lastName = document.getElementById('inputLastName').value;
-      state.school = document.getElementById('inputSchool').value;
-      state.grade = document.getElementById('inputGrade').value;
-      state.extra = document.getElementById('inputExtra').value;
-      state.font = document.getElementById('inputFont').value;
-      state.textColor = document.getElementById('inputTextColor').value;
-      state.strokeColor = document.getElementById('inputStrokeColor').value;
-      state.fontScale = Number(document.getElementById('inputFontScale').value);
-      state.nameScale = Number(document.getElementById('inputNameScale').value);
-      state.metaScale = Number(document.getElementById('inputMetaScale').value);
-      state.strokeWidth = Number(document.getElementById('inputStrokeWidth').value);
-      state.offsetX = Number(document.getElementById('inputOffsetX').value);
-      state.offsetY = Number(document.getElementById('inputOffsetY').value);
-      state.nameOffsetX = Number(document.getElementById('inputNameOffsetX').value);
-      state.nameOffsetY = Number(document.getElementById('inputNameOffsetY').value);
-      state.metaOffsetX = Number(document.getElementById('inputMetaOffsetX').value);
-      state.metaOffsetY = Number(document.getElementById('inputMetaOffsetY').value);
-      state.lineHeight = Number(document.getElementById('inputLineHeight').value);
-      state.overlayColor = document.getElementById('inputOverlayColor').value;
-      state.overlayOpacity = Number(document.getElementById('inputOverlayOpacity').value);
-
-      document.getElementById('fontScaleVal').textContent = state.fontScale + '%';
-      document.getElementById('nameScaleVal').textContent = state.nameScale + '%';
-      document.getElementById('metaScaleVal').textContent = state.metaScale + '%';
-      document.getElementById('strokeWidthVal').textContent = state.strokeWidth + 'px';
-      document.getElementById('offsetXVal').textContent = state.offsetX + '%';
-      document.getElementById('offsetYVal').textContent = state.offsetY + '%';
-      document.getElementById('nameOffsetXVal').textContent = state.nameOffsetX + '%';
-      document.getElementById('nameOffsetYVal').textContent = state.nameOffsetY + '%';
-      document.getElementById('metaOffsetXVal').textContent = state.metaOffsetX + '%';
-      document.getElementById('metaOffsetYVal').textContent = state.metaOffsetY + '%';
-      document.getElementById('lineHeightVal').textContent = state.lineHeight.toFixed(2);
-      document.getElementById('overlayOpacityVal').textContent = state.overlayOpacity + '%';
-
-      renderLivePreview();
-    }
-
-    function renderLivePreview() {
-      const box = document.getElementById('livePreviewBox');
-      if (!box) return;
-      box.innerHTML = buildLabelInnerHTML(9.17, 6.1, 1.0);
-    }
-
-    function setTextAlign(align) {
-      state.textAlign = align;
-      ['left', 'center', 'right'].forEach(a => {
-        const btn = document.getElementById(`btn-align-${a}`);
-        btn.className = a === align
-          ? 'py-1.5 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary'
-          : 'py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
-      });
-      renderLivePreview();
-    }
-
-    function setVerticalAlign(valign) {
-      state.verticalAlign = valign;
-      ['flex-start', 'center', 'flex-end'].forEach(v => {
-        const btn = document.getElementById(`btn-valign-${v}`);
-        btn.className = v === valign
-          ? 'py-1.5 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary'
-          : 'py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
-      });
-      renderLivePreview();
-    }
-
-    function resetTextPosition() {
-      document.getElementById('inputOffsetX').value = 0;
-      document.getElementById('inputOffsetY').value = 0;
-      document.getElementById('inputNameOffsetX').value = 0;
-      document.getElementById('inputNameOffsetY').value = 0;
-      document.getElementById('inputMetaOffsetX').value = 0;
-      document.getElementById('inputMetaOffsetY').value = 0;
-      document.getElementById('inputLineHeight').value = 1.1;
-      setTextAlign('center');
-      setVerticalAlign('center');
-      syncState();
-      showToast('Posição do texto resetada.', '↺');
-    }
-
-    function resetAllText() {
-      document.getElementById('inputFirstName').value = '';
-      document.getElementById('inputLastName').value = '';
-      document.getElementById('inputSchool').value = '';
-      document.getElementById('inputGrade').value = '';
-      document.getElementById('inputExtra').value = '';
-      syncState();
-    }
-
-    function handleBgUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        state.bgImage = e.target.result;
-        renderLivePreview();
-        showToast('Imagem de fundo carregada!', '🖼️');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removeBgImage() {
-      state.bgImage = '';
-      renderLivePreview();
-      showToast('Fundo removido.', '🗑️');
-    }
-
-    function handleOverlayUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        state.overlayPng = e.target.result;
-        renderLivePreview();
-        showToast('PNG transparente adicionado!', '✨');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removeOverlayPng() {
-      state.overlayPng = '';
-      renderLivePreview();
-      showToast('PNG transparente removido.', '🗑️');
-    }
-
-    async function generateMascotAI() {
-      const theme = document.getElementById('aiThemeInput').value.trim();
-      const statusEl = document.getElementById('aiStatusMsg');
-      const btn = document.getElementById('btnGenerateAI');
-
-      if (!theme) {
-        showToast('Digite um tema para gerar o mascote.', '⚠️');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.classList.add('opacity-60');
-      statusEl.classList.remove('hidden');
-      statusEl.textContent = `Gerando mascote "${theme}" com IA... aguarde.`;
-
-      try {
-        const apiKey = "";
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${apiKey}`;
-        const prompt = `Cute children's school label background illustration featuring ${theme}. Soft pastel watercolor style, adorable mascot positioned nicely on the left side, clean light space on the right side for text, no text, no letters, high quality, cheerful.`;
-
-        const payload = {
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
-        };
-
-        const response = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const result = await response.json();
-        const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
-
-        if (!base64Data) throw new Error('Imagem não retornada pela API.');
-
-        state.bgImage = `data:image/png;base64,${base64Data}`;
-        renderLivePreview();
-        statusEl.textContent = `Mascote "${theme}" gerado com sucesso!`;
-        showToast('Mascote gerado com IA!', '✨');
-      } catch (err) {
-        statusEl.textContent = 'Não foi possível gerar agora. Você também pode enviar uma imagem própria.';
-        showToast('Erro ao gerar imagem com IA.', '❌');
-      } finally {
-        btn.disabled = false;
-        btn.classList.remove('opacity-60');
-      }
-    }
-
-    // ================= CRIAR / EDITAR / EXCLUIR TAMANHO MANUAL =================
-    function setCustomShape(shape) {
-      customShape = shape;
-      const isRound = shape === 'round';
-      document.getElementById('csRectFields').classList.toggle('hidden', isRound);
-      document.getElementById('csRoundFields').classList.toggle('hidden', !isRound);
-
-      document.getElementById('csShapeRect').className = !isRound
-        ? 'py-2 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary'
-        : 'py-2 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
-      document.getElementById('csShapeRound').className = isRound
-        ? 'py-2 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary'
-        : 'py-2 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
-    }
-
-    function openCustomSizeModal(editId = null) {
-      editingCustomSizeId = editId;
-      const modal = document.getElementById('customSizeModal');
-      const title = document.getElementById('customSizeModalTitle');
-      const btn = document.getElementById('btnSaveCustomSize');
-
-      if (editId) {
-        const item = labelsData.find(l => l.id === editId);
-        if (!item) return;
-        title.textContent = 'Editar tamanho manual';
-        btn.textContent = 'Salvar alterações';
-        document.getElementById('csName').value = item.name;
-        setCustomShape(item.round ? 'round' : 'rect');
-        document.getElementById('csHeight').value = String(item.h).replace('.', ',');
-        document.getElementById('csWidth').value = String(item.w).replace('.', ',');
-        document.getElementById('csDiameter').value = String(item.h).replace('.', ',');
-        document.getElementById('csQty').value = item.qty;
-      } else {
-        title.textContent = 'Criar tamanho manual';
-        btn.textContent = 'Salvar etiqueta';
-        document.getElementById('csName').value = '';
-        setCustomShape('rect');
-        document.getElementById('csHeight').value = '';
-        document.getElementById('csWidth').value = '';
-        document.getElementById('csDiameter').value = '';
-        document.getElementById('csQty').value = 4;
-      }
-      modal.classList.remove('hidden');
-    }
-
-    function closeCustomSizeModal() {
-      document.getElementById('customSizeModal').classList.add('hidden');
-      editingCustomSizeId = null;
-    }
-
-    function saveCustomSize() {
-      const name = document.getElementById('csName').value.trim();
-      const qty = Math.max(0, parseInt(document.getElementById('csQty').value, 10) || 0);
-
-      let h = 0, w = 0;
-      const isRound = customShape === 'round';
-
-      if (isRound) {
-        const d = parseDecimalCm(document.getElementById('csDiameter').value);
-        if (isNaN(d) || d <= 0 || d > 20) {
-          showToast('Informe um diâmetro válido entre 0,5 e 20 cm.', '⚠️');
-          return;
-        }
-        h = d;
-        w = d;
-      } else {
-        h = parseDecimalCm(document.getElementById('csHeight').value);
-        w = parseDecimalCm(document.getElementById('csWidth').value);
-        if (isNaN(h) || isNaN(w) || h <= 0 || w <= 0 || h > 28 || w > 20) {
-          showToast('Informe altura e largura válidas para folha A4.', '⚠️');
-          return;
-        }
-      }
-
-      const finalName = name || (isRound ? `Redonda ${String(h).replace('.', ',')} cm` : `Personalizada ${String(h).replace('.', ',')}×${String(w).replace('.', ',')} cm`);
-
-      if (editingCustomSizeId) {
-        const item = labelsData.find(l => l.id === editingCustomSizeId);
-        if (item) {
-          item.name = finalName;
-          item.h = h;
-          item.w = w;
-          item.round = isRound;
-          item.qty = qty;
-        }
-        showToast('Tamanho manual atualizado!', '✅');
-      } else {
-        labelsData.push({
-          id: 'custom_' + Date.now(),
-          name: finalName,
-          h,
-          w,
-          round: isRound,
-          qty,
-          usage: 'Tamanho criado manualmente',
-          custom: true
-        });
-        showToast('Nova etiqueta criada e adicionada!', '🎉');
-      }
-
-      persistLabels();
-      closeCustomSizeModal();
+    function moveLabel(index, dir) {
+      const ni = index + dir;
+      if (ni < 0 || ni >= labelsData.length) return;
+      [labelsData[index], labelsData[ni]] = [labelsData[ni], labelsData[index]];
       renderStep2();
-      renderStep3();
+      renderStep3Controls();
+      renderA4Sheet();
     }
 
-    function deleteCustomSize(id) {
-      labelsData = labelsData.filter(l => l.id !== id);
-      persistLabels();
+    function resetLabelsOrder() {
+      labelsData = DEFAULT_LABELS.map(l => ({ ...l }));
+      perLabelOverrides = {};
       renderStep2();
-      renderStep3();
-      showToast('Etiqueta removida.', '🗑️');
-    }
-
-    function moveLabel(index, direction) {
-      const target = index + direction;
-      if (target < 0 || target >= labelsData.length) return;
-      const temp = labelsData[index];
-      labelsData[index] = labelsData[target];
-      labelsData[target] = temp;
-      persistLabels();
-      renderStep2();
-      renderStep3();
-      showToast('Ordem atualizada!', '↕️');
-    }
-
-    function changeQty(id, delta) {
-      const item = labelsData.find(l => l.id === id);
-      if (!item) return;
-      item.qty = Math.max(0, item.qty + delta);
-      persistLabels();
-      renderStep2();
-      renderStep3();
-    }
-
-    function fillSheetWith(id) {
-      const item = labelsData.find(l => l.id === id);
-      if (!item) return;
-      item.qty = calcPerSheet(item.h, item.w);
-      persistLabels();
-      renderStep3();
-      showToast(`${item.name}: ${item.qty} unid. na folha.`, '📄');
-    }
-
-    function applyPackage(pkg) {
-      const maps = {
-        basic: { lbl_big: 2, lbl_med1: 2, lbl_med2: 4, lbl_round: 2, lbl_slim: 4, lbl_mini: 0, lbl_micro: 0 },
-        standard: { lbl_big: 2, lbl_med1: 4, lbl_med2: 6, lbl_round: 4, lbl_slim: 8, lbl_mini: 6, lbl_micro: 6 },
-        complete: { lbl_big: 4, lbl_med1: 6, lbl_med2: 8, lbl_round: 8, lbl_slim: 12, lbl_mini: 8, lbl_micro: 10 }
-      };
-      const m = maps[pkg];
-      if (!m) return;
-      labelsData.forEach(l => {
-        if (!l.custom && m[l.id] !== undefined) l.qty = m[l.id];
-      });
-      persistLabels();
-      renderStep3();
-      showToast('Pacote aplicado na folha A4!', '📦');
-    }
-
-    function downloadLabelPNG(id) {
-      const lbl = labelsData.find(l => l.id === id);
-      if (!lbl) return;
-
-      const scalePx = 118.11;
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(100, Math.round(lbl.w * scalePx));
-      canvas.height = Math.max(60, Math.round(lbl.h * scalePx));
-      const ctx = canvas.getContext('2d');
-
-      const drawAll = (bgImg, ovImg) => {
-        ctx.save();
-        if (lbl.round) {
-          ctx.beginPath();
-          ctx.arc(canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) / 2, 0, Math.PI * 2);
-          ctx.clip();
-        }
-
-        if (bgImg) {
-          const ratio = Math.max(canvas.width / bgImg.width, canvas.height / bgImg.height);
-          const nw = bgImg.width * ratio, nh = bgImg.height * ratio;
-          ctx.drawImage(bgImg, (canvas.width - nw) / 2, (canvas.height - nh) / 2, nw, nh);
-        } else {
-          const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-          grad.addColorStop(0, '#e0f2fe');
-          grad.addColorStop(1, '#f0fdf4');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
-
-        ctx.fillStyle = hexToRgba(state.overlayColor, state.overlayOpacity);
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        if (ovImg) ctx.drawImage(ovImg, 0, 0, canvas.width, canvas.height);
-
-        const lines = [];
-        const isMicro = lbl.h <= 0.8;
-        const isTiny = lbl.h <= 1.7;
-        const baseFont = Math.min(canvas.width, canvas.height) * 0.22 * (state.fontScale / 100);
-
-        if (isMicro) {
-          lines.push({ text: [state.firstName, state.lastName].filter(Boolean).join(' ') || 'Nome', size: Math.max(18, canvas.height * 0.55) });
-        } else {
-          lines.push({ text: state.firstName || 'Nome', size: baseFont });
-          if (state.lastName) lines.push({ text: state.lastName, size: baseFont * 0.72 });
-          if (!isTiny && state.school) lines.push({ text: state.school, size: baseFont * 0.44 });
-          if (!isTiny && state.grade) lines.push({ text: state.grade, size: baseFont * 0.4 });
-          if (!isTiny && state.extra) lines.push({ text: state.extra, size: baseFont * 0.34 });
-        }
-
-        ctx.textAlign = state.textAlign;
-        ctx.textBaseline = 'middle';
-        let x = canvas.width / 2;
-        if (state.textAlign === 'left') x = canvas.width * 0.08;
-        if (state.textAlign === 'right') x = canvas.width * 0.92;
-        x += (state.offsetX / 100) * canvas.width;
-
-        const totalHeight = lines.reduce((acc, l) => acc + l.size * state.lineHeight, 0);
-        let startY = (canvas.height - totalHeight) / 2;
-        if (state.verticalAlign === 'flex-start') startY = canvas.height * 0.08;
-        if (state.verticalAlign === 'flex-end') startY = canvas.height - totalHeight - canvas.height * 0.08;
-        startY += (state.offsetY / 100) * canvas.height;
-
-        lines.forEach(line => {
-          ctx.font = `800 ${line.size}px ${state.font.replace(/'/g, '')}`;
-          const y = startY + (line.size * state.lineHeight) / 2;
-          if (state.strokeWidth > 0) {
-            ctx.lineWidth = state.strokeWidth * 2.4;
-            ctx.strokeStyle = state.strokeColor;
-            ctx.lineJoin = 'round';
-            ctx.strokeText(line.text, x, y);
-          }
-          ctx.fillStyle = state.textColor;
-          ctx.fillText(line.text, x, y);
-          startY += line.size * state.lineHeight;
-        });
-
-        ctx.restore();
-
-        const link = document.createElement('a');
-        link.download = `${lbl.name.toLowerCase().replace(/\s+/g, '-')}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        showToast('Etiqueta baixada em PNG!', '📥');
-      };
-
-      const loadImg = src => new Promise(res => {
-        if (!src) return res(null);
-        const im = new Image();
-        im.crossOrigin = 'anonymous';
-        im.onload = () => res(im);
-        im.onerror = () => res(null);
-        im.src = src;
-      });
-
-      Promise.all([loadImg(state.bgImage), loadImg(state.overlayPng)]).then(([bg, ov]) => drawAll(bg, ov));
+      renderStep3Controls();
+      renderA4Sheet();
+      showToast('Tamanhos padrão restaurados!', '↺');
     }
 
     function renderStep2() {
       const grid = document.getElementById('step2Grid');
-      if (!grid) return;
-
-      grid.innerHTML = labelsData.map((lbl, idx) => {
-        const previewScale = Math.min(240 / (lbl.w * 37.8), 110 / (lbl.h * 37.8));
-        const pxW = Math.max(24, Math.round(lbl.w * 37.8 * previewScale));
-        const pxH = Math.max(16, Math.round(lbl.h * 37.8 * previewScale));
-
-        return `
-          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 flex flex-col gap-3">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <h3 class="text-sm font-extrabold text-slate-900 truncate">${lbl.name}</h3>
-                  ${lbl.custom ? `<span class="text-[9px] font-bold uppercase tracking-wider bg-accent text-white px-1.5 py-0.5 rounded-full">Manual</span>` : ''}
-                </div>
-                <p class="text-[11px] font-semibold text-primary">${String(lbl.h).replace('.', ',')} × ${String(lbl.w).replace('.', ',')} cm ${lbl.round ? '(Redonda)' : ''}</p>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button onclick="moveLabel(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Subir" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold hover:bg-slate-100 disabled:opacity-30">↑</button>
-                <button onclick="moveLabel(${idx}, 1)" ${idx === labelsData.length - 1 ? 'disabled' : ''} title="Descer" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] font-bold hover:bg-slate-100 disabled:opacity-30">↓</button>
-              </div>
+      grid.innerHTML = labelsData.map((l, i) => `
+        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-extrabold text-slate-900">${l.name} ${l.isCustom ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-primary-light text-primary ml-1">Manual</span>' : ''}</div>
+              <div class="text-xs font-bold text-accent">${l.h} × ${l.w} cm ${l.shape === 'round' ? '(Redonda)' : ''}</div>
             </div>
-
-            <div class="bg-slate-100 rounded-2xl p-3 flex items-center justify-center min-h-[130px] border border-dashed border-slate-300">
-              <div class="label-box shadow-sm border border-primary/40 ${lbl.round ? 'label-round' : 'rounded-md'}" style="width:${pxW}px;height:${pxH}px;">
-                ${buildLabelInnerHTML(lbl.w, lbl.h, previewScale * 0.85)}
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 text-xs pt-1">
-              <div class="flex items-center gap-1.5">
-                <button onclick="downloadLabelPNG('${lbl.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">⬇ PNG</button>
-                ${lbl.custom ? `
-                  <button onclick="openCustomSizeModal('${lbl.id}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold px-2 py-1.5 rounded-lg transition" title="Editar">✎</button>
-                  <button onclick="deleteCustomSize('${lbl.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold px-2 py-1.5 rounded-lg transition" title="Excluir">×</button>
-                ` : ''}
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="changeQty('${lbl.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold">-</button>
-                <span class="w-6 text-center font-extrabold">${lbl.qty}</span>
-                <button onclick="changeQty('${lbl.id}', 1)" class="w-7 h-7 rounded-lg bg-primary text-white font-bold">+</button>
-              </div>
+            <div class="flex items-center gap-1">
+              <button onclick="moveLabel(${i},-1)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold text-xs">↑</button>
+              <button onclick="moveLabel(${i},1)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold text-xs">↓</button>
             </div>
           </div>
-        `;
-      }).join('');
-    }
 
-    function setPrintGap(withGap) {
-      state.printGap = withGap;
-      document.getElementById('gap-with').className = withGap
-        ? 'py-2 px-3 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary'
-        : 'py-2 px-3 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
-      document.getElementById('gap-without').className = !withGap
-        ? 'py-2 px-3 rounded-xl border text-xs font-bold transition bg-primary text-white border-primary'
-        : 'py-2 px-3 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
-      renderA4Sheet();
-    }
-
-    function renderStep3() {
-      const list = document.getElementById('step3List');
-      if (list) {
-        list.innerHTML = labelsData.map((lbl, idx) => `
-          <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-extrabold text-slate-900 truncate">${lbl.name}</span>
-                ${lbl.custom ? `<span class="text-[9px] font-bold bg-accent text-white px-1.5 py-0.5 rounded-full">Manual</span>` : ''}
-              </div>
-              <div class="text-[10px] font-semibold text-primary">${String(lbl.h).replace('.', ',')} × ${String(lbl.w).replace('.', ',')} cm</div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="moveLabel(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-[11px] font-bold disabled:opacity-30">↑</button>
-              <button onclick="moveLabel(${idx}, 1)" ${idx === labelsData.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-[11px] font-bold disabled:opacity-30">↓</button>
-              <button onclick="changeQty('${lbl.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-200 font-bold text-xs">-</button>
-              <span class="w-6 text-center text-xs font-extrabold">${lbl.qty}</span>
-              <button onclick="changeQty('${lbl.id}', 1)" class="w-7 h-7 rounded-lg bg-primary text-white font-bold text-xs">+</button>
-              <button onclick="fillSheetWith('${lbl.id}')" class="ml-1 text-[10px] font-bold bg-primary-light text-primary px-2 py-1.5 rounded-lg hover:opacity-80">+ Cheia</button>
-              ${lbl.custom ? `
-                <button onclick="openCustomSizeModal('${lbl.id}')" class="text-[11px] text-sky-600 px-1.5 py-1" title="Editar">✎</button>
-                <button onclick="deleteCustomSize('${lbl.id}')" class="text-[11px] text-rose-600 px-1.5 py-1" title="Excluir">×</button>
-              ` : ''}
+          <div class="bg-slate-100 rounded-2xl p-3 flex items-center justify-center min-h-[130px]">
+            <div class="relative overflow-hidden border border-slate-300 bg-white shadow-xs" style="width:${Math.min(220, l.w * 28)}px;height:${Math.min(130, l.h * 28)}px;border-radius:${l.shape === 'round' ? '9999px' : '10px'};">
+              ${renderLabelHTML(l, l.shape === 'round' ? 0.62 : 0.85)}
             </div>
           </div>
-        `).join('');
-      }
-      renderA4Sheet();
-    }
 
-    function renderA4Sheet() {
-      const grid = document.getElementById('a4Grid');
-      const printGrid = document.getElementById('a4GridPrint');
-      if (!grid) return;
-      grid.style.gap = state.printGap ? '2mm' : '0mm';
-      if (printGrid) printGrid.style.gap = state.printGap ? '2mm' : '0mm';
-
-      let html = '';
-      labelsData.forEach(lbl => {
-        for (let i = 0; i < lbl.qty; i++) {
-          html += `
-            <div class="label-box ${lbl.round ? 'label-round' : ''}" style="width:${lbl.w}cm;height:${lbl.h}cm;border:${state.printGap ? '0.2mm dashed #cbd5e1' : '0.1mm solid #e2e8f0'};">
-              ${buildLabelInnerHTML(lbl.w, lbl.h, 1)}
-            </div>
-          `;
-        }
-      });
-      const content = html || `<div class="w-full py-20 text-center text-sm text-slate-400 font-semibold">Adicione quantidades acima para montar a folha A4.</div>`;
-      grid.innerHTML = content;
-      if (printGrid) printGrid.innerHTML = content;
-    }
-
-    // ================= PERSONALIZAR APP =================
-    function openSettingsModal() {
-      document.getElementById('settingsModal').classList.remove('hidden');
-      renderCustomPalette();
-    }
-
-    function closeSettingsModal() {
-      document.getElementById('settingsModal').classList.add('hidden');
-    }
-
-    function applyThemeCSS(primary, accent, headerBg, appBg) {
-      const root = document.documentElement.style;
-      if (primary) {
-        root.setProperty('--color-primary', primary);
-        root.setProperty('--color-primary-hover', primary);
-        root.setProperty('--color-primary-light', hexToRgba(primary, 13));
-        root.setProperty('--app-bg-dot', hexToRgba(primary, 18));
-        document.getElementById('themePrimaryPicker').value = primary;
-        document.getElementById('themePrimaryHex').value = primary.toUpperCase();
-      }
-      if (accent) {
-        root.setProperty('--color-accent', accent);
-        document.getElementById('themeAccentPicker').value = accent;
-        document.getElementById('themeAccentHex').value = accent.toUpperCase();
-      }
-      if (headerBg) {
-        root.setProperty('--color-header-bg', headerBg);
-        document.getElementById('themeHeaderPicker').value = headerBg;
-        document.getElementById('themeHeaderHex').value = headerBg.toUpperCase();
-      }
-      if (appBg) root.setProperty('--app-bg', appBg);
-    }
-
-    function applyThemePreset(primary, accent, headerBg, appBg) {
-      applyThemeCSS(primary, accent, headerBg, appBg);
-      saveSettings({ primary, accent, headerBg, appBg });
-      showToast('Tema aplicado!', '🎨');
-    }
-
-    function applyManualThemeFromPickers() {
-      const primary = document.getElementById('themePrimaryPicker').value.toUpperCase();
-      const accent = document.getElementById('themeAccentPicker').value.toUpperCase();
-      const headerBg = document.getElementById('themeHeaderPicker').value.toUpperCase();
-      applyThemeCSS(primary, accent, headerBg);
-      saveSettings({ primary, accent, headerBg });
-    }
-
-    function applyManualThemeFromHex(target, val) {
-      const hex = normalizeHex(val);
-      if (!hex) return;
-      if (target === 'primary') { applyThemeCSS(hex, null, null); saveSettings({ primary: hex }); }
-      if (target === 'accent') { applyThemeCSS(null, hex, null); saveSettings({ accent: hex }); }
-      if (target === 'header') { applyThemeCSS(null, null, hex); saveSettings({ headerBg: hex }); }
-    }
-
-    function updateBrandSettings() {
-      const name = document.getElementById('brandNameInput').value.trim() || 'Criador de Etiquetas Escolares A4';
-      const sub = document.getElementById('brandSubInput').value.trim() || 'Personalize, gere mascotes com IA e imprima em tamanho real';
-      const logoSize = Number(document.getElementById('logoSizeInput').value);
-
-      document.getElementById('headerBrandName').textContent = name;
-      document.getElementById('headerBrandSub').textContent = sub;
-      document.getElementById('logoSizeVal').textContent = logoSize + 'px';
-
-      const wrap = document.getElementById('headerLogoWrap');
-      wrap.style.width = logoSize + 'px';
-      wrap.style.height = logoSize + 'px';
-
-      saveSettings({ brandName: name, brandSub: sub, logoSize });
-    }
-
-    function setHeaderLogoVisual(dataUrl) {
-      const img = document.getElementById('headerLogoImg');
-      const fallback = document.getElementById('headerLogoFallback');
-      const wrap = document.getElementById('headerLogoWrap');
-      if (dataUrl) {
-        img.src = dataUrl;
-        img.classList.remove('hidden');
-        fallback.classList.add('hidden');
-        wrap.classList.remove('bg-primary');
-        wrap.classList.add('bg-white', 'border', 'border-slate-200');
-      } else {
-        img.src = '';
-        img.classList.add('hidden');
-        fallback.classList.remove('hidden');
-        wrap.classList.add('bg-primary');
-        wrap.classList.remove('bg-white', 'border', 'border-slate-200');
-      }
-    }
-
-    function handleLogoUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        const dataUrl = e.target.result;
-        setHeaderLogoVisual(dataUrl);
-        saveSettings({ logoData: dataUrl });
-        showToast('Logo salva! Clique em "Extrair cores da minha logo".', '🎉');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removeBrandLogo() {
-      setHeaderLogoVisual('');
-      document.getElementById('logoUploadInput').value = '';
-      saveSettings({ logoData: '' });
-      showToast('Logo removida.', '🗑️');
-    }
-
-    function syncPaletteHex(val) {
-      document.getElementById('paletteHexInput').value = val.toUpperCase();
-    }
-
-    function syncPalettePicker(val) {
-      const norm = normalizeHex(val);
-      if (norm) document.getElementById('paletteColorPicker').value = norm;
-    }
-
-    function savePaletteColor() {
-      const hex = normalizeHex(document.getElementById('paletteHexInput').value) || document.getElementById('paletteColorPicker').value.toUpperCase();
-      const name = document.getElementById('paletteNameInput').value.trim() || hex;
-
-      if (editingPaletteId) {
-        const item = customPalette.find(c => c.id === editingPaletteId);
-        if (item) { item.hex = hex; item.name = name; }
-        cancelPaletteEdit();
-        showToast(`Cor "${name}" atualizada!`, '✅');
-      } else {
-        customPalette.push({ id: 'c_' + Date.now(), name, hex });
-        document.getElementById('paletteNameInput').value = '';
-        showToast(`Cor "${name}" adicionada!`, '🎨');
-      }
-
-      saveSettings({ customPalette });
-      renderCustomPalette();
-    }
-
-    function editPaletteColor(id) {
-      const item = customPalette.find(c => c.id === id);
-      if (!item) return;
-      editingPaletteId = id;
-      document.getElementById('paletteColorPicker').value = item.hex;
-      document.getElementById('paletteHexInput').value = item.hex;
-      document.getElementById('paletteNameInput').value = item.name;
-      document.getElementById('btnSavePaletteColor').textContent = 'Salvar alteração';
-      document.getElementById('btnCancelPaletteEdit').classList.remove('hidden');
-    }
-
-    function cancelPaletteEdit() {
-      editingPaletteId = null;
-      document.getElementById('btnSavePaletteColor').textContent = '+ Adicionar cor à paleta';
-      document.getElementById('btnCancelPaletteEdit').classList.add('hidden');
-      document.getElementById('paletteNameInput').value = '';
-    }
-
-    function deletePaletteColor(id) {
-      customPalette = customPalette.filter(c => c.id !== id);
-      if (editingPaletteId === id) cancelPaletteEdit();
-      saveSettings({ customPalette });
-      renderCustomPalette();
-      showToast('Cor removida da paleta.', '🗑️');
-    }
-
-    function applyPaletteColorAs(target, hex, name) {
-      if (target === 'primary') { applyThemeCSS(hex, null, null); saveSettings({ primary: hex }); showToast(`${name} aplicada como Primária!`, '🎨'); }
-      if (target === 'accent') { applyThemeCSS(null, hex, null); saveSettings({ accent: hex }); showToast(`${name} aplicada como Destaque!`, '✨'); }
-      if (target === 'header') { applyThemeCSS(null, null, hex); saveSettings({ headerBg: hex }); showToast(`${name} aplicada no Cabeçalho!`, '🖌️'); }
-    }
-
-    function resetCustomPalette() {
-      customPalette = [...DEFAULT_PALETTE];
-      cancelPaletteEdit();
-      saveSettings({ customPalette });
-      renderCustomPalette();
-      showToast('Paleta restaurada para o padrão.', '↺');
-    }
-
-    function renderCustomPalette() {
-      const list = document.getElementById('customPaletteList');
-      if (!list) return;
-      if (!customPalette.length) {
-        list.innerHTML = `<p class="text-[11px] text-slate-400">Nenhuma cor salva ainda.</p>`;
-        return;
-      }
-
-      list.innerHTML = customPalette.map(c => `
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl p-2 shadow-xs">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-full border border-slate-300 shrink-0" style="background-color:${c.hex};"></span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-800 truncate max-w-[110px]">${c.name}</div>
-              <div class="text-[10px] font-mono text-slate-400">${c.hex}</div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-1">
-            <button onclick="applyPaletteColorAs('primary', '${c.hex}', '${c.name.replace(/'/g, '')}')" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg">Primária</button>
-            <button onclick="applyPaletteColorAs('accent', '${c.hex}', '${c.name.replace(/'/g, '')}')" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg">Destaque</button>
-            <button onclick="applyPaletteColorAs('header', '${c.hex}', '${c.name.replace(/'/g, '')}')" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg">Cabeçalho</button>
-            <button onclick="editPaletteColor('${c.id}')" title="Editar" class="text-[11px] text-slate-500 hover:text-sky-600 px-1.5 py-1">✎</button>
-            <button onclick="deletePaletteColor('${c.id}')" title="Excluir" class="text-[11px] text-slate-500 hover:text-rose-600 px-1.5 py-1">×</button>
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="openLabelOverrideModal('${l.id}')" class="px-3 py-1.5 rounded-xl bg-primary-light text-primary text-xs font-extrabold">Ajustar Manual</button>
+            ${l.isCustom ? `<button onclick="deleteCustomLabel('${l.id}')" class="text-xs font-bold text-rose-600">Excluir</button>` : ''}
           </div>
         </div>
       `).join('');
     }
 
-    function extractColorsFromLogo() {
-      const img = document.getElementById('headerLogoImg');
-      if (!img || !img.src || img.classList.contains('hidden')) {
-        showToast('Envie sua logo primeiro para extrair as cores.', '⚠️');
-        return;
+    function renderStep3Controls() {
+      const wrap = document.getElementById('step3QtyControls');
+      wrap.innerHTML = labelsData.map((l, i) => `
+        <div class="border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900 truncate">${l.name}</div>
+            <div class="text-[11px] text-slate-500">${l.h} × ${l.w} cm</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="changeQty(${i},-1)" class="w-7 h-7 rounded-lg bg-slate-100 font-extrabold">-</button>
+            <span class="w-6 text-center text-xs font-extrabold">${l.qty}</span>
+            <button onclick="changeQty(${i},1)" class="w-7 h-7 rounded-lg bg-primary text-white font-extrabold">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeQty(i, d) {
+      labelsData[i].qty = Math.max(0, (labelsData[i].qty || 0) + d);
+      renderStep3Controls();
+      renderA4Sheet();
+    }
+
+    function renderA4Sheet() {
+      const guides = document.getElementById('showCutGuides')?.checked;
+      const sheet = document.getElementById('a4Sheet');
+      const items = [];
+      labelsData.forEach(l => {
+        for (let k = 0; k < (l.qty || 0); k++) items.push(l);
+      });
+      sheet.innerHTML = items.map(l => `
+        <div class="relative overflow-hidden bg-white" style="width:${l.w}cm;height:${l.h}cm;margin:1.5mm;border-radius:${l.shape === 'round' ? '9999px' : '2mm'};${guides ? 'outline:0.35mm dashed #cbd5e1;' : ''}">
+          ${renderLabelHTML(l, l.shape === 'round' ? 0.55 : 0.72)}
+        </div>
+      `).join('');
+    }
+
+    function openCustomSizeModal() {
+      const m = document.getElementById('customSizeModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeCustomSizeModal() {
+      const m = document.getElementById('customSizeModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function addCustomLabelSize() {
+      const name = document.getElementById('customLabelName').value.trim() || 'Etiqueta Manual';
+      const shape = document.getElementById('customLabelShape').value;
+      const h = parseFloat(document.getElementById('customLabelH').value.replace(',', '.')) || 3;
+      const w = parseFloat(document.getElementById('customLabelW').value.replace(',', '.')) || 5;
+      labelsData.unshift({ id: 'c_' + Date.now(), name, h, w, shape, qty: 6, isCustom: true });
+      closeCustomSizeModal();
+      renderStep2();
+      renderStep3Controls();
+      renderA4Sheet();
+      showToast('Tamanho manual adicionado!', '✅');
+    }
+    function deleteCustomLabel(id) {
+      labelsData = labelsData.filter(l => l.id !== id);
+      renderStep2();
+      renderStep3Controls();
+      renderA4Sheet();
+    }
+
+    function openLabelOverrideModal(id) {
+      activeOverrideId = id;
+      const label = labelsData.find(l => l.id === id);
+      const ov = perLabelOverrides[id] || {};
+      document.getElementById('overrideModalTitle').textContent = `Ajuste Manual — ${label.name}`;
+      document.getElementById('overrideModalBody').innerHTML = `
+        <label class="block">Nome X (${ov.nameX || 0}%) <input type="range" min="-35" max="35" value="${ov.nameX || 0}" oninput="setOverride('nameX',Number(this.value))" class="w-full accent-purple-600" /></label>
+        <label class="block">Nome Y (${ov.nameY || 0}%) <input type="range" min="-35" max="35" value="${ov.nameY || 0}" oninput="setOverride('nameY',Number(this.value))" class="w-full accent-purple-600" /></label>
+        <label class="block">Dados X (${ov.metaX || 0}%) <input type="range" min="-35" max="35" value="${ov.metaX || 0}" oninput="setOverride('metaX',Number(this.value))" class="w-full accent-purple-600" /></label>
+        <label class="block">Dados Y (${ov.metaY || 0}%) <input type="range" min="-35" max="35" value="${ov.metaY || 0}" oninput="setOverride('metaY',Number(this.value))" class="w-full accent-purple-600" /></label>
+        <label class="block">Escala Texto (${Math.round((ov.textScale || 1) * 100)}%) <input type="range" min="0.5" max="1.6" step="0.05" value="${ov.textScale || 1}" oninput="setOverride('textScale',Number(this.value))" class="w-full accent-purple-600" /></label>
+        <label class="block">Zoom Fundo (${(ov.bgZoom || 1).toFixed(1)}x) <input type="range" min="1" max="2.5" step="0.1" value="${ov.bgZoom || 1}" oninput="setOverride('bgZoom',Number(this.value))" class="w-full accent-purple-600" /></label>
+        <div class="flex justify-between pt-2">
+          <button onclick="clearOverride('${id}')" class="text-rose-600">Resetar</button>
+          <button onclick="closeOverrideModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white">Fechar</button>
+        </div>
+      `;
+      const m = document.getElementById('labelOverrideModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function setOverride(key, val) {
+      perLabelOverrides[activeOverrideId] = { ...(perLabelOverrides[activeOverrideId] || {}), [key]: val };
+      renderStep2();
+      renderA4Sheet();
+    }
+    function clearOverride(id) {
+      delete perLabelOverrides[id];
+      openLabelOverrideModal(id);
+      renderStep2();
+      renderA4Sheet();
+    }
+    function closeOverrideModal() {
+      const m = document.getElementById('labelOverrideModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    // Paleta & Configurações
+    function openSettingsModal() {
+      renderCustomPalette();
+      const m = document.getElementById('settingsModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function savePaletteColor() {
+      const hex = document.getElementById('paletteColorHex').value;
+      const name = document.getElementById('paletteColorName').value.trim() || hex;
+      if (editingPaletteId) {
+        customPalette = customPalette.map(c => c.id === editingPaletteId ? { ...c, hex, name } : c);
+        editingPaletteId = null;
+        document.getElementById('paletteSaveBtn').textContent = '+ Adicionar';
+      } else {
+        customPalette.unshift({ id: 'c_' + Date.now(), name, hex });
       }
-      try {
+      document.getElementById('paletteColorName').value = '';
+      saveSettings({ customPalette });
+      renderCustomPalette();
+    }
+    function editPaletteColor(id) {
+      const c = customPalette.find(x => x.id === id);
+      if (!c) return;
+      editingPaletteId = id;
+      document.getElementById('paletteColorHex').value = c.hex;
+      document.getElementById('paletteColorName').value = c.name;
+      document.getElementById('paletteSaveBtn').textContent = 'Salvar';
+    }
+    function deletePaletteColor(id) {
+      customPalette = customPalette.filter(x => x.id !== id);
+      saveSettings({ customPalette });
+      renderCustomPalette();
+    }
+    function applyPaletteColorAs(role, hex) {
+      const saved = getSavedSettings().theme || {};
+      const next = {
+        primary: role === 'primary' ? hex : (saved.primary || '#9333ea'),
+        accent: role === 'accent' ? hex : (saved.accent || '#ec4899'),
+        headerBg: role === 'header' ? hex : (saved.headerBg || '#ffffff'),
+        bg: saved.bg || '#f8f5ff',
+      };
+      applyThemeCSS(next.primary, next.accent, next.headerBg, next.bg);
+      showToast('Cor aplicada ao app!', '🎨');
+    }
+    function renderCustomPalette() {
+      const list = document.getElementById('customPaletteList');
+      list.innerHTML = customPalette.map(c => `
+        <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl p-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-full border shrink-0" style="background:${c.hex}"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate">${c.name}</div>
+              <div class="text-[10px] font-mono text-slate-500">${c.hex}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="applyPaletteColorAs('primary','${c.hex}')" class="px-1.5 py-1 rounded bg-purple-50 text-purple-700 text-[10px] font-bold">Prim.</button>
+            <button onclick="applyPaletteColorAs('accent','${c.hex}')" class="px-1.5 py-1 rounded bg-pink-50 text-pink-700 text-[10px] font-bold">Dest.</button>
+            <button onclick="editPaletteColor('${c.id}')" class="px-1.5 py-1 rounded bg-slate-100 text-[10px] font-bold">✎</button>
+            <button onclick="deletePaletteColor('${c.id}')" class="px-1.5 py-1 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function extractColorsFromLogo() {
+      const imgEl = document.getElementById('headerLogoImg');
+      if (!imgEl.src || imgEl.classList.contains('hidden')) return showToast('Envie uma logo primeiro.', '⚠️');
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
         const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 48;
         const ctx = canvas.getContext('2d');
-        const size = 64;
-        canvas.width = size;
-        canvas.height = size;
-        ctx.drawImage(img, 0, 0, size, size);
-        const pixels = ctx.getImageData(0, 0, size, size).data;
-
-        const counts = {};
-        for (let i = 0; i < pixels.length; i += 4) {
-          const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], a = pixels[i + 3];
-          if (a < 180) continue;
-          const qr = Math.round(r / 24) * 24;
-          const qg = Math.round(g / 24) * 24;
-          const qb = Math.round(b / 24) * 24;
-          if (qr > 240 && qg > 240 && qb > 240) continue;
-          if (qr < 20 && qg < 20 && qb < 20) continue;
-          const hex = '#' + [qr, qg, qb].map(v => Math.min(255, v).toString(16).padStart(2, '0')).join('').toUpperCase();
-          counts[hex] = (counts[hex] || 0) + 1;
+        ctx.drawImage(img, 0, 0, 48, 48);
+        const data = ctx.getImageData(0, 0, 48, 48).data;
+        const map = new Map();
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 128) continue;
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          if ((r > 240 && g > 240 && b > 240) || (r < 20 && g < 20 && b < 20)) continue;
+          const key = `${Math.round(r/32)*32},${Math.round(g/32)*32},${Math.round(b/32)*32}`;
+          const cur = map.get(key) || { n: 0, r: 0, g: 0, b: 0 };
+          cur.n++; cur.r += r; cur.g += g; cur.b += b;
+          map.set(key, cur);
         }
-
-        const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]);
-        if (!top.length) {
-          showToast('Não encontrei cores marcantes na logo.', '⚠️');
-          return;
-        }
-
-        let added = 0;
-        top.forEach((hex, idx) => {
-          if (!customPalette.some(c => c.hex.toUpperCase() === hex)) {
-            customPalette.push({ id: 'lg_' + Date.now() + '_' + idx, name: `Logo ${idx + 1}`, hex });
-            added++;
-          }
+        const top = [...map.values()].sort((a,b) => b.n - a.n).slice(0, 3);
+        top.forEach((t, i) => {
+          const hex = '#' + [t.r/t.n, t.g/t.n, t.b/t.n].map(v => Math.round(v).toString(16).padStart(2,'0')).join('');
+          customPalette.unshift({ id: 'logo_' + Date.now() + '_' + i, name: `Logo #${i+1}`, hex });
         });
         saveSettings({ customPalette });
         renderCustomPalette();
-        showToast(added ? `${added} cor(es) extraída(s) da logo!` : 'Essas cores já estavam salvas.', '🪄');
-      } catch (e) {
-        showToast('Erro ao ler pixels da logo.', '❌');
-      }
+        showToast('Cores extraídas da logo!', '🪄');
+      };
+      img.src = imgEl.src;
     }
-
+    function applyBrandSettings() {
+      const name = document.getElementById('brandNameInput').value.trim();
+      const sub = document.getElementById('brandSubInput').value.trim();
+      const size = Number(document.getElementById('logoSizeInput').value);
+      document.getElementById('logoSizeVal').textContent = size + 'px';
+      document.getElementById('headerBrandName').textContent = name || 'Criador de Etiquetas Escolares A4';
+      document.getElementById('headerBrandSub').textContent = sub || 'Personalize, gere mascotes com IA e imprima em tamanho real';
+      const wrap = document.getElementById('headerLogoWrap');
+      wrap.style.width = wrap.style.height = size + 'px';
+      saveSettings({ brandName: name, brandSub: sub, logoSize: size });
+    }
+    function uploadBrandLogo(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      readFileAsDataURL(f, data => {
+        const img = document.getElementById('headerLogoImg');
+        img.src = data; img.classList.remove('hidden');
+        document.getElementById('headerLogoFallback').classList.add('hidden');
+        saveSettings({ logoData: data });
+      });
+    }
+    function removeBrandLogo() {
+      const img = document.getElementById('headerLogoImg');
+      img.src = ''; img.classList.add('hidden');
+      document.getElementById('headerLogoFallback').classList.remove('hidden');
+      saveSettings({ logoData: '' });
+    }
     function resetFullAppTheme() {
       localStorage.removeItem(STORAGE_KEY);
-      labelsData = DEFAULT_LABELS.map(l => ({ ...l }));
       customPalette = [...DEFAULT_PALETTE];
-      applyThemeCSS('#9333EA', '#EC4899', '#FFFFFF', '#f8f5ff');
+      applyThemeCSS('#9333ea', '#ec4899', '#ffffff', '#f8f5ff');
+      removeBrandLogo();
       document.getElementById('brandNameInput').value = '';
       document.getElementById('brandSubInput').value = '';
-      document.getElementById('logoSizeInput').value = 40;
-      setHeaderLogoVisual('');
-      updateBrandSettings();
+      applyBrandSettings();
       renderCustomPalette();
-      renderStep2();
-      renderStep3();
-      showToast('Configurações restauradas!', '↺');
+      showToast('Tema restaurado!', '↺');
     }
 
-    function initApp() {
-      const saved = getSavedSettings();
-      if (Array.isArray(saved.labelsData) && saved.labelsData.length) {
-        labelsData = saved.labelsData;
-      }
-      if (Array.isArray(saved.customPalette)) customPalette = saved.customPalette;
-      if (saved.primary || saved.accent || saved.headerBg || saved.appBg) {
-        applyThemeCSS(saved.primary, saved.accent, saved.headerBg, saved.appBg);
-      }
-      if (saved.brandName) {
-        document.getElementById('brandNameInput').value = saved.brandName;
-        document.getElementById('headerBrandName').textContent = saved.brandName;
-      }
-      if (saved.brandSub) {
-        document.getElementById('brandSubInput').value = saved.brandSub;
-        document.getElementById('headerBrandSub').textContent = saved.brandSub;
-      }
-      if (saved.logoSize) {
-        document.getElementById('logoSizeInput').value = saved.logoSize;
-        document.getElementById('logoSizeVal').textContent = saved.logoSize + 'px';
-        const wrap = document.getElementById('headerLogoWrap');
-        wrap.style.width = saved.logoSize + 'px';
-        wrap.style.height = saved.logoSize + 'px';
-      }
-      if (saved.logoData) setHeaderLogoVisual(saved.logoData);
-
-      loadHistory();
-      renderFontSelectOptions();
+    // Histórico
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
+    }
+    function saveCurrentToHistory() {
+      const list = getHistory();
+      list.unshift({
+        id: 'h_' + Date.now(),
+        savedAt: new Date().toLocaleString('pt-BR'),
+        state: { ...state },
+        decorLayers: JSON.parse(JSON.stringify(decorLayers)),
+        labelsData: JSON.parse(JSON.stringify(labelsData)),
+        perLabelOverrides: JSON.parse(JSON.stringify(perLabelOverrides)),
+      });
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 40)));
+      updateHistoryBadge();
+      showToast('Salvo no histórico!', '💾');
+    }
+    function loadFromHistory(id) {
+      const item = getHistory().find(x => x.id === id);
+      if (!item) return;
+      Object.assign(state, item.state);
+      decorLayers = item.decorLayers || [];
+      labelsData = item.labelsData || DEFAULT_LABELS.map(l => ({ ...l }));
+      perLabelOverrides = item.perLabelOverrides || {};
+      document.getElementById('childName').value = state.childName;
+      document.getElementById('childSurname').value = state.childSurname;
+      document.getElementById('schoolName').value = state.schoolName;
+      document.getElementById('className').value = state.className;
+      document.getElementById('extraText').value = state.extraText;
       renderDecorLayers();
-      renderLivePreview();
-      renderCustomPalette();
+      syncState();
+      goToStep(1);
+      showToast('Projeto carregado para edição!', '📂');
+    }
+    function deleteHistoryItem(id) {
+      const list = getHistory().filter(x => x.id !== id);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      updateHistoryBadge();
+      renderHistory();
+    }
+    function exportHistoryJSON() {
+      const blob = new Blob([JSON.stringify(getHistory(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'historico-etiquetas.json';
+      a.click();
+    }
+    function importHistoryJSON(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (Array.isArray(data)) {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(data));
+            updateHistoryBadge();
+            renderHistory();
+            showToast('Histórico importado!', '✅');
+          }
+        } catch { showToast('Arquivo JSON inválido.', '❌'); }
+      };
+      r.readAsText(f);
+    }
+    function updateHistoryBadge() {
+      document.getElementById('historyCountBadge').textContent = getHistory().length;
+    }
+    function renderHistory() {
+      const list = getHistory();
+      const wrap = document.getElementById('historyList');
+      if (!list.length) {
+        wrap.innerHTML = '<p class="text-sm text-slate-500">Nenhuma etiqueta salva ainda.</p>';
+        return;
+      }
+      wrap.innerHTML = list.map(item => `
+        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="font-extrabold text-sm text-slate-900">${item.state.childName || 'Sem nome'} ${item.state.childSurname || ''}</div>
+            <span class="text-[10px] text-slate-400">${item.savedAt}</span>
+          </div>
+          <div class="text-xs text-slate-500">${item.state.schoolName || ''} • ${item.state.className || ''}</div>
+          <div class="flex gap-2">
+            <button onclick="loadFromHistory('${item.id}')" class="flex-1 py-2 rounded-xl bg-primary text-white text-xs font-extrabold">Editar</button>
+            <button onclick="deleteHistoryItem('${item.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-extrabold">Excluir</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    window.goToStep = goToStep;
-    window.addGoogleFont = addGoogleFont;
-    window.handleFontFileUpload = handleFontFileUpload;
-    window.addDecorPreset = addDecorPreset;
-    window.handleDecorImageUpload = handleDecorImageUpload;
-    window.moveDecorLayer = moveDecorLayer;
-    window.updateDecorLayer = updateDecorLayer;
-    window.toggleDecorFlip = toggleDecorFlip;
-    window.removeDecorLayer = removeDecorLayer;
-    window.fillSheetWith = fillSheetWith;
-    window.applyPackage = applyPackage;
-    window.downloadLabelPNG = downloadLabelPNG;
-    window.setPrintGap = setPrintGap;
-    window.syncState = syncState;
-    window.setTextAlign = setTextAlign;
-    window.setVerticalAlign = setVerticalAlign;
-    window.resetTextPosition = resetTextPosition;
-    window.resetAllText = resetAllText;
-    window.handleBgUpload = handleBgUpload;
-    window.removeBgImage = removeBgImage;
-    window.handleOverlayUpload = handleOverlayUpload;
-    window.removeOverlayPng = removeOverlayPng;
-    window.generateMascotAI = generateMascotAI;
-    window.saveCurrentProjectToHistory = saveCurrentProjectToHistory;
-    window.loadHistoryItem = loadHistoryItem;
-    window.duplicateHistoryItem = duplicateHistoryItem;
-    window.deleteHistoryItem = deleteHistoryItem;
-    window.clearHistoryAll = clearHistoryAll;
-    window.exportHistoryJSON = exportHistoryJSON;
-    window.importHistoryJSON = importHistoryJSON;
-    window.renderHistory = renderHistory;
-    window.applyThemePreset = applyThemePreset;
-    window.applyManualThemeFromPickers = applyManualThemeFromPickers;
-    window.applyManualThemeFromHex = applyManualThemeFromHex;
-    window.updateBrandSettings = updateBrandSettings;
-    window.handleLogoUpload = handleLogoUpload;
-    window.removeBrandLogo = removeBrandLogo;
-    window.syncPaletteHex = syncPaletteHex;
-    window.syncPalettePicker = syncPalettePicker;
-    window.savePaletteColor = savePaletteColor;
-    window.editPaletteColor = editPaletteColor;
-    window.cancelPaletteEdit = cancelPaletteEdit;
-    window.deletePaletteColor = deletePaletteColor;
-    window.applyPaletteColorAs = applyPaletteColorAs;
-    window.resetCustomPalette = resetCustomPalette;
-    window.extractColorsFromLogo = extractColorsFromLogo;
-    window.resetFullAppTheme = resetFullAppTheme;
-    window.openSettingsModal = openSettingsModal;
-    window.closeSettingsModal = closeSettingsModal;
-    window.openCustomSizeModal = openCustomSizeModal;
-    window.closeCustomSizeModal = closeCustomSizeModal;
-    window.setCustomShape = setCustomShape;
-    window.saveCustomSize = saveCustomSize;
-    window.deleteCustomSize = deleteCustomSize;
-    window.moveLabel = moveLabel;
-    window.changeQty = changeQty;
+    function clearFormFields() {
+      ['childName','childSurname','schoolName','className','extraText'].forEach(id => document.getElementById(id).value = '');
+      syncState();
+    }
 
-    window.addEventListener('DOMContentLoaded', initApp);
+    function goToStep(step) {
+      currentStep = step;
+      ['step-1','step-2','step-3','step-history'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(step === 'history' ? 'step-history' : `step-${step}`).classList.remove('hidden');
+
+      ['nav-1','nav-2','nav-3','nav-history'].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = el.className.replace('bg-white text-primary shadow-xs', 'text-slate-600 hover:text-slate-900');
+      });
+      const activeNav = document.getElementById(step === 'history' ? 'nav-history' : `nav-${step}`);
+      activeNav.className = activeNav.className.replace('text-slate-600 hover:text-slate-900', 'bg-white text-primary shadow-xs');
+
+      if (step === 2) renderStep2();
+      if (step === 3) { renderStep3Controls(); renderA4Sheet(); }
+      if (step === 'history') renderHistory();
+    }
+
+    // Init
+    (function init() {
+      const saved = getSavedSettings();
+      if (saved.customPalette?.length) customPalette = saved.customPalette;
+      if (saved.theme) applyThemeCSS(saved.theme.primary, saved.theme.accent, saved.theme.headerBg, saved.theme.bg);
+      if (saved.brandName) document.getElementById('brandNameInput').value = saved.brandName;
+      if (saved.brandSub) document.getElementById('brandSubInput').value = saved.brandSub;
+      if (saved.logoSize) document.getElementById('logoSizeInput').value = saved.logoSize;
+      applyBrandSettings();
+      if (saved.logoData) {
+        const img = document.getElementById('headerLogoImg');
+        img.src = saved.logoData; img.classList.remove('hidden');
+        document.getElementById('headerLogoFallback').classList.add('hidden');
+      }
+      updateHistoryBadge();
+      renderDecorLayers();
+      syncState();
+    })();
   </script>
 </body>
 </html>
