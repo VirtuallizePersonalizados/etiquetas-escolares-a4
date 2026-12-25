@@ -1889,9 +1889,6 @@
       grid.innerHTML = content;
       if (printGrid) printGrid.innerHTML = content;
     }
-      });
-      grid.innerHTML = html || `<div class="w-full py-20 text-center text-sm text-slate-400 font-semibold">Adicione quantidades acima para montar a folha A4.</div>`;
-    }
 
     // ================= PERSONALIZAR APP =================
     function openSettingsModal() {
@@ -2244,6 +2241,15 @@
     window.resetCustomPalette = resetCustomPalette;
     window.extractColorsFromLogo = extractColorsFromLogo;
     window.resetFullAppTheme = resetFullAppTheme;
+    window.openSettingsModal = openSettingsModal;
+    window.closeSettingsModal = closeSettingsModal;
+    window.openCustomSizeModal = openCustomSizeModal;
+    window.closeCustomSizeModal = closeCustomSizeModal;
+    window.setCustomShape = setCustomShape;
+    window.saveCustomSize = saveCustomSize;
+    window.deleteCustomSize = deleteCustomSize;
+    window.moveLabel = moveLabel;
+    window.changeQty = changeQty;
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
