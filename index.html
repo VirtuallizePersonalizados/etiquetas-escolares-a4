@@ -256,9 +256,10 @@ body{background:#faf7f8!important;color:#332d30!important;font-family:Arial,sans
               <h3 class="font-extrabold text-slate-900">Tipografia e Estilo do Texto</h3>
             </div>
             <label class="text-xs font-extrabold text-primary cursor-pointer hover:underline">
-              + Enviar fonte (.ttf/.otf/.woff2)
-              <input type="file" accept=".ttf,.otf,.woff,.woff2" onchange="uploadCustomFontFile(event)" class="hidden" />
+              + Enviar fontes ou ZIP
+              <input type="file" multiple accept=".ttf,.otf,.woff,.woff2,.zip" onchange="uploadCustomFontFile(event)" class="hidden" />
             </label>
+            <button type="button" onclick="removeLocalFont()" class="text-xs text-slate-600 underline">Remover fonte salva</button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -280,6 +281,16 @@ body{background:#faf7f8!important;color:#332d30!important;font-family:Arial,sans
             </div>
           </div>
 
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-bold text-slate-600">Biblioteca de fontes online (Google Fonts)</label>
+            <select id="fontLibrary" class="rounded-xl border px-3 py-2 text-sm bg-white" onchange="if(this.value){document.getElementById('googleFontInput').value=this.value;addGoogleFont();this.value='';}">
+              <option value="">Escolher e adicionar fonte…</option>
+              <optgroup label="Infantis e arredondadas"><option>Baloo 2</option><option>Fredoka</option><option>Chewy</option><option>Nunito</option><option>Bubblegum Sans</option><option>Lilita One</option></optgroup>
+              <optgroup label="Destaque"><option>Righteous</option><option>Montserrat</option><option>Luckiest Guy</option><option>Anton</option></optgroup>
+              <optgroup label="Cursivas"><option>Pacifico</option><option>Dancing Script</option><option>Lobster</option><option>Great Vibes</option></optgroup>
+            </select>
+            <small>Fontes online precisam de internet para carregar.</small>
+          </div>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="googleFontInput" type="text" placeholder="Nome Google Font (ex: Righteous, Baloo 2)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             <button onclick="addGoogleFont()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-extrabold hover:bg-slate-800">Add Fonte</button>
@@ -912,7 +923,7 @@ body{background:#faf7f8!important;color:#332d30!important;font-family:Arial,sans
       if (!name) return;
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}:wght@400;700&display=swap`;
+      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}&display=swap`;
       document.head.appendChild(link);
       const sel = document.getElementById('fontSelect');
       const opt = document.createElement('option');
@@ -924,22 +935,102 @@ body{background:#faf7f8!important;color:#332d30!important;font-family:Arial,sans
       syncState();
     }
 
-    async function uploadCustomFontFile(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const fontName = file.name.replace(/\.[^.]+$/, '');
-      const face = new FontFace(fontName, `url(${URL.createObjectURL(file)})`);
-      await face.load();
-      document.fonts.add(face);
-      const sel = document.getElementById('fontSelect');
-      const opt = document.createElement('option');
-      opt.value = `'${fontName}', sans-serif`;
-      opt.textContent = fontName;
-      sel.appendChild(opt);
-      sel.value = opt.value;
-      syncState();
+    // Fontes locais persistentes: arquivos armazenados no IndexedDB deste navegador.
+    const FONT_DB = 'virtuallize-fonts-v1';
+    function fontDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(FONT_DB, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('fonts', {keyPath:'id'});
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
     }
-
+    async function fontStore(mode, action) {
+      const db = await fontDB();
+      return new Promise((resolve,reject) => {
+        const tx = db.transaction('fonts', mode);
+        const req = action(tx.objectStore('fonts'));
+        tx.oncomplete = () => { const result = req.result; db.close(); resolve(result); };
+        tx.onerror = tx.onabort = () => { db.close(); reject(tx.error || new Error('Falha no armazenamento')); };
+      });
+    }
+    async function registerLocalFont(record) {
+      const face = new FontFace(record.id, await record.file.arrayBuffer());
+      await face.load(); document.fonts.add(face);
+      const sel = document.getElementById('fontSelect');
+      const value = "'" + record.id + "', sans-serif";
+      if (![...sel.options].some(o => o.value === value)) {
+        const opt = new Option(record.name, value); opt.dataset.localFont = record.id; sel.add(opt);
+      }
+      return value;
+    }
+    async function restoreLocalFonts() {
+      try {
+        const records = await fontStore('readonly', s => s.getAll());
+        for (const record of records) await registerLocalFont(record);
+      } catch (err) { console.warn('Fontes locais indisponíveis', err); }
+    }
+    let zipLibraryPromise;
+    function loadZipLibrary() {
+      if (window.JSZip) return Promise.resolve(window.JSZip);
+      if (!zipLibraryPromise) zipLibraryPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+        script.onload = () => window.JSZip ? resolve(window.JSZip) : reject(new Error('ZIP indisponível'));
+        script.onerror = () => { zipLibraryPromise = null; reject(new Error('Sem conexão para abrir ZIP')); };
+        document.head.appendChild(script);
+      });
+      return zipLibraryPromise;
+    }
+    async function uploadCustomFontFile(e) {
+      const files = [...(e.target.files || [])];
+      if (!files.length) return;
+      let saved = 0, session = 0, failed = 0, last = '';
+      const fontFiles = [];
+      const errors = [];
+      for (const file of files) {
+        if (/\.zip$/i.test(file.name)) {
+          try {
+            const Zip = await loadZipLibrary();
+            const zip = await Zip.loadAsync(file);
+            let count = 0;
+            for (const entry of Object.values(zip.files)) {
+              if (!entry.dir && /\.(ttf|otf|woff2?)$/i.test(entry.name) && !entry.name.startsWith('__MACOSX/')) {
+                const blob = await entry.async('blob');
+                fontFiles.push(new File([blob], entry.name.split('/').pop())); count++;
+              }
+            }
+            if (!count) errors.push(file.name + ': nenhuma fonte encontrada.');
+          } catch (err) { errors.push(file.name + ': não foi possível abrir o ZIP. Verifique a internet e se o arquivo tem senha.'); }
+        } else if (/\.(ttf|otf|woff2?)$/i.test(file.name)) fontFiles.push(file);
+        else errors.push(file.name + ': formato não suportado.');
+      }
+      for (const file of fontFiles) {
+        try {
+          const name = file.name.replace(/\.[^.]+$/, '');
+          const id = 'VLocal' + Date.now() + Math.random().toString(36).slice(2,10);
+          const record = {id, name, file};
+          last = await registerLocalFont(record);
+          try { await fontStore('readwrite', s => s.put(record)); saved++; }
+          catch (err) { session++; }
+        } catch (err) { failed++; }
+      }
+      if (last) { document.getElementById('fontSelect').value = last; syncState(); }
+      e.target.value = '';
+      alert('Fontes salvas neste navegador: ' + saved + (session ? '\nSomente nesta sessão: ' + session : '') + (failed ? '\nArquivos não reconhecidos: ' + failed : '') + (errors.length ? '\n' + errors.join('\n') : ''));
+    }
+    async function removeLocalFont() {
+      const sel = document.getElementById('fontSelect');
+      const opt = sel.selectedOptions[0];
+      if (!opt?.dataset.localFont) { alert('Selecione uma fonte enviada do computador.'); return; }
+      if (!confirm('Remover a fonte salva: ' + opt.textContent + '?')) return;
+      try {
+        const id = opt.dataset.localFont;
+        await fontStore('readwrite', s => s.delete(id));
+        for (const face of document.fonts) if (face.family === id) document.fonts.delete(face);
+        opt.remove(); sel.selectedIndex = 0; syncState();
+      } catch (err) { alert('Não foi possível remover a fonte salva.'); }
+    }
     function readFileAsDataURL(file, cb) {
       const reader = new FileReader();
       reader.onload = () => cb(reader.result);
@@ -1305,6 +1396,7 @@ body{background:#faf7f8!important;color:#332d30!important;font-family:Arial,sans
       if (targetStep === 'history') renderHistory();
     }
 
+    restoreLocalFonts();
     (function init() {
       const saved = getSavedSettings();
       if (saved.customPalette?.length) customPalette = saved.customPalette;
