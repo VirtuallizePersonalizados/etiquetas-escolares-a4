@@ -265,6 +265,11 @@ body{background:#faf7f8!important;color:#332d30!important;font-family:Arial,sans
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Fonte</label>
+              <div style="display:flex;gap:6px;margin-bottom:6px">
+                <input id="fontSearch" type="search" placeholder="Pesquisar fonte pelo nome…" aria-label="Pesquisar fonte pelo nome" autocomplete="off" style="width:100%;min-width:0;border:1px solid #ded1d5;border-radius:10px;padding:8px 10px;font-size:14px;background:white;color:#332d30" />
+                <button id="fontSearchClear" type="button" title="Limpar pesquisa" style="border:1px solid #ded1d5;border-radius:10px;padding:0 10px;color:#a3485e;background:white">×</button>
+              </div>
+              <div id="fontSearchCount" aria-live="polite" style="font-size:11px;color:#75666d;margin-bottom:4px"></div>
               <select id="fontSelect" onchange="syncState()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white">
                 <option value="'Fredoka', sans-serif">Fredoka (Arredondada)</option>
                 <option value="'Nunito', sans-serif">Nunito (Limpa)</option>
@@ -1578,5 +1583,29 @@ renderA4Sheet();
   }
 }
 </style>
+<script>
+(function(){
+  const input=document.getElementById('fontSearch'), select=document.getElementById('fontSelect');
+  const count=document.getElementById('fontSearchCount');
+  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  function filterFonts(){
+    const q=norm(input.value); let n=0;
+    for(const opt of select.options){
+      const match=norm(opt.textContent).includes(q);
+      opt.hidden=!match; opt.disabled=!match;
+      if(match)n++;
+    }
+    if(q && select.selectedOptions[0]?.hidden) {
+      const first=[...select.options].find(o=>!o.hidden);
+      if(first){select.value=first.value; select.dispatchEvent(new Event('change',{bubbles:true}));}
+    }
+    count.textContent=q ? (n ? n+' fonte(s) encontrada(s)' : 'Nenhuma fonte encontrada') : '';
+  }
+  input.addEventListener('input',filterFonts);
+  document.getElementById('fontSearchClear').addEventListener('click',()=>{input.value='';filterFonts();input.focus();});
+  const observer=new MutationObserver(filterFonts);
+  observer.observe(select,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 </body>
 </html>
