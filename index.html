@@ -158,8 +158,10 @@ body{background:#faf7f8!important;color:#332d30!important;font-family:Arial,sans
 
           <div class="bg-slate-100/90 border border-dashed border-slate-300 rounded-2xl p-4 flex items-center justify-center min-h-[220px]">
             <div id="livePreviewCanvas" class="relative w-full max-w-[270px] aspect-[9.17/6.1] rounded-2xl overflow-hidden border-2 border-primary shadow-md bg-white"></div>
+
           </div>
 
+            <div id="vEditAccess" class="no-print" style="margin-top:12px;display:flex;flex-direction:column;gap:6px;width:100%"><label for="vEditFormat" style="font-size:12px;color:#714252">Formato para editar</label><select id="vEditFormat" style="border:1px solid #ded1d5;border-radius:8px;padding:8px;background:white"></select><button type="button" id="vEditAccessBtn" style="background:#a3485e;color:white;border:0;border-radius:10px;padding:10px;font-weight:bold;cursor:pointer">Editar elementos</button></div>
           <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-600">
             <div class="flex items-center gap-1 flex-wrap" id="dragModeButtons">
               <button type="button" onclick="setDragTarget('name')" data-drag="name" class="px-2.5 py-1 rounded-lg bg-primary text-white">Arrastar: Nome</button>
@@ -1462,12 +1464,21 @@ function vBg(l){const b=bgSettings(l),src=b.crop||state.bgImage;if(!src)return '
 function vRender(l,edit=false){const a=vLayout(l),round=l.shape==='round';const ratio=l.h/l.w;const full=(`${state.childName||''} ${state.childSurname||''}`).trim()||'Nome da criança';const lines=[state.schoolName,state.className,state.extraText].filter(Boolean);const base=round?12:Math.min(13,18*ratio);const fit=(str,sz)=>Math.min(sz,85/Math.max(1,str.length)*1.65);const bg=vBg(l);const veil=`<div style="position:absolute;inset:0;background:${state.veilColor};opacity:${vClamp(state.veilOpacity,0,100)/100};pointer-events:none"></div>`;const overlay=state.overlayPng?`<img src="${state.overlayPng}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none">`:'';
 const attr=id=>edit?`data-vitem="${id}" tabindex="0" class="v-item ${vSel===id?'v-active':''}"`:'';
 const txt=(id,t,sz)=>{const p=a[id];return `<div ${attr(id)} style="position:absolute;z-index:20;left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%);width:86%;text-align:center;line-height:${state.lineHeight};font-family:${state.fontFamily};font-weight:700;color:${state.textColor};font-size:${sz*(p.size/100)*(state.fontScale/100)*(id==='name'?state.nameScale:state.metaScale)/100}cqw;overflow-wrap:anywhere;-webkit-text-stroke:${state.strokeWidth*0.025}cqw ${state.strokeColor};paint-order:stroke fill;${edit?'touch-action:none;cursor:move;':''}">${t}</div>`};
-const dec=a.decor.map((d,i)=>`<div ${attr('d'+i)} style="position:absolute;z-index:${d.layer==='front'?1000:d.layer==='back'?1:2+i};left:${d.x}%;top:${d.y}%;transform:translate(-50%,-50%) rotate(${d.rotate||0}deg) scale(${d.scale||1}) scaleX(${d.flipX?-1:1}) scaleY(${d.flipY?-1:1});opacity:${(d.opacity??95)/100};${edit?'touch-action:none;cursor:move;':''}">${d.type==='emoji'?`<span style="font-size:12cqw;line-height:1">${vEsc(d.value)}</span>`:`<img src="${d.value}" style="width:32cqw;height:auto;display:block;pointer-events:none">`}</div>`).join('');
+const dec=a.decor.map((d,i)=>`<div ${attr('d'+i)} style="position:absolute;z-index:${d.layer==='front'?1000:d.layer==='back'?1:2+i};left:${d.x}%;top:${d.y}%;transform:translate(-50%,-50%) rotate(${d.rotate||0}deg) scale(${d.scale||1}) scaleX(${d.flipX?-1:1}) scaleY(${d.flipY?-1:1});opacity:${(d.opacity??95)/100};${edit?'touch-action:none;cursor:move;':''}">${d.type==='emoji'?`<span style="font-size:12cqw;line-height:1">${vEsc(d.value)}</span>`:`<img src="${d.value}" style="width:32cqw;height:auto;display:block;pointer-events:none">`}${edit&&vSel==='d'+i?'<span class="v-resize" data-resize="1" title="Arraste para redimensionar"></span>':''}</div>`).join('');
 const border=state.scanCutBorder?`<div style="position:absolute;inset:0;z-index:25;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 2mm ${state.scanCutBorderColor}"></div>`:'';
 return `<div style="position:absolute;inset:0;overflow:hidden;border-radius:inherit;container-type:inline-size">${bg}${veil}${overlay}${dec}${txt('name',vEsc(full),fit(full,base))}${txt('meta',lines.map(x=>`<div>${vEsc(x)}</div>`).join(''),fit(lines.join(' '),base*.56))}${border}</div>`;}
 const oldRenderLabelHTML=renderLabelHTML;
 renderLabelHTML=function(l,s=1,interactive=false){return interactive?oldRenderLabelHTML(l,s,true):vRender(l,false);};
-function vPaint(){const l=labelsData.find(x=>x.id===vId);if(!l)return;const el=document.getElementById('vStage');el.style.aspectRatio=l.w+'/'+l.h;el.style.borderRadius=l.shape==='round'?'50%':'4px';el.innerHTML=vRender(l,true);}
+function vPaint(){
+ const l=labelsData.find(x=>x.id===vId);if(!l)return;
+ const el=document.getElementById('vStage');el.style.aspectRatio=l.w+'/'+l.h;el.style.borderRadius=l.shape==='round'?'50%':'4px';el.innerHTML=vRender(l,true);
+ // Keep the editing handle outside the clipped artwork, but inside the stage.
+ el.querySelectorAll('.v-resize').forEach(n=>n.remove());
+ const item=el.querySelector('[data-vitem="'+vSel+'"]');if(!item)return;
+ const r=el.getBoundingClientRect(),b=item.getBoundingClientRect();
+ const handle=document.createElement('span');handle.className='v-corner-handle';handle.dataset.vitem=vSel;handle.dataset.resize='1';handle.title='Arraste para aumentar ou diminuir';
+ handle.style.left=vClamp(b.right-r.left,12,r.width-12)+'px';handle.style.top=vClamp(b.bottom-r.top,12,r.height-12)+'px';el.appendChild(handle);
+}
 function vOpen(id){vId=id;vSel='name';document.getElementById('vEditor').hidden=false;document.getElementById('vTitle').textContent='Ajustar · '+labelsData.find(l=>l.id===id).name;vPaint();vControls();document.getElementById('vStage').focus();}
 function vClose(){document.getElementById('vEditor').hidden=true;vId=null;vDrag=null;renderAllPreviews();}
 function vCurrent(){const l=labelsData.find(x=>x.id===vId);if(!l)return null;const a=vLayout(l);return vSel.startsWith('d')?a.decor[Number(vSel.slice(1))]:a[vSel];}
@@ -1488,8 +1499,18 @@ function vLayer(action){
  vPaint();vControls();
 }
 const vStage=document.getElementById('vStage');
-vStage.addEventListener('pointerdown',e=>{const item=e.target.closest('[data-vitem]');if(!item)return;e.preventDefault();vSel=item.dataset.vitem;const o=vCurrent();const r=vStage.getBoundingClientRect();vDrag={px:e.clientX,py:e.clientY,x:o.x,y:o.y,w:r.width,h:r.height};vStage.setPointerCapture(e.pointerId);vPaint();vControls();vStage.focus();});
-vStage.addEventListener('pointermove',e=>{if(!vDrag)return;const o=vCurrent();o.x=vClamp(vDrag.x+(e.clientX-vDrag.px)/vDrag.w*100,0,100);o.y=vClamp(vDrag.y+(e.clientY-vDrag.py)/vDrag.h*100,0,100);vPaint();});
+vStage.addEventListener('pointerdown',e=>{
+ const item=e.target.closest('[data-vitem]');if(!item)return;e.preventDefault();vSel=item.dataset.vitem;const o=vCurrent();if(!o)return;
+ const r=vStage.getBoundingClientRect();vDrag={pointer:e.pointerId,px:e.clientX,py:e.clientY,x:o.x,y:o.y,w:r.width,h:r.height};
+ if(e.target.closest('[data-resize]')){const real=vStage.querySelector('.v-item[data-vitem="'+vSel+'"]');if(!real)return;const b=real.getBoundingClientRect();vDrag.resize=true;vDrag.cx=b.left+b.width/2;vDrag.cy=b.top+b.height/2;vDrag.distance=Math.max(1,Math.hypot(e.clientX-vDrag.cx,e.clientY-vDrag.cy));vDrag.key=vSel.startsWith('d')?'scale':'size';vDrag.scale=o[vDrag.key]||1;}
+ vStage.setPointerCapture(e.pointerId);vPaint();vControls();vStage.focus();
+});
+vStage.addEventListener('pointermove',e=>{
+ if(!vDrag||e.pointerId!==vDrag.pointer)return;const o=vCurrent();if(!o)return;
+ if(vDrag.resize){const distance=Math.hypot(e.clientX-vDrag.cx,e.clientY-vDrag.cy),value=vDrag.scale*distance/vDrag.distance;
+ if(vDrag.key==='scale')o.scale=Math.round(vClamp(value,0.1,10)*100)/100;else o.size=Math.round(vClamp(value,10,400));
+ }else{o.x=vClamp(vDrag.x+(e.clientX-vDrag.px)/vDrag.w*100,0,100);o.y=vClamp(vDrag.y+(e.clientY-vDrag.py)/vDrag.h*100,0,100);}vPaint();
+});
 function vEnd(){if(vDrag){vDrag=null;vControls();}}vStage.addEventListener('pointerup',vEnd);vStage.addEventListener('pointercancel',vEnd);
 document.addEventListener('keydown',e=>{if(!vId)return;if(e.key==='Escape'){vClose();return;}if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();e.stopImmediatePropagation();const o=vCurrent(),step=e.shiftKey?5:1;if(o){o.x=vClamp(o.x+d[0]*step,0,100);o.y=vClamp(o.y+d[1]*step,0,100);vPaint();vControls();}},true);
 function vRename(i,value){labelsData[i].name=value.trim()||'Etiqueta';}
@@ -1658,10 +1679,11 @@ renderA4Sheet();
 </style>
 <div id="bgCropModal" class="v-modal no-print" hidden><div class="v-dialog" role="dialog" aria-modal="true" aria-label="Recortar fundo"><strong class="v-section-title">Recortar fundo</strong><canvas id="bgCropCanvas"></canvas><p class="v-small">Ajuste as margens para definir a área que deseja manter.</p><div id="bgCropFields" class="v-fields"></div><div class="v-row"><button class="v-btn" onclick="bgCropClose()">Cancelar</button><button class="v-btn primary" onclick="bgCropApply()">Aplicar recorte</button></div></div></div>
 <script>
+function bgEditorUpload(input){const f=input.files[0],id=vId;if(!f)return;const r=new FileReader();r.onload=()=>{state.bgImage=r.result;labelsData.forEach(l=>{const b=bgSettings(l);b.crop=null;b.x=50;b.y=50;b.zoom=1;});if(vId===id){vPaint();vControls();}};r.onerror=()=>alert('Não foi possível ler a imagem.');r.readAsDataURL(f);input.value='';}
 function bgSet(key,val){const l=labelsData.find(x=>x.id===vId);if(!l)return;const b=bgSettings(l);b[key]=Number(val);vPaint();}
 function bgReset(){const l=labelsData.find(x=>x.id===vId);if(!l)return;perLabelOverrides[l.id].background={x:50,y:50,zoom:1,crop:null};vPaint();vControls();}
 const vControlsBeforeBg=vControls;
-vControls=function(){vControlsBeforeBg();const l=labelsData.find(x=>x.id===vId);if(!l)return;const b=bgSettings(l),box=document.createElement('div');box.className='v-layers';box.style.borderTop='1px solid #e5d9dd';box.style.paddingTop='10px';box.innerHTML=`<strong>Fundo desta etiqueta</strong>${!state.bgImage&&!b.crop?'<p class="v-small">Envie uma imagem de fundo na etapa de criação.</p>':`<div class="v-fields">${[['x','Horizontal (%)',0,100,1],['y','Vertical (%)',0,100,1],['zoom','Zoom',1,4,0.05]].map(([k,n,min,max,step])=>`<label class="v-field">${n}<input type="range" min="${min}" max="${max}" step="${step}" value="${b[k]}" oninput="bgSet('${k}',this.value);this.nextElementSibling.textContent=this.value"><span class="v-small">${b[k]}</span></label>`).join('')}</div><div class="v-row"><button class="v-btn" onclick="bgCropOpen()">Recortar imagem</button><button class="v-btn" onclick="bgReset()">Restaurar fundo</button></div>`}<p class="v-small">Ajustes exclusivos deste formato.</p>`;document.getElementById('vControls').append(box);};
+vControls=function(){vControlsBeforeBg();const l=labelsData.find(x=>x.id===vId);if(!l)return;const b=bgSettings(l),box=document.createElement('div');box.className='v-layers';box.style.borderTop='1px solid #e5d9dd';box.style.paddingTop='10px';box.innerHTML=`<strong>Fundo desta etiqueta</strong><label class="v-btn">Enviar fundo para todos os formatos<input type="file" accept="image/*" hidden onchange="bgEditorUpload(this)"></label>${!state.bgImage&&!b.crop?'<p class="v-small">Envie uma imagem de fundo na etapa de criação.</p>':`<div class="v-fields">${[['x','Horizontal (%)',0,100,1],['y','Vertical (%)',0,100,1],['zoom','Zoom',1,4,0.05]].map(([k,n,min,max,step])=>`<label class="v-field">${n}<input type="range" min="${min}" max="${max}" step="${step}" value="${b[k]}" oninput="bgSet('${k}',this.value);this.nextElementSibling.textContent=this.value"><span class="v-small">${b[k]}</span></label>`).join('')}</div><div class="v-row"><button class="v-btn" onclick="bgCropOpen()">Recortar imagem</button><button class="v-btn" onclick="bgReset()">Restaurar fundo</button></div>`}<p class="v-small">Ajustes exclusivos deste formato.</p>`;document.getElementById('vControls').append(box);};
 let bgCropImg=null,bgCropId=null,bgMargins={};
 function bgCropOpen(){const l=labelsData.find(x=>x.id===vId);if(!l)return;const b=bgSettings(l),src=b.crop||state.bgImage;if(!src)return;const im=new Image();bgCropId=l.id;im.onload=()=>{bgCropImg=im;bgMargins={left:0,right:0,top:0,bottom:0};document.getElementById('bgCropFields').innerHTML=[['left','Esquerda'],['right','Direita'],['top','Topo'],['bottom','Base']].map(([k,n])=>`<label class="v-field">${n} (%)<input type="range" min="0" max="45" value="0" oninput="bgMargins['${k}']=Number(this.value);bgCropDraw()"></label>`).join('');document.getElementById('bgCropModal').hidden=false;bgCropDraw();};im.onerror=()=>alert('Não foi possível abrir a imagem.');im.src=src;}
 function bgCropRect(){const m=bgMargins,w=bgCropImg.naturalWidth,h=bgCropImg.naturalHeight;return [Math.round(w*m.left/100),Math.round(h*m.top/100),Math.max(1,Math.round(w*(100-m.left-m.right)/100)),Math.max(1,Math.round(h*(100-m.top-m.bottom)/100))];}
@@ -1712,6 +1734,25 @@ function globalRbRestore(){const d=globalRbChosen();if(d&&d.original)rbRestore(d
 const globalRbRenderDecor=renderDecorLayers;
 renderDecorLayers=function(){globalRbRenderDecor();globalRbRefresh();};
 globalRbRefresh();
+</script>
+<style>
+#vStage .v-item:has(.v-resize){outline:1px solid #a3485e;outline-offset:2px}
+#vStage .v-resize{position:absolute;right:-10px;bottom:-10px;width:20px;height:20px;border:2px solid #a3485e;border-radius:50%;background:white;box-shadow:0 1px 4px #0003;cursor:nwse-resize;touch-action:none;z-index:10000;display:block}
+@media print{.v-resize{display:none!important}}
+</style>
+<style>
+#vStage .v-corner-handle{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border:2px solid #a3485e;border-radius:50%;background:white;box-shadow:0 1px 5px #0004;cursor:nwse-resize;touch-action:none;z-index:20000;display:flex;align-items:center;justify-content:center}
+#vStage .v-corner-handle::after{content:"↘";font: bold 14px sans-serif;color:#a3485e;pointer-events:none}
+@media print{.v-corner-handle{display:none!important}}
+</style>
+<script>
+(function(){
+ const sel=document.getElementById('vEditFormat'), btn=document.getElementById('vEditAccessBtn');
+ function fill(){if(typeof labelsData==='undefined'||!Array.isArray(labelsData))return;const old=sel.value;sel.replaceChildren();labelsData.forEach(l=>{const opt=document.createElement('option');opt.value=l.id;opt.textContent=l.name;sel.appendChild(opt);});if([...sel.options].some(o=>o.value===old))sel.value=old;btn.disabled=!sel.options.length;}
+ btn.addEventListener('click',()=>{fill();if(sel.value)vOpen(sel.value);});
+ fill();
+ const old=renderAllPreviews;renderAllPreviews=function(){const r=old.apply(this,arguments);fill();return r;};
+})();
 </script>
 </body>
 </html>
