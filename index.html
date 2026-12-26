@@ -376,14 +376,24 @@ body{background:#faf7f8!important;color:#332d30!important;font-family:Arial,sans
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-full bg-primary-light text-primary font-extrabold text-xs flex items-center justify-center">4</span>
-            <h3 class="font-extrabold text-slate-900">Mascote / Fundo com IA ou Imagem Própria</h3>
+            <h3 class="font-extrabold text-slate-900">Mascote · IA ou imagem própria</h3>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="aiPrompt" type="text" placeholder="Ex: capivara astronauta fofa, dinossauro aquarela..." class="flex-1 rounded-xl border border-purple-300 px-3 py-2 text-sm focus:outline-none focus:border-primary" />
-            <button id="aiGenerateBtn" onclick="generateMascotAI()" class="px-4 py-2 rounded-xl bg-accent text-white text-sm font-extrabold hover:opacity-95">✨ Gerar Mascote com IA</button>
+            <button id="aiGenerateBtn" onclick="copyMascotPrompt()" class="px-4 py-2 rounded-xl bg-accent text-white text-sm font-extrabold hover:opacity-95">Copiar pedido para ChatGPT</button>
           </div>
+          <p class="text-xs text-slate-600">Descreva o mascote, copie o pedido e cole no ChatGPT para gerar a imagem. Depois salve a imagem e envie abaixo.</p>
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="inline-block text-primary text-sm font-bold">Abrir ChatGPT ↗</a>
+          <div class="flex flex-wrap gap-2 items-center">
+            <label class="px-4 py-2 rounded-xl bg-primary-light text-primary text-xs font-bold cursor-pointer">Enviar mascote próprio<input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="uploadMascot(this)"></label>
+            <button type="button" class="text-xs font-bold text-primary" onclick="removeMascot()">Remover mascote</button>
+          </div>
+          <p class="text-xs text-slate-600">O mascote entra como elemento independente em todos os formatos, sem substituir o fundo. Ajuste cada posição em Editar elementos.</p>
+          <p id="mascotStatus" role="status" class="text-xs text-slate-600"></p>
+          <div id="mascotPreview" class="hidden"><img id="mascotPreviewImg" alt="Prévia do mascote" style="max-width:120px;max-height:100px;object-fit:contain"></div>
           <details class="rounded-2xl bg-slate-50 border border-slate-200 p-3 text-xs">
-            <summary class="font-extrabold text-slate-700 cursor-pointer">Configurar API Gemini / Proxy (opcional • salvo no navegador)</summary>
+            <summary class="font-extrabold text-slate-700 cursor-pointer">Geração automática por API (avançado, opcional)</summary>
+            <button type="button" onclick="generateMascotAI()" class="text-primary font-bold">Gerar diretamente com API</button>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Endpoint Proxy</label>
@@ -443,6 +453,7 @@ body{background:#faf7f8!important;color:#332d30!important;font-family:Arial,sans
           <div class="flex flex-wrap gap-2">
             <label class="v-btn">+ Adicionar PNG<input hidden type="file" accept="image/png,image/webp,image/svg+xml" onchange="uploadDecorLayer(event)"></label>
           </div>
+          <div class="v-card" style="margin:12px 0"><strong>Remover fundo das imagens</strong><p class="v-small">Escolha uma imagem para remover o fundo de todos os formatos que a utilizam.</p><label class="v-field">Imagem<select id="globalRbSelect"></select></label><div class="v-row"><button type="button" class="v-btn primary" onclick="globalRbOpen()">Remover fundo em todos</button><button type="button" class="v-btn" onclick="globalRbRestore()">Restaurar original</button></div></div>
           <div id="decorLayersList" class="space-y-2.5"></div>
         </div>
       </div>
@@ -1050,39 +1061,60 @@ body{background:#faf7f8!important;color:#332d30!important;font-family:Arial,sans
     function saveSettings(patch) { const next = { ...getSavedSettings(), ...patch }; localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); return next; }
     function saveAiConfig() { saveSettings({ aiConfig: { proxyUrl: document.getElementById('aiProxyUrl').value.trim(), apiKey: document.getElementById('aiApiKey').value.trim() } }); }
 
-    async function generateMascotAI() {
-      const prompt = document.getElementById('aiPrompt').value.trim();
-      if (!prompt) return showToast('Digite um tema para o mascote.', '⚠️');
-      const savedAi = getSavedSettings().aiConfig || {};
-      const proxyUrl = (document.getElementById('aiProxyUrl')?.value || savedAi.proxyUrl || '').trim();
-      const apiKey = (document.getElementById('aiApiKey')?.value || savedAi.apiKey || '').trim();
-      if (!proxyUrl && !apiKey) return showToast('Configure o Proxy ou chave Gemini.', '🤖');
-      const btn = document.getElementById('aiGenerateBtn');
-      btn.disabled = true; btn.textContent = '⏳ Gerando...';
-      try {
-        let imageDataUrl = '';
-        if (proxyUrl) {
-          const res = await fetch(proxyUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
-          const data = await res.json();
-          imageDataUrl = data.imageDataUrl || (data.base64 ? `data:image/png;base64,${data.base64}` : '');
-        } else {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ instances: [{ prompt }], parameters: { sampleCount: 1, aspectRatio: '4:3' } }),
-          });
-          const data = await res.json();
-          const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
-          if (b64) imageDataUrl = `data:image/png;base64,${b64}`;
-        }
-        if (!imageDataUrl) throw new Error('Sem imagem');
-        state.bgImage = imageDataUrl;
-        renderAllPreviews();
-        showToast('Mascote aplicado!', '✨');
-      } catch {
-        showToast('Falha ao gerar mascote.', '❌');
-      } finally {
-        btn.disabled = false; btn.textContent = '✨ Gerar Mascote com IA';
+    function mascotStatus(msg, src) {
+      document.getElementById('mascotStatus').textContent = msg;
+      if (src) { document.getElementById('mascotPreviewImg').src=src; document.getElementById('mascotPreview').classList.remove('hidden'); }
+    }
+    function applyMascot(src) {
+      const id='mascot_virt';
+      const make=()=>({id,mascot:true,type:'img',name:'Mascote',value:src,x:25,y:50,scale:1,rotate:0,opacity:100});
+      const update=arr=>{const old=arr.find(d=>d.mascot||d.id===id);if(old){old.value=src;delete old.original;}else arr.push(make());};
+      update(decorLayers);
+      labelsData.forEach(l=>update(vLayout(l).decor));
+      renderDecorLayers(); renderAllPreviews();
+      mascotStatus('Mascote aplicado a todos os formatos. Ajuste a posição em Editar elementos.',src);
+    }
+    function removeMascot(){
+      const remove=arr=>{for(let i=arr.length-1;i>=0;i--)if(arr[i].mascot||arr[i].id==='mascot_virt')arr.splice(i,1);};
+      remove(decorLayers); labelsData.forEach(l=>remove(vLayout(l).decor));
+      document.getElementById('mascotPreview').classList.add('hidden');
+      mascotStatus('Mascote removido.'); renderDecorLayers();renderAllPreviews();
+    }
+    function uploadMascot(input){
+      const f=input.files?.[0];if(!f)return;
+      const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>applyMascot(r.result);im.onerror=()=>mascotStatus('Não foi possível abrir esta imagem.');im.src=r.result;};r.onerror=()=>mascotStatus('Falha ao ler arquivo.');r.readAsDataURL(f);input.value='';
+    }
+    async function copyMascotPrompt() {
+      const theme=document.getElementById('aiPrompt').value.trim();
+      if(!theme){mascotStatus('Descreva primeiro o mascote desejado.');return;}
+      const prompt='Crie uma imagem de mascote para etiquetas escolares personalizadas. Tema: '+theme+'. Estilo kawaii infantil, contornos limpos, cores suaves, personagem inteiro isolado e centralizado, sem letras, sem moldura, sem objetos cortados. Fundo transparente, formato quadrado, boa nitidez para impressão.';
+      try { await navigator.clipboard.writeText(prompt); mascotStatus('Pedido copiado! Abra o ChatGPT, cole o pedido e gere a imagem. Depois envie o mascote próprio.'); }
+      catch(e){
+        let field=document.getElementById('mascotPromptCopy');
+        if(!field){field=document.createElement('textarea');field.id='mascotPromptCopy';field.className='w-full border rounded-xl p-2 text-sm';document.getElementById('mascotStatus').after(field);}
+        field.value=prompt;field.focus();field.select();mascotStatus('Selecione e copie o pedido abaixo com Ctrl+C.');
       }
+    }
+    async function generateMascotAI() {
+      const prompt=document.getElementById('aiPrompt').value.trim();
+      if(!prompt){mascotStatus('Digite o tema do mascote.');return;}
+      const proxyUrl=document.getElementById('aiProxyUrl').value.trim(), apiKey=document.getElementById('aiApiKey').value.trim();
+      if(!proxyUrl&&!apiKey){mascotStatus('Abra Configurar API e informe um proxy ou uma chave Gemini com acesso à geração de imagens.');return;}
+      const btn=document.getElementById('aiGenerateBtn');btn.disabled=true;btn.textContent='Gerando…';mascotStatus('Aguardando geração…');
+      const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),90000);
+      try {
+        const description='Ilustração de mascote infantil isolado, corpo inteiro, fundo liso branco, sem texto, sem moldura. Tema: '+prompt;
+        const res=await fetch(proxyUrl||`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(apiKey)}`,{
+          method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(proxyUrl?{prompt:description}:{instances:[{prompt:description}],parameters:{sampleCount:1,aspectRatio:'1:1'}})
+        });
+        if(!res.ok)throw new Error('Serviço retornou HTTP '+res.status+'. Confira a configuração e o acesso ao modelo.');
+        const data=await res.json();
+        const src=data.imageDataUrl||(data.base64?`data:image/png;base64,${data.base64}`:'')||(data.predictions?.[0]?.bytesBase64Encoded?`data:${data.predictions[0].mimeType||'image/png'};base64,${data.predictions[0].bytesBase64Encoded}`:'');
+        if(!src)throw new Error('O serviço não retornou uma imagem.');
+        await new Promise((resolve,reject)=>{const im=new Image();im.onload=resolve;im.onerror=()=>reject(new Error('Imagem retornada inválida.'));im.src=src;});
+        applyMascot(src);
+      } catch(err){mascotStatus(err.name==='AbortError'?'Tempo de espera excedido. Tente novamente.':('Não foi possível gerar: '+(err.message||'verifique a conexão')+' Se usar proxy, confira também o acesso pelo navegador.'));}
+      finally{clearTimeout(timer);btn.disabled=false;btn.textContent='✨ Gerar Mascote com IA';}
     }
 
     function addEmojiDecor(emoji, name) {
@@ -1425,10 +1457,12 @@ const vClamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const vEsc=s=>escapeHtml(String(s));
 function vLayout(l){let o=perLabelOverrides[l.id]||(perLabelOverrides[l.id]={});if(!o.layout){o.layout={name:{x:50,y:42,size:100},meta:{x:50,y:65,size:100},decor:JSON.parse(JSON.stringify(decorLayers))};}return o.layout;}
 function vAuto(){const l=labelsData.find(x=>x.id===vId);if(!l)return;const a=vLayout(l);a.name={x:50,y:l.shape==='round'?40:42,size:100};a.meta={x:50,y:l.shape==='round'?64:66,size:100};a.decor.forEach((d,i)=>{d.x=12+(i%5)*18;d.y=15;});vPaint();vControls();}
-function vRender(l,edit=false){const a=vLayout(l),round=l.shape==='round';const ratio=l.h/l.w;const full=(`${state.childName||''} ${state.childSurname||''}`).trim()||'Nome da criança';const lines=[state.schoolName,state.className,state.extraText].filter(Boolean);const base=round?12:Math.min(13,18*ratio);const fit=(str,sz)=>Math.min(sz,85/Math.max(1,str.length)*1.65);const bg=state.bgImage?`<img src="${state.bgImage}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none">`:'';const veil=`<div style="position:absolute;inset:0;background:${state.veilColor};opacity:${vClamp(state.veilOpacity,0,100)/100};pointer-events:none"></div>`;const overlay=state.overlayPng?`<img src="${state.overlayPng}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none">`:'';
+function bgSettings(l){const o=perLabelOverrides[l.id]||(perLabelOverrides[l.id]={});return o.background||(o.background={x:50,y:50,zoom:1,crop:null});}
+function vBg(l){const b=bgSettings(l),src=b.crop||state.bgImage;if(!src)return '';const x=b.x??50,y=b.y??50,z=b.zoom??1;return `<img src="${vEsc(src)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%;pointer-events:none">`;}
+function vRender(l,edit=false){const a=vLayout(l),round=l.shape==='round';const ratio=l.h/l.w;const full=(`${state.childName||''} ${state.childSurname||''}`).trim()||'Nome da criança';const lines=[state.schoolName,state.className,state.extraText].filter(Boolean);const base=round?12:Math.min(13,18*ratio);const fit=(str,sz)=>Math.min(sz,85/Math.max(1,str.length)*1.65);const bg=vBg(l);const veil=`<div style="position:absolute;inset:0;background:${state.veilColor};opacity:${vClamp(state.veilOpacity,0,100)/100};pointer-events:none"></div>`;const overlay=state.overlayPng?`<img src="${state.overlayPng}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none">`:'';
 const attr=id=>edit?`data-vitem="${id}" tabindex="0" class="v-item ${vSel===id?'v-active':''}"`:'';
 const txt=(id,t,sz)=>{const p=a[id];return `<div ${attr(id)} style="position:absolute;z-index:20;left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%);width:86%;text-align:center;line-height:${state.lineHeight};font-family:${state.fontFamily};font-weight:700;color:${state.textColor};font-size:${sz*(p.size/100)*(state.fontScale/100)*(id==='name'?state.nameScale:state.metaScale)/100}cqw;overflow-wrap:anywhere;-webkit-text-stroke:${state.strokeWidth*0.025}cqw ${state.strokeColor};paint-order:stroke fill;${edit?'touch-action:none;cursor:move;':''}">${t}</div>`};
-const dec=a.decor.map((d,i)=>`<div ${attr('d'+i)} style="position:absolute;z-index:${2+i};left:${d.x}%;top:${d.y}%;transform:translate(-50%,-50%) rotate(${d.rotate||0}deg) scale(${d.scale||1}) scaleX(${d.flipX?-1:1}) scaleY(${d.flipY?-1:1});opacity:${(d.opacity??95)/100};${edit?'touch-action:none;cursor:move;':''}">${d.type==='emoji'?`<span style="font-size:12cqw;line-height:1">${vEsc(d.value)}</span>`:`<img src="${d.value}" style="width:32cqw;height:auto;display:block;pointer-events:none">`}</div>`).join('');
+const dec=a.decor.map((d,i)=>`<div ${attr('d'+i)} style="position:absolute;z-index:${d.layer==='front'?1000:d.layer==='back'?1:2+i};left:${d.x}%;top:${d.y}%;transform:translate(-50%,-50%) rotate(${d.rotate||0}deg) scale(${d.scale||1}) scaleX(${d.flipX?-1:1}) scaleY(${d.flipY?-1:1});opacity:${(d.opacity??95)/100};${edit?'touch-action:none;cursor:move;':''}">${d.type==='emoji'?`<span style="font-size:12cqw;line-height:1">${vEsc(d.value)}</span>`:`<img src="${d.value}" style="width:32cqw;height:auto;display:block;pointer-events:none">`}</div>`).join('');
 const border=state.scanCutBorder?`<div style="position:absolute;inset:0;z-index:25;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 2mm ${state.scanCutBorderColor}"></div>`:'';
 return `<div style="position:absolute;inset:0;overflow:hidden;border-radius:inherit;container-type:inline-size">${bg}${veil}${overlay}${dec}${txt('name',vEsc(full),fit(full,base))}${txt('meta',lines.map(x=>`<div>${vEsc(x)}</div>`).join(''),fit(lines.join(' '),base*.56))}${border}</div>`;}
 const oldRenderLabelHTML=renderLabelHTML;
@@ -1439,10 +1473,20 @@ function vClose(){document.getElementById('vEditor').hidden=true;vId=null;vDrag=
 function vCurrent(){const l=labelsData.find(x=>x.id===vId);if(!l)return null;const a=vLayout(l);return vSel.startsWith('d')?a.decor[Number(vSel.slice(1))]:a[vSel];}
 function vSelect(id){vSel=id;vPaint();vControls();}
 function vSet(k,val){const o=vCurrent();if(!o||!Number.isFinite(Number(val)))return;o[k]=Number(val);vPaint();}
-function vControls(){const l=labelsData.find(x=>x.id===vId);if(!l)return;const a=vLayout(l),o=vCurrent();const items=[['name','Nome'],['meta','Dados'],...a.decor.map((d,i)=>['d'+i,d.name||'Elemento'])];document.getElementById('vControls').innerHTML=`<label class="v-field">Elemento<select onchange="vSelect(this.value)">${items.map(([id,n])=>`<option value="${id}" ${id===vSel?'selected':''}>${vEsc(n)}</option>`).join('')}</select></label><div class="v-fields">${[['x','Posição X'],['y','Posição Y'],...(vSel.startsWith('d')?[['scale','Escala'],['rotate','Rotação'],['opacity','Opacidade']]:[['size','Tamanho (%)']])].map(([k,n])=>`<label class="v-field">${n}<input type="number" step="${k==='scale'?0.1:1}" value="${o?.[k]??0}" oninput="vSet('${k}',this.value)"></label>`).join('')}</div><div class="v-row"><label class="v-btn">+ Adicionar PNG<input hidden type="file" accept="image/png,image/webp,image/svg+xml" onchange="vUpload(this)"></label></div>${vSel.startsWith('d')?`<div class="v-row"><button class="v-btn" onclick="vLayer('flip')">Espelhar</button><button class="v-btn" onclick="vLayer('up')">Frente</button><button class="v-btn" onclick="vLayer('remove')">Excluir</button></div>`:''}<p class="v-small">Ajustes e elementos exclusivos desta etiqueta.</p>`;}
+function vControls(){const l=labelsData.find(x=>x.id===vId);if(!l)return;const a=vLayout(l),o=vCurrent();const items=[['name','Nome'],['meta','Dados'],...a.decor.map((d,i)=>['d'+i,d.name||'Elemento'])];document.getElementById('vControls').innerHTML=`<label class="v-field">Elemento<select onchange="vSelect(this.value)">${items.map(([id,n])=>`<option value="${id}" ${id===vSel?'selected':''}>${vEsc(n)}</option>`).join('')}</select></label><div class="v-fields">${[['x','Posição X'],['y','Posição Y'],...(vSel.startsWith('d')?[['scale','Escala'],['rotate','Rotação'],['opacity','Opacidade']]:[['size','Tamanho (%)']])].map(([k,n])=>`<label class="v-field">${n}<input type="number" step="${k==='scale'?0.1:1}" value="${o?.[k]??0}" oninput="vSet('${k}',this.value)"></label>`).join('')}</div><div class="v-row"><label class="v-btn">+ Adicionar PNG<input hidden type="file" accept="image/png,image/webp,image/svg+xml" onchange="vUpload(this)"></label></div>${vSel.startsWith('d')?`<div class="v-row"><button class="v-btn" onclick="vLayer('flip')">Espelhar</button><button class="v-btn" onclick="vLayer('back')">Enviar para trás</button><button class="v-btn" onclick="vLayer('down')">↓ Recuar</button><button class="v-btn" onclick="vLayer('up')">↑ Avançar</button><button class="v-btn" onclick="vLayer('front')">Trazer para frente</button><button class="v-btn" onclick="vLayer('remove')">Excluir</button></div>`:''}<p class="v-small">Posição e tamanho exclusivos desta etiqueta. A remoção de fundo é compartilhada entre formatos que usam a mesma imagem.</p>`;}
 function vAdd(value,name,type='emoji'){const l=labelsData.find(x=>x.id===vId);if(!l)return;const a=vLayout(l);a.decor.push({type,value,name,x:50,y:50,scale:1,rotate:0,opacity:100});vSel='d'+(a.decor.length-1);vPaint();vControls();}
 function vUpload(input){const f=input.files[0],id=vId;if(!f)return;const r=new FileReader();r.onload=()=>{if(vId===id)vAdd(r.result,f.name,'img')};r.readAsDataURL(f);input.value='';}
-function vLayer(action){const a=vLayout(labelsData.find(l=>l.id===vId)),i=Number(vSel.slice(1));if(!a.decor[i])return;if(action==='flip')a.decor[i].flipX=!a.decor[i].flipX;if(action==='remove'){a.decor.splice(i,1);vSel='name';}if(action==='up'&&i<a.decor.length-1){[a.decor[i],a.decor[i+1]]=[a.decor[i+1],a.decor[i]];vSel='d'+(i+1);}vPaint();vControls();}
+function vLayer(action){
+ const l=labelsData.find(l=>l.id===vId);if(!l||!vSel.startsWith('d'))return;
+ const a=vLayout(l),i=Number(vSel.slice(1)),d=a.decor[i];if(!d)return;
+ if(action==='flip')d.flipX=!d.flipX;
+ if(action==='remove'){a.decor.splice(i,1);vSel='name';}
+ if(action==='front'){d.layer='front';const j=a.decor.indexOf(d);a.decor.splice(j,1);a.decor.push(d);vSel='d'+(a.decor.length-1);}
+ if(action==='back'){d.layer='back';a.decor.splice(i,1);a.decor.unshift(d);vSel='d0';}
+ if(action==='up'&&i<a.decor.length-1){d.layer=undefined;const other=a.decor[i+1];other.layer=undefined;[a.decor[i],a.decor[i+1]]=[other,d];vSel='d'+(i+1);}
+ if(action==='down'&&i>0){d.layer=undefined;const other=a.decor[i-1];other.layer=undefined;[a.decor[i],a.decor[i-1]]=[other,d];vSel='d'+(i-1);}
+ vPaint();vControls();
+}
 const vStage=document.getElementById('vStage');
 vStage.addEventListener('pointerdown',e=>{const item=e.target.closest('[data-vitem]');if(!item)return;e.preventDefault();vSel=item.dataset.vitem;const o=vCurrent();const r=vStage.getBoundingClientRect();vDrag={px:e.clientX,py:e.clientY,x:o.x,y:o.y,w:r.width,h:r.height};vStage.setPointerCapture(e.pointerId);vPaint();vControls();vStage.focus();});
 vStage.addEventListener('pointermove',e=>{if(!vDrag)return;const o=vCurrent();o.x=vClamp(vDrag.x+(e.clientX-vDrag.px)/vDrag.w*100,0,100);o.y=vClamp(vDrag.y+(e.clientY-vDrag.py)/vDrag.h*100,0,100);vPaint();});
@@ -1606,6 +1650,68 @@ renderA4Sheet();
   const observer=new MutationObserver(filterFonts);
   observer.observe(select,{childList:true,subtree:true,characterData:true});
 })();
+</script>
+
+<style>
+#bgCropModal[hidden]{display:none!important} #bgCropModal .v-dialog{width:min(520px,100%)}
+#bgCropCanvas{width:100%;height:auto;max-height:40vh;object-fit:contain;background:#f5eff1;border-radius:8px}
+</style>
+<div id="bgCropModal" class="v-modal no-print" hidden><div class="v-dialog" role="dialog" aria-modal="true" aria-label="Recortar fundo"><strong class="v-section-title">Recortar fundo</strong><canvas id="bgCropCanvas"></canvas><p class="v-small">Ajuste as margens para definir a área que deseja manter.</p><div id="bgCropFields" class="v-fields"></div><div class="v-row"><button class="v-btn" onclick="bgCropClose()">Cancelar</button><button class="v-btn primary" onclick="bgCropApply()">Aplicar recorte</button></div></div></div>
+<script>
+function bgSet(key,val){const l=labelsData.find(x=>x.id===vId);if(!l)return;const b=bgSettings(l);b[key]=Number(val);vPaint();}
+function bgReset(){const l=labelsData.find(x=>x.id===vId);if(!l)return;perLabelOverrides[l.id].background={x:50,y:50,zoom:1,crop:null};vPaint();vControls();}
+const vControlsBeforeBg=vControls;
+vControls=function(){vControlsBeforeBg();const l=labelsData.find(x=>x.id===vId);if(!l)return;const b=bgSettings(l),box=document.createElement('div');box.className='v-layers';box.style.borderTop='1px solid #e5d9dd';box.style.paddingTop='10px';box.innerHTML=`<strong>Fundo desta etiqueta</strong>${!state.bgImage&&!b.crop?'<p class="v-small">Envie uma imagem de fundo na etapa de criação.</p>':`<div class="v-fields">${[['x','Horizontal (%)',0,100,1],['y','Vertical (%)',0,100,1],['zoom','Zoom',1,4,0.05]].map(([k,n,min,max,step])=>`<label class="v-field">${n}<input type="range" min="${min}" max="${max}" step="${step}" value="${b[k]}" oninput="bgSet('${k}',this.value);this.nextElementSibling.textContent=this.value"><span class="v-small">${b[k]}</span></label>`).join('')}</div><div class="v-row"><button class="v-btn" onclick="bgCropOpen()">Recortar imagem</button><button class="v-btn" onclick="bgReset()">Restaurar fundo</button></div>`}<p class="v-small">Ajustes exclusivos deste formato.</p>`;document.getElementById('vControls').append(box);};
+let bgCropImg=null,bgCropId=null,bgMargins={};
+function bgCropOpen(){const l=labelsData.find(x=>x.id===vId);if(!l)return;const b=bgSettings(l),src=b.crop||state.bgImage;if(!src)return;const im=new Image();bgCropId=l.id;im.onload=()=>{bgCropImg=im;bgMargins={left:0,right:0,top:0,bottom:0};document.getElementById('bgCropFields').innerHTML=[['left','Esquerda'],['right','Direita'],['top','Topo'],['bottom','Base']].map(([k,n])=>`<label class="v-field">${n} (%)<input type="range" min="0" max="45" value="0" oninput="bgMargins['${k}']=Number(this.value);bgCropDraw()"></label>`).join('');document.getElementById('bgCropModal').hidden=false;bgCropDraw();};im.onerror=()=>alert('Não foi possível abrir a imagem.');im.src=src;}
+function bgCropRect(){const m=bgMargins,w=bgCropImg.naturalWidth,h=bgCropImg.naturalHeight;return [Math.round(w*m.left/100),Math.round(h*m.top/100),Math.max(1,Math.round(w*(100-m.left-m.right)/100)),Math.max(1,Math.round(h*(100-m.top-m.bottom)/100))];}
+function bgCropDraw(){const c=document.getElementById('bgCropCanvas'),im=bgCropImg;const f=Math.min(1,480/im.naturalWidth,360/im.naturalHeight);c.width=Math.max(1,Math.round(im.naturalWidth*f));c.height=Math.max(1,Math.round(im.naturalHeight*f));const ctx=c.getContext('2d');ctx.drawImage(im,0,0,c.width,c.height);const [x,y,w,h]=bgCropRect(),sx=c.width/im.naturalWidth,sy=c.height/im.naturalHeight;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.rect(0,0,c.width,c.height);ctx.rect(x*sx,y*sy,w*sx,h*sy);ctx.fill('evenodd');ctx.strokeStyle='#a3485e';ctx.lineWidth=2;ctx.strokeRect(x*sx,y*sy,w*sx,h*sy);}
+function bgCropClose(){document.getElementById('bgCropModal').hidden=true;bgCropImg=null;bgCropId=null;}
+function bgCropApply(){const l=labelsData.find(x=>x.id===bgCropId);if(!l||!bgCropImg)return;const [x,y,w,h]=bgCropRect(),c=document.createElement('canvas');c.width=w;c.height=h;try{c.getContext('2d').drawImage(bgCropImg,x,y,w,h,0,0,w,h);const b=bgSettings(l);b.crop=c.toDataURL('image/png');b.x=50;b.y=50;b.zoom=1;bgCropClose();vPaint();vControls();}catch(e){alert('Não foi possível recortar esta imagem.');}}
+</script>
+
+
+<div id="removeBgModal" class="v-modal no-print" hidden><div class="v-dialog" role="dialog" aria-modal="true" aria-label="Remover fundo"><strong class="v-section-title">Remover fundo do elemento</strong><p class="v-small">Escolha a cor e a tolerância. A remoção será aplicada ao mesmo elemento em todos os formatos, mantendo os ajustes individuais.</p><canvas id="removeBgCanvas" style="display:block;max-width:100%;max-height:40vh;margin:auto;cursor:crosshair;background:repeating-conic-gradient(#ddd 0% 25%,white 0% 50%) 50% / 16px 16px"></canvas><div class="v-fields"><label class="v-field">Cor a remover<input id="removeBgColor" type="color" value="#ffffff"></label><label class="v-field">Tolerância <span id="removeBgVal">30</span><input id="removeBgTol" type="range" min="0" max="255" value="30"></label></div><div class="v-row"><button class="v-btn" onclick="rbClose()">Cancelar</button><button class="v-btn primary" onclick="rbApply()">Aplicar em todos os formatos</button></div></div></div>
+<script>
+let rbImage=null,rbTarget=null,rbLabel=null,rbPixels=null;
+const rbOldControls=vControls;
+vControls=function(){rbOldControls();const d=vCurrent();if(!vSel.startsWith('d')||!d||d.type==='emoji')return;const box=document.createElement('div');box.className='v-row';box.innerHTML='<button class="v-btn" onclick="rbOpen()">Remover fundo</button>'+(d.original?'<button class="v-btn" onclick="rbRestore()">Restaurar original em todos</button>':'');document.getElementById('vControls').append(box);};
+const rbCanvas=document.getElementById('removeBgCanvas'),rbColor=document.getElementById('removeBgColor'),rbTol=document.getElementById('removeBgTol');
+function rbOpen(target){const d=target||vCurrent();if(!d||d.type==='emoji')return;rbTarget=d;rbLabel=vId;const im=new Image();im.onload=()=>{if(rbTarget!==d)return;rbImage=im;const scale=Math.min(1,700/im.naturalWidth,500/im.naturalHeight);rbCanvas.width=Math.max(1,Math.round(im.naturalWidth*scale));rbCanvas.height=Math.max(1,Math.round(im.naturalHeight*scale));const ctx=rbCanvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,rbCanvas.width,rbCanvas.height);try{rbPixels=ctx.getImageData(0,0,rbCanvas.width,rbCanvas.height);}catch(e){alert('Não foi possível acessar esta imagem.');return;}rbColor.value='#ffffff';rbTol.value=30;document.getElementById('removeBgModal').hidden=false;rbPreview();};im.onerror=()=>alert('Não foi possível abrir o elemento.');im.src=d.original||d.value;}
+function rbProcess(ctx,source){const hex=rbColor.value,t=Number(rbTol.value),r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);const data=source.data;for(let i=0;i<data.length;i+=4){const dist=Math.max(Math.abs(data[i]-r),Math.abs(data[i+1]-g),Math.abs(data[i+2]-b));if(dist<=t)data[i+3]=0;}ctx.putImageData(source,0,0);}
+function rbPreview(){if(!rbPixels)return;const ctx=rbCanvas.getContext('2d');const copy=new ImageData(new Uint8ClampedArray(rbPixels.data),rbPixels.width,rbPixels.height);rbProcess(ctx,copy);document.getElementById('removeBgVal').textContent=rbTol.value;}
+rbColor.addEventListener('input',rbPreview);rbTol.addEventListener('input',rbPreview);
+rbCanvas.addEventListener('click',e=>{if(!rbPixels)return;const r=rbCanvas.getBoundingClientRect(),x=Math.min(rbCanvas.width-1,Math.max(0,Math.floor((e.clientX-r.left)*rbCanvas.width/r.width))),y=Math.min(rbCanvas.height-1,Math.max(0,Math.floor((e.clientY-r.top)*rbCanvas.height/r.height))),i=(y*rbCanvas.width+x)*4;rbColor.value='#'+Array.from(rbPixels.data.slice(i,i+3),v=>v.toString(16).padStart(2,'0')).join('');rbPreview();});
+function rbClose(){document.getElementById('removeBgModal').hidden=true;rbTarget=null;rbImage=null;rbPixels=null;}
+function rbApply(){if(!rbTarget||!rbImage)return;try{const c=document.createElement('canvas');c.width=rbImage.naturalWidth;c.height=rbImage.naturalHeight;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(rbImage,0,0);const pixels=ctx.getImageData(0,0,c.width,c.height);rbProcess(ctx,pixels);const result=c.toDataURL('image/png');if(!rbTarget.original)rbTarget.original=rbTarget.value;const original=rbTarget.original||rbTarget.value;rbEachMatching(original,d=>{if(!d.original)d.original=d.value;d.value=result;});rbClose();vPaint();vControls();renderAllPreviews();globalRbRefresh();}catch(e){alert('Não foi possível processar esta imagem.');}}
+function rbEachMatching(original,fn){
+ const seen=new Set();
+ const visit=d=>{if(!d||seen.has(d))return;seen.add(d);if(d.type!=='emoji'&&(d.original||d.value)===original)fn(d);};
+ visit(rbTarget);
+ decorLayers.forEach(visit);
+ labelsData.forEach(l=>{const layout=vLayout(l);(layout.decor||[]).forEach(visit);});
+}
+function rbRestore(target){const d=target||vCurrent();if(d&&d.original){rbEachMatching(d.original,item=>{item.value=item.original||item.value;delete item.original;});vPaint();vControls();renderAllPreviews();globalRbRefresh();}}
+
+</script>
+
+<script>
+let globalRbItems=[];
+function globalRbRefresh(){
+ const sel=document.getElementById('globalRbSelect');if(!sel)return;
+ const previous=sel.value;globalRbItems=[];const seen=new Set();
+ function add(d){if(!d||d.type==='emoji'||!d.value)return;const key=d.original||d.value;if(seen.has(key))return;seen.add(key);globalRbItems.push(d);}
+ decorLayers.forEach(add);labelsData.forEach(l=>(vLayout(l).decor||[]).forEach(add));
+ sel.replaceChildren();if(!globalRbItems.length){sel.add(new Option('Adicione uma imagem PNG primeiro',''));return;}
+ globalRbItems.forEach((d,i)=>sel.add(new Option(d.name||'Imagem '+(i+1),String(i))));
+ if([...sel.options].some(o=>o.value===previous))sel.value=previous;
+}
+function globalRbChosen(){const s=document.getElementById('globalRbSelect');return s.value===''?null:globalRbItems[Number(s.value)];}
+function globalRbOpen(){globalRbRefresh();const d=globalRbChosen();if(!d){alert('Adicione uma imagem primeiro.');return;}rbOpen(d);}
+function globalRbRestore(){const d=globalRbChosen();if(d&&d.original)rbRestore(d);else alert('Esta imagem não possui remoção aplicada.');}
+const globalRbRenderDecor=renderDecorLayers;
+renderDecorLayers=function(){globalRbRenderDecor();globalRbRefresh();};
+globalRbRefresh();
 </script>
 </body>
 </html>
