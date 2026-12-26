@@ -8,11 +8,11 @@
   <link id="googleFontsLink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@500;700;800&family=Pacifico&display=swap" />
   <style>
     :root {
-      --app-primary: #9333ea;
-      --app-primary-light: #f3e8ff;
-      --app-accent: #ec4899;
+      --app-primary: #A3485E;
+      --app-primary-light: #F5E5E9;
+      --app-accent: #B05267;
       --app-header-bg: #ffffff;
-      --app-bg: #f8f5ff;
+      --app-bg: #FAF0F1;
     }
     body {
       background-color: var(--app-bg);
@@ -31,9 +31,7 @@
       touch-action: none;
       user-select: none;
     }
-    .drag-target:active {
-      cursor: grabbing;
-    }
+    .drag-target:active { cursor: grabbing; }
     .drag-selected {
       outline: 2px dashed var(--app-accent);
       outline-offset: 2px;
@@ -61,34 +59,76 @@
         min-height: 297mm;
       }
     }
+
+    /* Virtuallize Personalizados — interface do estúdio */
+    body { color:#2C2C2C; background-image:none; }
+    header { border-color:#EAD9DD !important; }
+    #headerBrandName { font-family:Georgia,serif; font-weight:600; letter-spacing:-.035em; color:var(--app-primary); }
+    #headerBrandSub { letter-spacing:.025em; }
+    #headerLogoWrap { border-radius:14px; }
+    main { max-width:1440px; }
+    #step-1 > div:last-child > div, #step-1 > div:first-child > div,
+    #step-2 > div:not(.a4-sheet), #step-history > div {
+      border-color:#EADDE0; box-shadow:0 3px 14px rgba(93,45,57,.045);
+    }
+    #step-1 .bg-white, #step-history .bg-white { border-radius:18px; }
+    #step-1 h3, #step-2 h2, #step-history h2 { color:var(--app-primary); }
+    #step-1 input:not([type=checkbox]):not([type=range]):not([type=color]):not([type=file]),
+    #step-1 select, #settingsModal input:not([type=color]):not([type=file]) {
+      border-color:#E2D4D8; border-radius:10px; background-color:#FFFCFD;
+    }
+    button, input, select { transition:background-color .15s, border-color .15s, box-shadow .15s; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--app-primary); outline-offset:2px; }
+    #step-1 .bg-slate-100, #step-1 .bg-slate-100\/90 { background-color:#F8F1F3; }
+    #step-1 .bg-slate-900, #step-2 .bg-slate-900 { background-color:var(--app-primary); }
+    #step-1 .border-dashed { border-color:#D9C4CA; }
+    #step-1 .text-slate-900, #step-1 .text-slate-800 { color:#393036; }
+    #step-1 .space-y-5 > .bg-white { padding:22px; }
+    #step-1 .accent-purple-600 { accent-color:var(--app-primary); }
+    nav { border:1px solid #EADDE0; }
+    .a4-sheet { flex-shrink:0; }
+    @media screen and (max-width:850px) {
+      #step-2 .a4-sheet { margin-left:0; margin-right:0; }
+      #step-2:has(.a4-sheet) { overflow-x:auto; }
+    }
+    @media print {
+      @page { size:A4; margin:0; }
+      html, body { margin:0 !important; padding:0 !important; }
+      header, #step-1, #step-history, #settingsModal, #customSizeModal, #labelOverrideModal { display:none !important; }
+      main { margin:0 !important; padding:0 !important; max-width:none !important; }
+      #step-2 { display:block !important; margin:0 !important; padding:0 !important; }
+      #step-2 > div:has(#a4Sheet) { display:block !important; overflow:visible !important; margin:0 !important; padding:0 !important; }
+      #step-2 > div { margin-top:0 !important; }
+      .a4-sheet { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    }
   </style>
+<style>
+body{background:#faf7f8!important;color:#332d30!important;font-family:Arial,sans-serif!important} header{position:static!important;background:white!important} .a4-sheet{align-content:flex-start;box-shadow:0 3px 18px #3a182014} #step-1 .bg-white,#step-2 .bg-white{box-shadow:none!important;border-color:#eadfe2!important} .v-card{background:#fff;border:1px solid #e5d9dd;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px} .v-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.v-row>*{min-width:0}.v-field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#66555d}.v-input,.v-field input,.v-field select{border:1px solid #ded1d5;border-radius:8px;padding:7px;background:#fff;color:#332d30;max-width:100%;font-size:14px}.v-btn{border:1px solid #e2d5d9;background:white;color:#714252;padding:7px 11px;border-radius:9px;font-size:13px;cursor:pointer}.v-btn.primary{background:#a3485e;color:white;border-color:#a3485e}.v-btn:focus-visible,.v-item:focus-visible{outline:2px solid #a3485e}.v-modal{position:fixed;inset:0;z-index:100;background:#20141c66;display:flex;align-items:center;justify-content:center;padding:12px}.v-modal[hidden]{display:none!important}.v-dialog{background:white;border-radius:18px;width:min(820px,100%);max-height:94vh;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}.v-editor-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,1fr);gap:16px}.v-stage{background:#f5eff1;padding:18px;display:flex;align-items:center;justify-content:center;border-radius:12px;min-height:190px}.v-stage-inner{position:relative;background:white;width:100%;overflow:hidden;box-shadow:0 1px 8px #0002}.v-item{position:absolute;cursor:move;touch-action:none;user-select:none;outline:none}.v-item.v-active,.v-item:focus,.v-item:focus-visible{outline:none!important}.v-small{font-size:12px;color:#75666d}.v-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v-layers{display:flex;flex-direction:column;gap:6px}.v-layer{display:flex;align-items:center;justify-content:space-between;gap:6px}.v-label-preview{position:relative;overflow:hidden;background:white;border:1px solid #e5d9dd;align-self:center;max-width:100%}.v-section-title{font-family:Georgia,serif;font-size:20px;color:#873c50}.v-label-check{accent-color:#a3485e} #step2QtyControls{display:none} #step3QtyControls{display:none!important} #step-2 .a4-sheet{flex-shrink:0} @media(max-width:650px){.v-editor-grid{grid-template-columns:1fr}.v-stage-inner{max-width:300px}} @media print{.v-modal{display:none!important}.a4-sheet{width:210mm!important;min-height:0!important;padding:8mm!important;box-shadow:none!important;display:flex!important;flex-wrap:wrap!important}.a4-sheet>div{break-inside:avoid} .no-print{display:none!important}}
+</style>
 </head>
 <body class="min-h-screen text-slate-800">
-  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white text-sm font-bold px-4 py-3 rounded-2xl shadow-xl no-print">
     <span id="toastIcon">✨</span>
     <span id="toastMsg">Pronto!</span>
   </div>
 
-  <!-- Header -->
   <header class="sticky top-0 z-30 border-b border-slate-200/80 backdrop-blur no-print" style="background-color: var(--app-header-bg);">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div id="headerLogoWrap" class="w-10 h-10 rounded-2xl bg-primary-light flex items-center justify-center overflow-hidden border border-slate-200 shrink-0">
           <img id="headerLogoImg" src="" alt="Logo" class="hidden w-full h-full object-contain" />
-          <span id="headerLogoFallback" class="text-lg">🏷️</span>
+          <span id="headerLogoFallback" class="text-lg font-bold text-primary">V</span>
         </div>
         <div class="min-w-0">
-          <h1 id="headerBrandName" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Criador de Etiquetas Escolares A4</h1>
-          <p id="headerBrandSub" class="text-xs text-slate-500 truncate">Personalize, gere mascotes com IA e imprima em tamanho real</p>
+          <h1 id="headerBrandName" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Virtuallize Personalizados</h1>
+          <p id="headerBrandSub" class="text-xs text-slate-500 truncate">Estúdio de etiquetas escolares · A4</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
         <nav class="flex items-center bg-slate-100 p-1 rounded-2xl text-xs sm:text-sm font-bold">
           <button id="nav-1" onclick="goToStep(1)" class="px-3 py-1.5 rounded-xl bg-white text-primary shadow-xs">1. Crie</button>
-          <button id="nav-2" onclick="goToStep(2)" class="px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900">2. Ajustar</button>
-          <button id="nav-3" onclick="goToStep(3)" class="px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900">3. Imprimir A4</button>
+          <button id="nav-2" onclick="goToStep(2)" class="px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900">2. Ajustar &amp; Imprimir</button>
           <button id="nav-history" onclick="goToStep('history')" class="px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 flex items-center gap-1">
             Histórico <span id="historyCountBadge" class="px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700 text-[10px]">0</span>
           </button>
@@ -103,7 +143,6 @@
   <main class="max-w-7xl mx-auto px-4 py-6">
     <!-- STEP 1 -->
     <section id="step-1" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Prévia ao vivo -->
       <div class="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
           <div class="flex items-center justify-between gap-2 mb-3">
@@ -127,15 +166,21 @@
               <button type="button" onclick="setDragTarget('meta')" data-drag="meta" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Dados</button>
               <button type="button" onclick="setDragTarget('decor')" data-drag="decor" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Camada</button>
             </div>
-            <span class="text-[10px] text-slate-400">Arraste direto na etiqueta</span>
+            <span class="text-[10px] text-slate-400">Shift + setinhas move</span>
           </div>
 
-          <p class="text-[11px] text-slate-500 mt-2 text-center">
-            Quadradas e retangulares se adaptam automaticamente após o ajuste geral.
-          </p>
+          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-bold">
+            <label class="flex items-center gap-2 cursor-pointer text-slate-700">
+              <input id="scanCutBorderStep1" type="checkbox" checked onchange="syncBorderFromStep1()" class="accent-purple-600" />
+              Borda ScanNCut 2mm
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-600">
+              <span>Cor</span>
+              <input id="scanCutBorderColorStep1" type="color" value="#9333ea" oninput="syncBorderFromStep1()" class="w-8 h-7 rounded border border-slate-300 p-0.5 cursor-pointer" />
+            </label>
+          </div>
 
-          <!-- Ajuste rápido da Etiqueta Redonda direto na página Crie -->
-          <div class="mt-4 pt-4 border-t border-slate-100 space-y-2.5">
+          <div hidden style="display:none!important" class="mt-4 pt-4 border-t border-slate-100 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold text-slate-800">⭕ Etiqueta Redonda (4 × 4 cm)</span>
               <button type="button" onclick="resetRoundAdjust()" class="text-[11px] font-bold text-primary hover:underline">Resetar</button>
@@ -144,21 +189,21 @@
               <div id="roundPreviewCanvas" class="relative w-28 h-28 rounded-full overflow-hidden border-2 border-primary shadow-sm bg-white"></div>
             </div>
             <div class="grid grid-cols-2 gap-2 text-[11px] font-bold">
-              <label class="space-y-1">
-                <div class="flex justify-between"><span>Escala</span><input id="roundScaleNum" type="number" step="0.05" value="0.72" oninput="setRoundAdjust('scale', this.value, true)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></div>
-                <input id="roundScale" type="range" min="0.35" max="1.3" step="0.02" value="0.72" oninput="setRoundAdjust('scale', this.value, false)" class="w-full accent-purple-600" />
+              <label class="flex items-center justify-between gap-1 bg-slate-50 rounded-lg px-2 py-1.5 border">
+                <span>Escala</span>
+                <input id="roundScaleNum" type="number" step="0.05" value="0.72" oninput="setRoundAdjust('scale', this.value)" class="w-16 rounded border bg-white px-1 py-0.5 text-right font-mono" />
               </label>
-              <label class="space-y-1">
-                <div class="flex justify-between"><span>Zoom Fundo</span><input id="roundBgZoomNum" type="number" step="0.1" value="1.1" oninput="setRoundAdjust('bgZoom', this.value, true)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></div>
-                <input id="roundBgZoom" type="range" min="1" max="2.5" step="0.05" value="1.1" oninput="setRoundAdjust('bgZoom', this.value, false)" class="w-full accent-purple-600" />
+              <label class="flex items-center justify-between gap-1 bg-slate-50 rounded-lg px-2 py-1.5 border">
+                <span>Zoom Fundo</span>
+                <input id="roundBgZoomNum" type="number" step="0.1" value="1.1" oninput="setRoundAdjust('bgZoom', this.value)" class="w-16 rounded border bg-white px-1 py-0.5 text-right font-mono" />
               </label>
-              <label class="space-y-1">
-                <div class="flex justify-between"><span>X (%)</span><input id="roundXNum" type="number" step="1" value="0" oninput="setRoundAdjust('x', this.value, true)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></div>
-                <input id="roundX" type="range" min="-40" max="40" step="1" value="0" oninput="setRoundAdjust('x', this.value, false)" class="w-full accent-purple-600" />
+              <label class="flex items-center justify-between gap-1 bg-slate-50 rounded-lg px-2 py-1.5 border">
+                <span>X (%)</span>
+                <input id="roundXNum" type="number" step="1" value="0" oninput="setRoundAdjust('x', this.value)" class="w-16 rounded border bg-white px-1 py-0.5 text-right font-mono" />
               </label>
-              <label class="space-y-1">
-                <div class="flex justify-between"><span>Y (%)</span><input id="roundYNum" type="number" step="1" value="0" oninput="setRoundAdjust('y', this.value, true)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></div>
-                <input id="roundY" type="range" min="-40" max="40" step="1" value="0" oninput="setRoundAdjust('y', this.value, false)" class="w-full accent-purple-600" />
+              <label class="flex items-center justify-between gap-1 bg-slate-50 rounded-lg px-2 py-1.5 border">
+                <span>Y (%)</span>
+                <input id="roundYNum" type="number" step="1" value="0" oninput="setRoundAdjust('y', this.value)" class="w-16 rounded border bg-white px-1 py-0.5 text-right font-mono" />
               </label>
             </div>
           </div>
@@ -168,15 +213,13 @@
               💾 Salvar no Histórico
             </button>
             <button onclick="goToStep(2)" class="py-2.5 px-3 rounded-2xl bg-primary text-white text-xs font-extrabold hover:opacity-95">
-              Próximo: Ajustar →
+              Ajustar &amp; Imprimir →
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Controles -->
       <div class="lg:col-span-8 space-y-5">
-        <!-- 1. Dados -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-full bg-primary-light text-primary font-extrabold text-xs flex items-center justify-center">1</span>
@@ -206,7 +249,6 @@
           </div>
         </div>
 
-        <!-- 2. Tipografia -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -243,39 +285,26 @@
             <button onclick="addGoogleFont()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-extrabold hover:bg-slate-800">Add Fonte</button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
-                <span>Tamanho Geral</span>
-                <input id="fontScaleNum" type="number" min="30" max="250" step="1" value="100" oninput="syncFromNumber('fontScale','fontScaleNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
-              </div>
-              <input id="fontScale" type="range" min="60" max="150" value="100" oninput="syncFromRange('fontScale','fontScaleNum')" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
-                <span>Espessura Contorno (px)</span>
-                <input id="strokeWidthNum" type="number" min="0" max="15" step="0.5" value="2.5" oninput="syncFromNumber('strokeWidth','strokeWidthNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
-              </div>
-              <input id="strokeWidth" type="range" min="0" max="8" step="0.5" value="2.5" oninput="syncFromRange('strokeWidth','strokeWidthNum')" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
-                <span>Tamanho Nome (%)</span>
-                <input id="nameScaleNum" type="number" min="30" max="250" step="1" value="105" oninput="syncFromNumber('nameScale','nameScaleNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
-              </div>
-              <input id="nameScale" type="range" min="60" max="160" value="105" oninput="syncFromRange('nameScale','nameScaleNum')" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
-                <span>Tamanho Outros Dados (%)</span>
-                <input id="metaScaleNum" type="number" min="30" max="250" step="1" value="100" oninput="syncFromNumber('metaScale','metaScaleNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
-              </div>
-              <input id="metaScale" type="range" min="60" max="150" value="100" oninput="syncFromRange('metaScale','metaScaleNum')" class="w-full accent-purple-600" />
-            </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-bold">
+            <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border">
+              <span>Geral (%)</span>
+              <input id="fontScaleNum" type="number" min="30" max="250" step="1" value="100" oninput="syncState()" class="w-16 rounded-lg border bg-white px-2 py-0.5 text-right font-mono" />
+            </label>
+            <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border">
+              <span>Contorno</span>
+              <input id="strokeWidthNum" type="number" min="0" max="15" step="0.5" value="2.5" oninput="syncState()" class="w-16 rounded-lg border bg-white px-2 py-0.5 text-right font-mono" />
+            </label>
+            <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border">
+              <span>Nome (%)</span>
+              <input id="nameScaleNum" type="number" min="30" max="250" step="1" value="105" oninput="syncState()" class="w-16 rounded-lg border bg-white px-2 py-0.5 text-right font-mono" />
+            </label>
+            <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border">
+              <span>Dados (%)</span>
+              <input id="metaScaleNum" type="number" min="30" max="250" step="1" value="100" oninput="syncState()" class="w-16 rounded-lg border bg-white px-2 py-0.5 text-right font-mono" />
+            </label>
           </div>
         </div>
 
-        <!-- 3. Alinhamento e Posição -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
@@ -304,46 +333,30 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
-                <span>Nome X (%)</span>
-                <input id="nameOffsetXNum" type="number" min="-100" max="100" step="1" value="0" oninput="syncFromNumber('nameOffsetX','nameOffsetXNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
-              </div>
-              <input id="nameOffsetX" type="range" min="-40" max="40" value="0" oninput="syncFromRange('nameOffsetX','nameOffsetXNum')" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
-                <span>Nome Y (%)</span>
-                <input id="nameOffsetYNum" type="number" min="-100" max="100" step="1" value="0" oninput="syncFromNumber('nameOffsetY','nameOffsetYNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
-              </div>
-              <input id="nameOffsetY" type="range" min="-40" max="40" value="0" oninput="syncFromRange('nameOffsetY','nameOffsetYNum')" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
-                <span>Espaço Linhas</span>
-                <input id="lineHeightNum" type="number" min="0.6" max="3" step="0.05" value="1.15" oninput="syncFromNumber('lineHeight','lineHeightNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
-              </div>
-              <input id="lineHeight" type="range" min="0.85" max="1.8" step="0.05" value="1.15" oninput="syncFromRange('lineHeight','lineHeightNum')" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
-                <span>Outros Dados X (%)</span>
-                <input id="metaOffsetXNum" type="number" min="-100" max="100" step="1" value="0" oninput="syncFromNumber('metaOffsetX','metaOffsetXNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
-              </div>
-              <input id="metaOffsetX" type="range" min="-40" max="40" value="0" oninput="syncFromRange('metaOffsetX','metaOffsetXNum')" class="w-full accent-purple-600" />
-            </div>
-            <div>
-              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
-                <span>Outros Dados Y (%)</span>
-                <input id="metaOffsetYNum" type="number" min="-100" max="100" step="1" value="0" oninput="syncFromNumber('metaOffsetY','metaOffsetYNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
-              </div>
-              <input id="metaOffsetY" type="range" min="-40" max="40" value="0" oninput="syncFromRange('metaOffsetY','metaOffsetYNum')" class="w-full accent-purple-600" />
-            </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs font-bold">
+            <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border">
+              <span>Nome X</span>
+              <input id="nameOffsetXNum" type="number" min="-100" max="100" step="1" value="0" oninput="syncState()" class="w-16 rounded-lg border bg-white px-2 py-0.5 text-right font-mono" />
+            </label>
+            <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border">
+              <span>Nome Y</span>
+              <input id="nameOffsetYNum" type="number" min="-100" max="100" step="1" value="0" oninput="syncState()" class="w-16 rounded-lg border bg-white px-2 py-0.5 text-right font-mono" />
+            </label>
+            <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border">
+              <span>Dados X</span>
+              <input id="metaOffsetXNum" type="number" min="-100" max="100" step="1" value="0" oninput="syncState()" class="w-16 rounded-lg border bg-white px-2 py-0.5 text-right font-mono" />
+            </label>
+            <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border">
+              <span>Dados Y</span>
+              <input id="metaOffsetYNum" type="number" min="-100" max="100" step="1" value="0" oninput="syncState()" class="w-16 rounded-lg border bg-white px-2 py-0.5 text-right font-mono" />
+            </label>
+            <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border">
+              <span>Linhas</span>
+              <input id="lineHeightNum" type="number" min="0.6" max="3" step="0.05" value="1.15" oninput="syncState()" class="w-16 rounded-lg border bg-white px-2 py-0.5 text-right font-mono" />
+            </label>
           </div>
         </div>
 
-        <!-- 4. IA / Fundo -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-full bg-primary-light text-primary font-extrabold text-xs flex items-center justify-center">4</span>
@@ -357,11 +370,11 @@
             <summary class="font-extrabold text-slate-700 cursor-pointer">Configurar API Gemini / Proxy (opcional • salvo no navegador)</summary>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Endpoint Proxy (recomendado em produção)</label>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Endpoint Proxy</label>
                 <input id="aiProxyUrl" type="url" placeholder="https://seu-worker.workers.dev/api/mascot" oninput="saveAiConfig()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 bg-white" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Chave Gemini API (apenas testes locais)</label>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Chave Gemini API</label>
                 <input id="aiApiKey" type="password" placeholder="AIza..." oninput="saveAiConfig()" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 bg-white" />
               </div>
             </div>
@@ -375,7 +388,6 @@
           </div>
         </div>
 
-        <!-- 5. Camada Transparente -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-full bg-primary-light text-primary font-extrabold text-xs flex items-center justify-center">5</span>
@@ -386,13 +398,10 @@
               <label class="block text-xs font-bold text-slate-600 mb-1">Cor do Véu Transparente</label>
               <input id="veilColor" type="color" value="#ffffff" oninput="syncState()" class="w-full h-10 rounded-xl border border-slate-300 p-1 cursor-pointer" />
             </div>
-            <div>
-              <div class="flex justify-between items-center text-xs font-bold mb-1 gap-2">
-                <span>Opacidade do Véu (%)</span>
-                <input id="veilOpacityNum" type="number" min="0" max="100" step="1" value="15" oninput="syncFromNumber('veilOpacity','veilOpacityNum')" class="w-20 rounded-lg border border-slate-300 px-2 py-0.5 text-right font-mono" />
-              </div>
-              <input id="veilOpacity" type="range" min="0" max="80" value="15" oninput="syncFromRange('veilOpacity','veilOpacityNum')" class="w-full accent-purple-600" />
-            </div>
+            <label class="flex items-center justify-between gap-3 bg-slate-50 rounded-xl px-3 py-2 border text-xs font-bold">
+              <span>Opacidade do Véu (%)</span>
+              <input id="veilOpacityNum" type="number" min="0" max="100" step="1" value="15" oninput="syncState()" class="w-20 rounded-lg border bg-white px-2 py-1 text-right font-mono" />
+            </label>
           </div>
           <div class="flex items-center gap-3 flex-wrap">
             <label class="px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-extrabold cursor-pointer hover:bg-slate-200">
@@ -403,7 +412,6 @@
           </div>
         </div>
 
-        <!-- 6. Camadas Decorativas -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-2.5">
@@ -417,53 +425,42 @@
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button onclick="addEmojiDecor('⭐','Estrela')" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-extrabold">⭐ Estrela</button>
-            <button onclick="addEmojiDecor('💖','Coração')" class="px-3 py-1.5 rounded-xl bg-pink-50 border border-pink-200 text-xs font-extrabold">💖 Coração</button>
-            <button onclick="addEmojiDecor('🎀','Faixa')" class="px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-extrabold">🎀 Faixa</button>
-            <button onclick="addEmojiDecor('✨','Brilho')" class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-extrabold">✨ Brilho</button>
-            <button onclick="addEmojiDecor('🏷️','Selo')" class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-extrabold">🏷️ Selo</button>
+            <label class="v-btn">+ Adicionar PNG<input hidden type="file" accept="image/png,image/webp,image/svg+xml" onchange="uploadDecorLayer(event)"></label>
           </div>
-
           <div id="decorLayersList" class="space-y-2.5"></div>
         </div>
       </div>
     </section>
 
-    <!-- STEP 2 -->
-    <section id="step-2" class="hidden space-y-5">
-      <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">2. Visualize, Reorganize e Ajuste Manualmente</h2>
-          <p class="text-xs text-slate-500">Quadradas e retangulares já se ajustam automaticamente. Use <strong>Ajustar Manual</strong> apenas para exceções ou etiqueta redonda.</p>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="openCustomSizeModal()" class="px-4 py-2 rounded-2xl bg-primary text-white text-xs font-extrabold">+ Criar Tamanho Manual</button>
-          <button onclick="resetLabelsOrder()" class="px-3 py-2 rounded-2xl bg-slate-100 text-slate-700 text-xs font-extrabold">↺ Restaurar padrão</button>
-          <button onclick="goToStep(3)" class="px-4 py-2 rounded-2xl bg-slate-900 text-white text-xs font-extrabold">Ir para Folha A4 →</button>
-        </div>
-      </div>
-
-      <div id="step2Grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <!-- STEP 3 -->
-    <section id="step-3" class="hidden space-y-6">
+    <!-- STEP 2: AJUSTAR & IMPRIMIR A4 -->
+    <section id="step-2" class="hidden space-y-6">
       <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4 no-print">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">3. Montagem da Folha A4 (Tamanho Real em cm)</h2>
-            <p class="text-xs text-slate-500">Ajuste as quantidades de cada etiqueta e clique em Imprimir / Salvar PDF.</p>
+            <h2 class="text-lg font-extrabold text-slate-900">2. Ajustar, Reordenar &amp; Imprimir A4</h2>
+            <p class="text-xs text-slate-500">Marque cada tamanho para entrar na folha A4, reordene com ↑/↓ ou ←/→ na folha e configure a borda ScanNCut 2mm.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <label class="flex items-center gap-1.5 text-xs font-bold bg-slate-100 px-3 py-2 rounded-xl cursor-pointer">
-              <input id="showCutGuides" type="checkbox" checked onchange="renderA4Sheet()" class="accent-purple-600" />
-              Guias de corte
+              <input id="scanCutBorderEnabled" type="checkbox" checked onchange="syncState()" class="accent-purple-600" />
+              Borda 2mm
             </label>
-            <button onclick="window.print()" class="px-4 py-2.5 rounded-2xl bg-primary text-white text-xs font-extrabold shadow">🖨️ Imprimir / PDF A4</button>
+            <input id="scanCutBorderColor" type="color" value="#9333ea" oninput="syncState()" class="w-9 h-9 rounded-xl border border-slate-300 p-0.5 cursor-pointer" />
+            <label class="flex items-center gap-1.5 text-xs font-bold bg-slate-100 px-3 py-2 rounded-xl cursor-pointer">
+              <input id="showCutGuides" type="checkbox" checked onchange="renderA4Sheet()" class="accent-purple-600" />
+              Guias
+            </label>
+            <button onclick="saveCurrentToHistory()" class="v-btn">Salvar modelo aplicado</button>
+            <button onclick="addBlankPage()" class="v-btn">+ Página</button>
+            <button onclick="openCustomSizeModal()" class="px-3.5 py-2 rounded-2xl bg-primary text-white text-xs font-extrabold">+ Tamanho</button>
+            <button onclick="resetLabelsOrder()" class="px-3 py-2 rounded-2xl bg-slate-100 text-slate-700 text-xs font-extrabold">↺ Padrão</button>
+            <button onclick="window.print()" class="px-4 py-2 rounded-2xl bg-slate-900 text-white text-xs font-extrabold shadow">🖨️ Imprimir / PDF</button>
           </div>
         </div>
         <div id="step3QtyControls" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
+
+      <div id="step2Grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print"></div>
 
       <div class="overflow-x-auto pb-6 flex justify-center">
         <div id="a4Sheet" class="a4-sheet"></div>
@@ -494,17 +491,13 @@
   <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-lg font-extrabold text-slate-900">🎨 Personalizar App & Paleta da Logo</h3>
+        <h3 class="text-lg font-extrabold text-slate-900">🎨 Personalizar App &amp; Paleta da Logo</h3>
         <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
-
-      <!-- Paleta da Logo -->
       <div class="bg-purple-50/70 border border-purple-200 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <h4 class="text-sm font-extrabold text-slate-900">Paleta de Cores da Minha Logo</h4>
-          <button onclick="extractColorsFromLogo()" class="px-3 py-1.5 rounded-xl bg-white border border-purple-300 text-primary text-xs font-extrabold hover:bg-purple-100">
-            🪄 Extrair cores da minha logo
-          </button>
+          <button onclick="extractColorsFromLogo()" class="px-3 py-1.5 rounded-xl bg-white border border-purple-300 text-primary text-xs font-extrabold hover:bg-purple-100">🪄 Extrair cores da minha logo</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
           <input id="paletteColorHex" type="color" value="#9333ea" class="h-10 w-full rounded-xl border border-slate-300 p-1" />
@@ -513,8 +506,6 @@
         </div>
         <div id="customPaletteList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
-
-      <!-- Logo e Marca -->
       <div class="space-y-3">
         <h4 class="text-sm font-extrabold text-slate-900">Minha Logo e Marca</h4>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -529,12 +520,10 @@
           <button onclick="removeBrandLogo()" class="text-xs font-bold text-rose-600">Remover logo</button>
           <div class="flex items-center gap-2 ml-auto text-xs font-bold">
             <span>Tamanho:</span>
-            <input id="logoSizeInput" type="range" min="28" max="64" value="40" oninput="applyBrandSettings()" class="w-24 accent-purple-600" />
-            <span id="logoSizeVal">40px</span>
+            <input id="logoSizeInput" type="number" min="28" max="64" value="40" oninput="applyBrandSettings()" class="w-16 rounded-lg border bg-white px-2 py-1 text-right font-mono" />
           </div>
         </div>
       </div>
-
       <div class="flex justify-between items-center pt-2 border-t border-slate-100">
         <button onclick="resetFullAppTheme()" class="text-xs font-extrabold text-rose-600 hover:underline">↺ Restaurar tema padrão</button>
         <button onclick="closeSettingsModal()" class="px-5 py-2 rounded-2xl bg-slate-900 text-white text-xs font-extrabold">Concluir</button>
@@ -577,7 +566,7 @@
         <h3 id="overrideModalTitle" class="text-base font-extrabold text-slate-900">Ajuste Manual</h3>
         <button onclick="closeOverrideModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
       </div>
-      <div id="overrideModalBody" class="space-y-3 text-xs font-bold"></div>
+      <div id="overrideModalBody" class="space-y-2.5 text-xs font-bold"></div>
     </div>
   </div>
 
@@ -613,6 +602,10 @@
     let activeDragTarget = 'name';
     let selectedDecorIndex = 0;
     let dragSession = null;
+    let sheetSelectedIds = new Set(DEFAULT_LABELS.map(l => l.id));
+    let sheetCustomOrder = null;
+    let sheetOffsets = {};
+    let extraPages = 1;
 
     const state = {
       childName: 'Davi',
@@ -634,6 +627,8 @@
       metaOffsetX: 0,
       metaOffsetY: 0,
       lineHeight: 1.15,
+      scanCutBorder: true,
+      scanCutBorderColor: '#9333ea',
       bgImage: '',
       overlayPng: '',
       veilColor: '#ffffff',
@@ -641,77 +636,50 @@
       roundAdjust: { scale: 0.72, x: 0, y: 0, bgZoom: 1.1 },
     };
 
-    let renderRafId = null;
-    function scheduleRender() {
-      if (renderRafId) return;
-      renderRafId = requestAnimationFrame(() => {
-        renderRafId = null;
-        renderLivePreview();
-        renderRoundPreview();
-        if (currentStep === 2) renderStep2();
-        if (currentStep === 3) renderA4Sheet();
-      });
-    }
-
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     }
 
-    function syncFromRange(rangeId, numId) {
-      const r = document.getElementById(rangeId);
-      const n = document.getElementById(numId);
-      if (r && n) n.value = r.value;
-      syncState();
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
     }
 
-    function syncFromNumber(rangeId, numId) {
-      const r = document.getElementById(rangeId);
-      const n = document.getElementById(numId);
-      if (!n) return;
-      const raw = n.value.trim();
-      if (raw === '' || raw === '-') return;
-      const val = Number(raw);
-      if (Number.isNaN(val)) return;
-      if (r && document.activeElement !== r) {
-        const min = Number(r.min);
-        const max = Number(r.max);
-        r.value = String(Math.min(max, Math.max(min, val)));
-      }
-      syncState();
+    function syncBorderFromStep1() {
+      const chk = document.getElementById('scanCutBorderStep1');
+      const col = document.getElementById('scanCutBorderColorStep1');
+      if (chk) state.scanCutBorder = chk.checked;
+      if (col) state.scanCutBorderColor = col.value;
+      const chk2 = document.getElementById('scanCutBorderEnabled');
+      const col2 = document.getElementById('scanCutBorderColor');
+      if (chk2) chk2.checked = state.scanCutBorder;
+      if (col2) col2.value = state.scanCutBorderColor;
+      renderAllPreviews();
     }
 
-    function setRoundAdjust(key, rawVal, fromNumber) {
+    function setRoundAdjust(key, rawVal) {
       const val = Number(rawVal);
       if (Number.isNaN(val)) return;
       state.roundAdjust[key] = val;
-      const pairMap = {
-        scale: ['roundScale', 'roundScaleNum'],
-        bgZoom: ['roundBgZoom', 'roundBgZoomNum'],
-        x: ['roundX', 'roundXNum'],
-        y: ['roundY', 'roundYNum'],
-      };
-      const [rId, nId] = pairMap[key] || [];
-      const r = document.getElementById(rId);
-      const n = document.getElementById(nId);
-      if (fromNumber && r && document.activeElement !== r) {
-        r.value = String(Math.min(Number(r.max), Math.max(Number(r.min), val)));
-      } else if (!fromNumber && n && document.activeElement !== n) {
-        n.value = String(val);
-      }
-      scheduleRender();
+      renderAllPreviews();
     }
 
     function resetRoundAdjust() {
       state.roundAdjust = { scale: 0.72, x: 0, y: 0, bgZoom: 1.1 };
-      document.getElementById('roundScale').value = '0.72';
       document.getElementById('roundScaleNum').value = '0.72';
-      document.getElementById('roundBgZoom').value = '1.1';
       document.getElementById('roundBgZoomNum').value = '1.1';
-      document.getElementById('roundX').value = '0';
       document.getElementById('roundXNum').value = '0';
-      document.getElementById('roundY').value = '0';
       document.getElementById('roundYNum').value = '0';
-      scheduleRender();
+      renderAllPreviews();
     }
 
     function setDragTarget(target) {
@@ -732,19 +700,39 @@
       state.fontFamily = document.getElementById('fontSelect').value;
       state.textColor = document.getElementById('textColor').value;
       state.strokeColor = document.getElementById('strokeColor').value;
-      state.fontScale = Number(document.getElementById('fontScaleNum')?.value ?? document.getElementById('fontScale').value) || 100;
-      state.strokeWidth = Number(document.getElementById('strokeWidthNum')?.value ?? document.getElementById('strokeWidth').value) || 0;
-      state.nameScale = Number(document.getElementById('nameScaleNum')?.value ?? document.getElementById('nameScale').value) || 100;
-      state.metaScale = Number(document.getElementById('metaScaleNum')?.value ?? document.getElementById('metaScale').value) || 100;
-      state.nameOffsetX = Number(document.getElementById('nameOffsetXNum')?.value ?? document.getElementById('nameOffsetX').value) || 0;
-      state.nameOffsetY = Number(document.getElementById('nameOffsetYNum')?.value ?? document.getElementById('nameOffsetY').value) || 0;
-      state.metaOffsetX = Number(document.getElementById('metaOffsetXNum')?.value ?? document.getElementById('metaOffsetX').value) || 0;
-      state.metaOffsetY = Number(document.getElementById('metaOffsetYNum')?.value ?? document.getElementById('metaOffsetY').value) || 0;
-      state.lineHeight = Number(document.getElementById('lineHeightNum')?.value ?? document.getElementById('lineHeight').value) || 1.15;
+      state.fontScale = Number(document.getElementById('fontScaleNum')?.value) || 100;
+      state.strokeWidth = Number(document.getElementById('strokeWidthNum')?.value) || 0;
+      state.nameScale = Number(document.getElementById('nameScaleNum')?.value) || 105;
+      state.metaScale = Number(document.getElementById('metaScaleNum')?.value) || 100;
+      state.nameOffsetX = Number(document.getElementById('nameOffsetXNum')?.value) || 0;
+      state.nameOffsetY = Number(document.getElementById('nameOffsetYNum')?.value) || 0;
+      state.metaOffsetX = Number(document.getElementById('metaOffsetXNum')?.value) || 0;
+      state.metaOffsetY = Number(document.getElementById('metaOffsetYNum')?.value) || 0;
+      state.lineHeight = Number(document.getElementById('lineHeightNum')?.value) || 1.15;
       state.veilColor = document.getElementById('veilColor').value;
-      state.veilOpacity = Number(document.getElementById('veilOpacityNum')?.value ?? document.getElementById('veilOpacity').value) || 0;
+      state.veilOpacity = Number(document.getElementById('veilOpacityNum')?.value) || 0;
 
-      scheduleRender();
+      const bChk = document.getElementById('scanCutBorderEnabled');
+      const bCol = document.getElementById('scanCutBorderColor');
+      if (bChk) state.scanCutBorder = bChk.checked;
+      if (bCol) state.scanCutBorderColor = bCol.value;
+
+      const bChk1 = document.getElementById('scanCutBorderStep1');
+      const bCol1 = document.getElementById('scanCutBorderColorStep1');
+      if (bChk1) bChk1.checked = state.scanCutBorder;
+      if (bCol1) bCol1.value = state.scanCutBorderColor;
+
+      renderAllPreviews();
+    }
+
+    function renderAllPreviews() {
+      renderLivePreview();
+      renderRoundPreview();
+      if (currentStep === 2) {
+        renderStep2();
+        renderStep3Controls();
+        renderA4Sheet();
+      }
     }
 
     function getAutoLabelScale(label) {
@@ -763,8 +751,6 @@
       const metaX = state.metaOffsetX + (ov.metaX || 0) + (isRound ? (state.roundAdjust?.x || 0) : 0);
       const metaY = state.metaOffsetY + (ov.metaY || 0) + (isRound ? (state.roundAdjust?.y || 0) : 0);
       const textScale = (state.fontScale / 100) * (ov.textScale || 1) * autoScale * scaleFactor;
-      const bgX = ov.bgX || 0;
-      const bgY = ov.bgY || 0;
       const bgZoom = (ov.bgZoom || 1) * (isRound ? (state.roundAdjust?.bgZoom || 1) : 1);
 
       const veilAlpha = Math.round(Math.max(0, Math.min(100, state.veilOpacity)) * 2.55).toString(16).padStart(2, '0');
@@ -791,8 +777,12 @@
         ? `class="drag-target ${activeDragTarget === 'meta' ? 'drag-selected' : ''}" onpointerdown="startDrag(event,'meta',0)"`
         : '';
 
+      const borderStyle = state.scanCutBorder
+        ? `box-shadow: inset 0 0 0 2mm ${escapeHtml(state.scanCutBorderColor || '#9333ea')};`
+        : '';
+
       return `
-        ${state.bgImage ? `<img src="${state.bgImage}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translate(${bgX}%,${bgY}%) scale(${bgZoom});" />` : ''}
+        ${state.bgImage ? `<img src="${state.bgImage}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(${bgZoom});" />` : ''}
         <div style="position:absolute;inset:0;background:${state.veilColor}${veilAlpha};pointer-events:none;"></div>
         ${state.overlayPng ? `<img src="${state.overlayPng}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;" />` : ''}
         ${decorHtml}
@@ -802,6 +792,7 @@
             ${metaLines.map(line => `<div>${line}</div>`).join('')}
           </div>
         </div>
+        ${borderStyle ? `<div style="position:absolute;inset:0;z-index:25;pointer-events:none;border-radius:inherit;${borderStyle}"></div>` : ''}
       `;
     }
 
@@ -813,127 +804,83 @@
       activeDragTarget = target;
       if (target === 'decor') selectedDecorIndex = idx;
       setDragTarget(target);
-
       dragSession = {
-        target,
-        idx,
-        startX: e.clientX,
-        startY: e.clientY,
-        rectW: Math.max(1, rect.width),
-        rectH: Math.max(1, rect.height),
-        initNameX: state.nameOffsetX,
-        initNameY: state.nameOffsetY,
-        initMetaX: state.metaOffsetX,
-        initMetaY: state.metaOffsetY,
-        initDecorX: decorLayers[idx]?.x ?? 50,
-        initDecorY: decorLayers[idx]?.y ?? 50,
-        rafPending: false,
-        lastClientX: e.clientX,
-        lastClientY: e.clientY,
+        target, idx, startX: e.clientX, startY: e.clientY,
+        rectW: Math.max(1, rect.width), rectH: Math.max(1, rect.height),
+        initNameX: state.nameOffsetX, initNameY: state.nameOffsetY,
+        initMetaX: state.metaOffsetX, initMetaY: state.metaOffsetY,
+        initDecorX: decorLayers[idx]?.x ?? 50, initDecorY: decorLayers[idx]?.y ?? 50,
       };
     }
 
     window.addEventListener('pointermove', (e) => {
       if (!dragSession) return;
-      dragSession.lastClientX = e.clientX;
-      dragSession.lastClientY = e.clientY;
-      if (dragSession.rafPending) return;
-      dragSession.rafPending = true;
-
-      requestAnimationFrame(() => {
-        if (!dragSession) return;
-        dragSession.rafPending = false;
-        const dxPct = ((dragSession.lastClientX - dragSession.startX) / dragSession.rectW) * 100;
-        const dyPct = ((dragSession.lastClientY - dragSession.startY) / dragSession.rectH) * 100;
-
-        if (dragSession.target === 'name') {
-          const nx = Math.round(dragSession.initNameX + dxPct);
-          const ny = Math.round(dragSession.initNameY + dyPct);
-          state.nameOffsetX = nx;
-          state.nameOffsetY = ny;
-          document.getElementById('nameOffsetXNum').value = nx;
-          document.getElementById('nameOffsetYNum').value = ny;
-          document.getElementById('nameOffsetX').value = String(Math.max(-40, Math.min(40, nx)));
-          document.getElementById('nameOffsetY').value = String(Math.max(-40, Math.min(40, ny)));
-        } else if (dragSession.target === 'meta') {
-          const mx = Math.round(dragSession.initMetaX + dxPct);
-          const my = Math.round(dragSession.initMetaY + dyPct);
-          state.metaOffsetX = mx;
-          state.metaOffsetY = my;
-          document.getElementById('metaOffsetXNum').value = mx;
-          document.getElementById('metaOffsetYNum').value = my;
-          document.getElementById('metaOffsetX').value = String(Math.max(-40, Math.min(40, mx)));
-          document.getElementById('metaOffsetY').value = String(Math.max(-40, Math.min(40, my)));
-        } else if (dragSession.target === 'decor' && decorLayers[dragSession.idx]) {
-          const d = decorLayers[dragSession.idx];
-          d.x = Math.round(Math.max(0, Math.min(100, dragSession.initDecorX + dxPct)));
-          d.y = Math.round(Math.max(0, Math.min(100, dragSession.initDecorY + dyPct)));
-          const row = document.querySelector(`[data-decor-idx="${dragSession.idx}"]`);
-          if (row) {
-            const xRange = row.querySelector('[data-field="x-range"]');
-            const yRange = row.querySelector('[data-field="y-range"]');
-            const xNum = row.querySelector('[data-field="x-num"]');
-            const yNum = row.querySelector('[data-field="y-num"]');
-            if (xRange && document.activeElement !== xRange) xRange.value = String(d.x);
-            if (yRange && document.activeElement !== yRange) yRange.value = String(d.y);
-            if (xNum && document.activeElement !== xNum) xNum.value = String(d.x);
-            if (yNum && document.activeElement !== yNum) yNum.value = String(d.y);
-          }
-        }
-        renderLivePreview();
-        renderRoundPreview();
-      });
+      const dxPct = ((e.clientX - dragSession.startX) / dragSession.rectW) * 100;
+      const dyPct = ((e.clientY - dragSession.startY) / dragSession.rectH) * 100;
+      if (dragSession.target === 'name') {
+        state.nameOffsetX = Math.round(dragSession.initNameX + dxPct);
+        state.nameOffsetY = Math.round(dragSession.initNameY + dyPct);
+        document.getElementById('nameOffsetXNum').value = state.nameOffsetX;
+        document.getElementById('nameOffsetYNum').value = state.nameOffsetY;
+      } else if (dragSession.target === 'meta') {
+        state.metaOffsetX = Math.round(dragSession.initMetaX + dxPct);
+        state.metaOffsetY = Math.round(dragSession.initMetaY + dyPct);
+        document.getElementById('metaOffsetXNum').value = state.metaOffsetX;
+        document.getElementById('metaOffsetYNum').value = state.metaOffsetY;
+      } else if (dragSession.target === 'decor' && decorLayers[dragSession.idx]) {
+        decorLayers[dragSession.idx].x = Math.round(Math.max(0, Math.min(100, dragSession.initDecorX + dxPct)));
+        decorLayers[dragSession.idx].y = Math.round(Math.max(0, Math.min(100, dragSession.initDecorY + dyPct)));
+      }
+      renderLivePreview();
+      renderRoundPreview();
     });
 
     window.addEventListener('pointerup', () => {
+      if (!dragSession) return;
       dragSession = null;
-      scheduleRender();
+      renderDecorLayers();
+      renderAllPreviews();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!e.shiftKey || currentStep !== 1) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      let dx = 0, dy = 0;
+      if (e.key === 'ArrowLeft') dx = -1;
+      else if (e.key === 'ArrowRight') dx = 1;
+      else if (e.key === 'ArrowUp') dy = -1;
+      else if (e.key === 'ArrowDown') dy = 1;
+      else return;
+      e.preventDefault();
+      const step = e.altKey ? 5 : 1;
+      if (activeDragTarget === 'name') {
+        state.nameOffsetX += dx * step;
+        state.nameOffsetY += dy * step;
+        document.getElementById('nameOffsetXNum').value = state.nameOffsetX;
+        document.getElementById('nameOffsetYNum').value = state.nameOffsetY;
+      } else if (activeDragTarget === 'meta') {
+        state.metaOffsetX += dx * step;
+        state.metaOffsetY += dy * step;
+        document.getElementById('metaOffsetXNum').value = state.metaOffsetX;
+        document.getElementById('metaOffsetYNum').value = state.metaOffsetY;
+      } else if (activeDragTarget === 'decor' && decorLayers[selectedDecorIndex]) {
+        decorLayers[selectedDecorIndex].x = Math.max(0, Math.min(100, (decorLayers[selectedDecorIndex].x ?? 50) + dx * step));
+        decorLayers[selectedDecorIndex].y = Math.max(0, Math.min(100, (decorLayers[selectedDecorIndex].y ?? 50) + dy * step));
+        renderDecorLayers();
+      }
+      renderLivePreview();
+      renderRoundPreview();
     });
 
     function renderLivePreview() {
       const el = document.getElementById('livePreviewCanvas');
-      if (!el) return;
-      el.innerHTML = renderLabelHTML({ id: 'cad', w: 9.17, h: 6.1, shape: 'rect' }, 1.15, true);
+      if (el) el.innerHTML = renderLabelHTML({ id: 'cad', w: 9.17, h: 6.1, shape: 'rect' }, 1.15, true);
     }
 
     function renderRoundPreview() {
       const el = document.getElementById('roundPreviewCanvas');
-      if (!el) return;
-      el.innerHTML = renderLabelHTML({ id: 'round', w: 4, h: 4, shape: 'round' }, 1.0, false);
-    }
-
-    function getSavedSettings() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
-    }
-
-    function saveSettings(patch) {
-      const next = { ...getSavedSettings(), ...patch };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return next;
-    }
-
-    function applyThemeCSS(primary, accent, headerBg, bg) {
-      const r = document.documentElement.style;
-      r.setProperty('--app-primary', primary || '#9333ea');
-      r.setProperty('--app-primary-light', (primary || '#9333ea') + '1f');
-      r.setProperty('--app-accent', accent || '#ec4899');
-      r.setProperty('--app-header-bg', headerBg || '#ffffff');
-      r.setProperty('--app-bg', bg || '#f8f5ff');
-      saveSettings({ theme: { primary, accent, headerBg, bg } });
-    }
-
-    function showToast(msg, icon = '✨') {
-      const toast = document.getElementById('toast');
-      if (!toast) return;
-      document.getElementById('toastIcon').textContent = icon;
-      document.getElementById('toastMsg').textContent = msg;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 2800);
+      if (el) el.innerHTML = renderLabelHTML({ id: 'round', w: 4, h: 4, shape: 'round' }, 1.0, false);
     }
 
     function setAlignH(val) {
@@ -941,7 +888,7 @@
       document.querySelectorAll('#alignHGroup button').forEach(b => {
         b.className = 'py-2 rounded-xl border text-xs font-extrabold ' + (b.dataset.val === val ? 'bg-primary text-white border-primary' : '');
       });
-      syncState();
+      renderAllPreviews();
     }
 
     function setAlignV(val) {
@@ -949,15 +896,11 @@
       document.querySelectorAll('#alignVGroup button').forEach(b => {
         b.className = 'py-2 rounded-xl border text-xs font-extrabold ' + (b.dataset.val === val ? 'bg-primary text-white border-primary' : '');
       });
-      syncState();
+      renderAllPreviews();
     }
 
     function resetTextPosition() {
-      ['nameOffsetX','nameOffsetY','metaOffsetX','metaOffsetY','nameOffsetXNum','nameOffsetYNum','metaOffsetXNum','metaOffsetYNum'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = 0;
-      });
-      document.getElementById('lineHeight').value = 1.15;
+      ['nameOffsetXNum','nameOffsetYNum','metaOffsetXNum','metaOffsetYNum'].forEach(id => { document.getElementById(id).value = 0; });
       document.getElementById('lineHeightNum').value = 1.15;
       setAlignH('center');
       setAlignV('center');
@@ -979,25 +922,22 @@
       sel.value = opt.value;
       document.getElementById('googleFontInput').value = '';
       syncState();
-      showToast(`Fonte ${name} adicionada!`, '🔤');
     }
 
     async function uploadCustomFontFile(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const fontName = file.name.replace(/\.[^.]+$/, '');
-      const url = URL.createObjectURL(file);
-      const face = new FontFace(fontName, `url(${url})`);
+      const face = new FontFace(fontName, `url(${URL.createObjectURL(file)})`);
       await face.load();
       document.fonts.add(face);
       const sel = document.getElementById('fontSelect');
       const opt = document.createElement('option');
       opt.value = `'${fontName}', sans-serif`;
-      opt.textContent = `${fontName} (Arquivo)`;
+      opt.textContent = fontName;
       sel.appendChild(opt);
       sel.value = opt.value;
       syncState();
-      showToast(`Fonte ${fontName} carregada!`, '🔤');
     }
 
     function readFileAsDataURL(file, cb) {
@@ -1005,136 +945,71 @@
       reader.onload = () => cb(reader.result);
       reader.readAsDataURL(file);
     }
+    function uploadBgImage(e) { const f = e.target.files?.[0]; if (f) readFileAsDataURL(f, d => { state.bgImage = d; renderAllPreviews(); }); }
+    function clearBgImage() { state.bgImage = ''; renderAllPreviews(); }
+    function uploadOverlayPng(e) { const f = e.target.files?.[0]; if (f) readFileAsDataURL(f, d => { state.overlayPng = d; renderAllPreviews(); }); }
+    function clearOverlayPng() { state.overlayPng = ''; renderAllPreviews(); }
 
-    function uploadBgImage(e) { const f = e.target.files?.[0]; if (f) readFileAsDataURL(f, d => { state.bgImage = d; syncState(); }); }
-    function clearBgImage() { state.bgImage = ''; syncState(); }
-    function uploadOverlayPng(e) { const f = e.target.files?.[0]; if (f) readFileAsDataURL(f, d => { state.overlayPng = d; syncState(); }); }
-    function clearOverlayPng() { state.overlayPng = ''; syncState(); }
-
-    function saveAiConfig() {
-      const proxyUrl = document.getElementById('aiProxyUrl')?.value.trim() || '';
-      const apiKey = document.getElementById('aiApiKey')?.value.trim() || '';
-      saveSettings({ aiConfig: { proxyUrl, apiKey } });
-    }
+    function getSavedSettings() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; } }
+    function saveSettings(patch) { const next = { ...getSavedSettings(), ...patch }; localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); return next; }
+    function saveAiConfig() { saveSettings({ aiConfig: { proxyUrl: document.getElementById('aiProxyUrl').value.trim(), apiKey: document.getElementById('aiApiKey').value.trim() } }); }
 
     async function generateMascotAI() {
       const prompt = document.getElementById('aiPrompt').value.trim();
       if (!prompt) return showToast('Digite um tema para o mascote.', '⚠️');
-
       const savedAi = getSavedSettings().aiConfig || {};
       const proxyUrl = (document.getElementById('aiProxyUrl')?.value || savedAi.proxyUrl || '').trim();
       const apiKey = (document.getElementById('aiApiKey')?.value || savedAi.apiKey || '').trim();
-
-      if (!proxyUrl && !apiKey) {
-        return showToast('Abra "Configurar API Gemini / Proxy" para informar endpoint ou chave.', '🤖');
-      }
-
+      if (!proxyUrl && !apiKey) return showToast('Configure o Proxy ou chave Gemini.', '🤖');
       const btn = document.getElementById('aiGenerateBtn');
-      const oldText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = '⏳ Gerando...';
-
+      btn.disabled = true; btn.textContent = '⏳ Gerando...';
       try {
-        const fullPrompt = `Ilustração infantil fofa para etiqueta escolar, fundo colorido suave, sem texto, alta qualidade: ${prompt}`;
         let imageDataUrl = '';
-
         if (proxyUrl) {
-          const res = await fetch(proxyUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: fullPrompt }),
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const res = await fetch(proxyUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
           const data = await res.json();
           imageDataUrl = data.imageDataUrl || (data.base64 ? `data:image/png;base64,${data.base64}` : '');
         } else {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              instances: [{ prompt: fullPrompt }],
-              parameters: { sampleCount: 1, aspectRatio: '4:3' },
-            }),
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ instances: [{ prompt }], parameters: { sampleCount: 1, aspectRatio: '4:3' } }),
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
-          if (!b64) throw new Error('Resposta sem imagem');
-          imageDataUrl = `data:image/png;base64,${b64}`;
+          if (b64) imageDataUrl = `data:image/png;base64,${b64}`;
         }
-
-        if (!imageDataUrl) throw new Error('Imagem vazia');
+        if (!imageDataUrl) throw new Error('Sem imagem');
         state.bgImage = imageDataUrl;
-        syncState();
-        showToast('Mascote gerado e aplicado no fundo!', '✨');
-      } catch (err) {
-        console.error(err);
-        showToast('Falha ao gerar imagem. Verifique endpoint/chave/CORS.', '❌');
+        renderAllPreviews();
+        showToast('Mascote aplicado!', '✨');
+      } catch {
+        showToast('Falha ao gerar mascote.', '❌');
       } finally {
-        btn.disabled = false;
-        btn.textContent = oldText;
+        btn.disabled = false; btn.textContent = '✨ Gerar Mascote com IA';
       }
     }
 
-    function addEmojiDecor(emoji, label) {
-      decorLayers.push({ id: 'd_' + Date.now(), type: 'emoji', name: label, value: emoji, x: 50, y: 50, scale: 1, opacity: 95, rotate: 0, flipX: false, flipY: false });
-      renderDecorLayers();
-      syncState();
+    function addEmojiDecor(emoji, name) {
+      decorLayers.push({ id: 'd_' + Date.now(), type: 'emoji', name, value: emoji, x: 50, y: 50, scale: 1, opacity: 95, rotate: 0, flipX: false, flipY: false });
+      renderDecorLayers(); renderAllPreviews();
     }
-
     function uploadDecorLayer(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
+      const f = e.target.files?.[0]; if (!f) return;
       readFileAsDataURL(f, data => {
         decorLayers.push({ id: 'd_' + Date.now(), type: 'img', name: f.name.replace(/\.[^.]+$/, ''), value: data, x: 50, y: 50, scale: 1, opacity: 95, rotate: 0, flipX: false, flipY: false });
-        renderDecorLayers();
-        syncState();
+        renderDecorLayers(); renderAllPreviews();
       });
     }
-
-    function moveDecorLayer(i, dir) {
-      const ni = i + dir;
-      if (ni < 0 || ni >= decorLayers.length) return;
-      [decorLayers[i], decorLayers[ni]] = [decorLayers[ni], decorLayers[i]];
-      renderDecorLayers();
-      syncState();
-    }
-
-    function updateDecor(i, key, val) {
-      const num = Number(val);
-      if (Number.isNaN(num)) return;
-      decorLayers[i][key] = num;
-      const row = document.querySelector(`[data-decor-idx="${i}"]`);
-      if (row) {
-        const rangeEl = row.querySelector(`[data-field="${key}-range"]`);
-        const numEl = row.querySelector(`[data-field="${key}-num"]`);
-        if (rangeEl && document.activeElement !== rangeEl) rangeEl.value = String(num);
-        if (numEl && document.activeElement !== numEl) numEl.value = String(num);
-      }
-      scheduleRender();
-    }
-
-    function toggleDecorFlip(i, axis) {
-      decorLayers[i][axis] = !decorLayers[i][axis];
-      renderDecorLayers();
-      syncState();
-    }
-
-    function removeDecor(i) {
-      decorLayers.splice(i, 1);
-      renderDecorLayers();
-      syncState();
-    }
+    function moveDecorLayer(i, dir) { const ni = i + dir; if (ni < 0 || ni >= decorLayers.length) return; [decorLayers[i], decorLayers[ni]] = [decorLayers[ni], decorLayers[i]]; renderDecorLayers(); renderAllPreviews(); }
+    function updateDecor(i, key, val) { const num = Number(val); if (!Number.isNaN(num)) { decorLayers[i][key] = num; renderAllPreviews(); } }
+    function toggleDecorFlip(i, axis) { decorLayers[i][axis] = !decorLayers[i][axis]; renderDecorLayers(); renderAllPreviews(); }
+    function removeDecor(i) { decorLayers.splice(i, 1); renderDecorLayers(); renderAllPreviews(); }
 
     function renderDecorLayers() {
       const wrap = document.getElementById('decorLayersList');
-      if (!decorLayers.length) {
-        wrap.innerHTML = '<p class="text-xs text-slate-400">Nenhuma camada decorativa adicionada.</p>';
-        return;
-      }
+      if (!decorLayers.length) { wrap.innerHTML = '<p class="text-xs text-slate-400">Nenhuma camada decorativa adicionada.</p>'; return; }
       wrap.innerHTML = decorLayers.map((d, i) => `
-        <div data-decor-idx="${i}" class="border border-slate-200 rounded-2xl p-3 bg-slate-50/70 space-y-2">
+        <div class="border border-slate-200 rounded-2xl p-3 bg-slate-50/70 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-slate-800">${i + 1}. ${escapeHtml(d.name)}</span>
             <div class="flex items-center gap-1">
@@ -1146,36 +1021,11 @@
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-bold">
-            <label>X (%)
-              <div class="flex gap-1 items-center">
-                <input data-field="x-range" type="range" min="0" max="100" value="${d.x}" oninput="updateDecor(${i},'x',this.value)" class="w-full accent-purple-600" />
-                <input data-field="x-num" type="number" step="1" value="${d.x}" oninput="updateDecor(${i},'x',this.value)" class="w-14 rounded border px-1 py-0.5 font-mono" />
-              </div>
-            </label>
-            <label>Y (%)
-              <div class="flex gap-1 items-center">
-                <input data-field="y-range" type="range" min="0" max="100" value="${d.y}" oninput="updateDecor(${i},'y',this.value)" class="w-full accent-purple-600" />
-                <input data-field="y-num" type="number" step="1" value="${d.y}" oninput="updateDecor(${i},'y',this.value)" class="w-14 rounded border px-1 py-0.5 font-mono" />
-              </div>
-            </label>
-            <label>Tam (x)
-              <div class="flex gap-1 items-center">
-                <input data-field="scale-range" type="range" min="0.3" max="2.5" step="0.1" value="${d.scale}" oninput="updateDecor(${i},'scale',this.value)" class="w-full accent-purple-600" />
-                <input data-field="scale-num" type="number" step="0.1" value="${d.scale}" oninput="updateDecor(${i},'scale',this.value)" class="w-14 rounded border px-1 py-0.5 font-mono" />
-              </div>
-            </label>
-            <label>Girar (°)
-              <div class="flex gap-1 items-center">
-                <input data-field="rotate-range" type="range" min="-180" max="180" value="${d.rotate || 0}" oninput="updateDecor(${i},'rotate',this.value)" class="w-full accent-purple-600" />
-                <input data-field="rotate-num" type="number" step="1" value="${d.rotate || 0}" oninput="updateDecor(${i},'rotate',this.value)" class="w-14 rounded border px-1 py-0.5 font-mono" />
-              </div>
-            </label>
-            <label>Opac (%)
-              <div class="flex gap-1 items-center">
-                <input data-field="opacity-range" type="range" min="10" max="100" value="${d.opacity}" oninput="updateDecor(${i},'opacity',this.value)" class="w-full accent-purple-600" />
-                <input data-field="opacity-num" type="number" step="1" value="${d.opacity}" oninput="updateDecor(${i},'opacity',this.value)" class="w-14 rounded border px-1 py-0.5 font-mono" />
-              </div>
-            </label>
+            <label class="flex items-center justify-between gap-1 bg-white rounded-lg px-2 py-1 border"><span>X</span><input type="number" value="${d.x}" oninput="updateDecor(${i},'x',this.value)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></label>
+            <label class="flex items-center justify-between gap-1 bg-white rounded-lg px-2 py-1 border"><span>Y</span><input type="number" value="${d.y}" oninput="updateDecor(${i},'y',this.value)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></label>
+            <label class="flex items-center justify-between gap-1 bg-white rounded-lg px-2 py-1 border"><span>Tam</span><input type="number" step="0.1" value="${d.scale}" oninput="updateDecor(${i},'scale',this.value)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></label>
+            <label class="flex items-center justify-between gap-1 bg-white rounded-lg px-2 py-1 border"><span>Girar</span><input type="number" value="${d.rotate || 0}" oninput="updateDecor(${i},'rotate',this.value)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></label>
+            <label class="flex items-center justify-between gap-1 bg-white rounded-lg px-2 py-1 border"><span>Opac</span><input type="number" value="${d.opacity}" oninput="updateDecor(${i},'opacity',this.value)" class="w-14 rounded border px-1 py-0.5 text-right font-mono" /></label>
           </div>
         </div>
       `).join('');
@@ -1185,18 +1035,42 @@
       const ni = index + dir;
       if (ni < 0 || ni >= labelsData.length) return;
       [labelsData[index], labelsData[ni]] = [labelsData[ni], labelsData[index]];
-      renderStep2();
-      renderStep3Controls();
+      sheetCustomOrder = null; sheetOffsets={};
+      renderAllPreviews();
+    }
+    function toggleSheetLabel(id, checked) {
+      if (checked) sheetSelectedIds.add(id); else sheetSelectedIds.delete(id);
+      sheetCustomOrder = null;
       renderA4Sheet();
     }
-
+    function moveSheetItem(index, dir) {
+      const items = getOrderedSheetItems();
+      const ni = index + dir;
+      if (ni < 0 || ni >= items.length) return;
+      [items[index], items[ni]] = [items[ni], items[index]];
+      sheetCustomOrder = items.map(it => it.uid);
+      renderA4Sheet();
+    }
+    function getOrderedSheetItems() {
+      const base = [];
+      labelsData.forEach(l => {
+        if (!sheetSelectedIds.has(l.id)) return;
+        for (let k = 0; k < (l.qty || 0); k++) base.push({ uid: `${l.id}_${k}`, id: l.id, label: l });
+      });
+      if (!sheetCustomOrder || !sheetCustomOrder.length) return base;
+      const map = new Map(base.map(item => [item.uid, item]));
+      const ordered = [];
+      sheetCustomOrder.forEach(uid => { if (map.has(uid)) { ordered.push(map.get(uid)); map.delete(uid); } });
+      map.forEach(item => ordered.push(item));
+      return ordered;
+    }
     function resetLabelsOrder() {
       labelsData = DEFAULT_LABELS.map(l => ({ ...l }));
+      sheetSelectedIds = new Set(DEFAULT_LABELS.map(l => l.id));
+      sheetCustomOrder = null;
       perLabelOverrides = {};
-      renderStep2();
-      renderStep3Controls();
-      renderA4Sheet();
-      showToast('Tamanhos padrão restaurados!', '↺');
+      renderAllPreviews();
+      showToast('Padrão restaurado!', '↺');
     }
 
     function renderStep2() {
@@ -1204,22 +1078,23 @@
       grid.innerHTML = labelsData.map((l, i) => `
         <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
           <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="text-sm font-extrabold text-slate-900">${escapeHtml(l.name)} ${l.isCustom ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-primary-light text-primary ml-1">Manual</span>' : ''}</div>
-              <div class="text-xs font-bold text-accent">${l.h} × ${l.w} cm ${l.shape === 'round' ? '(Redonda)' : ''}</div>
-            </div>
-            <div class="flex items-center gap-1">
+            <label class="flex items-start gap-2 cursor-pointer min-w-0">
+              <input type="checkbox" ${sheetSelectedIds.has(l.id) ? 'checked' : ''} onchange="toggleSheetLabel('${l.id}', this.checked)" class="mt-1 accent-purple-600 rounded" />
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(l.name)}</div>
+                <div class="text-xs font-bold text-accent">${l.h} × ${l.w} cm</div>
+              </div>
+            </label>
+            <div class="flex items-center gap-1 shrink-0">
               <button onclick="moveLabel(${i},-1)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold text-xs">↑</button>
               <button onclick="moveLabel(${i},1)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold text-xs">↓</button>
             </div>
           </div>
-
-          <div class="bg-slate-100 rounded-2xl p-3 flex items-center justify-center min-h-[130px]">
-            <div class="relative overflow-hidden border border-slate-300 bg-white shadow-xs" style="width:${Math.min(220, l.w * 28)}px;height:${Math.min(130, l.h * 28)}px;border-radius:${l.shape === 'round' ? '9999px' : '10px'};">
+          <div class="bg-slate-100 rounded-2xl p-3 flex items-center justify-center min-h-[120px]">
+            <div class="relative overflow-hidden border border-slate-300 bg-white shadow-xs" style="width:${Math.min(210, l.w * 26)}px;height:${Math.min(120, l.h * 26)}px;border-radius:${l.shape === 'round' ? '9999px' : '10px'};">
               ${renderLabelHTML(l, l.shape === 'round' ? 0.62 : 0.85)}
             </div>
           </div>
-
           <div class="flex items-center justify-between gap-2">
             <button onclick="openLabelOverrideModal('${l.id}')" class="px-3 py-1.5 rounded-xl bg-primary-light text-primary text-xs font-extrabold">Ajustar Manual</button>
             ${l.isCustom ? `<button onclick="deleteCustomLabel('${l.id}')" class="text-xs font-bold text-rose-600">Excluir</button>` : ''}
@@ -1232,10 +1107,13 @@
       const wrap = document.getElementById('step3QtyControls');
       wrap.innerHTML = labelsData.map((l, i) => `
         <div class="border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(l.name)}</div>
-            <div class="text-[11px] text-slate-500">${l.h} × ${l.w} cm</div>
-          </div>
+          <label class="flex items-center gap-2 min-w-0 cursor-pointer">
+            <input type="checkbox" ${sheetSelectedIds.has(l.id) ? 'checked' : ''} onchange="toggleSheetLabel('${l.id}', this.checked)" class="accent-purple-600 rounded" />
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(l.name)}</div>
+              <div class="text-[11px] text-slate-500">${l.h} × ${l.w} cm</div>
+            </div>
+          </label>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="changeQty(${i},-1)" class="w-7 h-7 rounded-lg bg-slate-100 font-extrabold">-</button>
             <span class="w-6 text-center text-xs font-extrabold">${l.qty}</span>
@@ -1247,6 +1125,7 @@
 
     function changeQty(i, d) {
       labelsData[i].qty = Math.max(0, (labelsData[i].qty || 0) + d);
+      sheetCustomOrder = null;
       renderStep3Controls();
       renderA4Sheet();
     }
@@ -1254,43 +1133,34 @@
     function renderA4Sheet() {
       const guides = document.getElementById('showCutGuides')?.checked;
       const sheet = document.getElementById('a4Sheet');
-      const items = [];
-      labelsData.forEach(l => {
-        for (let k = 0; k < (l.qty || 0); k++) items.push(l);
-      });
-      sheet.innerHTML = items.map(l => `
-        <div class="relative overflow-hidden bg-white" style="width:${l.w}cm;height:${l.h}cm;margin:1.5mm;border-radius:${l.shape === 'round' ? '9999px' : '2mm'};${guides ? 'outline:0.35mm dashed #cbd5e1;' : ''}">
-          ${renderLabelHTML(l, l.shape === 'round' ? 0.55 : 0.72)}
-        </div>
-      `).join('');
+      const items = getOrderedSheetItems();
+      sheet.innerHTML = items.map((item, idx) => {
+        const l = item.label;
+        return `
+          <div class="group relative overflow-hidden bg-white" style="width:${l.w}cm;height:${l.h}cm;margin:1.5mm;border-radius:${l.shape === 'round' ? '9999px' : '2mm'};${guides ? 'outline:0.35mm dashed #cbd5e1;' : ''}">
+            ${renderLabelHTML(l, l.shape === 'round' ? 0.55 : 0.72)}
+            <div class="no-print opacity-0 group-hover:opacity-100 transition-opacity absolute top-1 right-1 z-30 flex gap-0.5 bg-white/95 rounded-lg p-0.5 shadow border border-slate-200">
+              <button type="button" onclick="moveSheetItem(${idx},-1)" class="px-1.5 py-0.5 text-[10px] font-black hover:bg-slate-100 rounded">←</button>
+              <button type="button" onclick="moveSheetItem(${idx},1)" class="px-1.5 py-0.5 text-[10px] font-black hover:bg-slate-100 rounded">→</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function openCustomSizeModal() {
-      const m = document.getElementById('customSizeModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-    }
-    function closeCustomSizeModal() {
-      const m = document.getElementById('customSizeModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
+    function openCustomSizeModal() { const m = document.getElementById('customSizeModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeCustomSizeModal() { const m = document.getElementById('customSizeModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function addCustomLabelSize() {
       const name = document.getElementById('customLabelName').value.trim() || 'Etiqueta Manual';
       const shape = document.getElementById('customLabelShape').value;
       const h = parseFloat(document.getElementById('customLabelH').value.replace(',', '.')) || 3;
       const w = parseFloat(document.getElementById('customLabelW').value.replace(',', '.')) || 5;
-      labelsData.unshift({ id: 'c_' + Date.now(), name, h, w, shape, qty: 6, isCustom: true });
-      closeCustomSizeModal();
-      renderStep2();
-      renderStep3Controls();
-      renderA4Sheet();
-      showToast('Tamanho manual adicionado!', '✅');
+      const id = 'c_' + Date.now();
+      labelsData.unshift({ id, name, h, w, shape, qty: 6, isCustom: true });
+      sheetSelectedIds.add(id); sheetCustomOrder = null;
+      closeCustomSizeModal(); renderAllPreviews();
     }
-    function deleteCustomLabel(id) {
-      labelsData = labelsData.filter(l => l.id !== id);
-      renderStep2();
-      renderStep3Controls();
-      renderA4Sheet();
-    }
+    function deleteCustomLabel(id) { labelsData = labelsData.filter(l => l.id !== id); sheetSelectedIds.delete(id); sheetCustomOrder = null; renderAllPreviews(); }
 
     function openLabelOverrideModal(id) {
       activeOverrideId = id;
@@ -1298,94 +1168,52 @@
       const ov = perLabelOverrides[id] || {};
       document.getElementById('overrideModalTitle').textContent = `Ajuste Manual — ${label.name}`;
       document.getElementById('overrideModalBody').innerHTML = `
-        <label class="block">Nome X (${ov.nameX || 0}%) <input type="range" min="-35" max="35" value="${ov.nameX || 0}" oninput="setOverride('nameX',Number(this.value))" class="w-full accent-purple-600" /></label>
-        <label class="block">Nome Y (${ov.nameY || 0}%) <input type="range" min="-35" max="35" value="${ov.nameY || 0}" oninput="setOverride('nameY',Number(this.value))" class="w-full accent-purple-600" /></label>
-        <label class="block">Dados X (${ov.metaX || 0}%) <input type="range" min="-35" max="35" value="${ov.metaX || 0}" oninput="setOverride('metaX',Number(this.value))" class="w-full accent-purple-600" /></label>
-        <label class="block">Dados Y (${ov.metaY || 0}%) <input type="range" min="-35" max="35" value="${ov.metaY || 0}" oninput="setOverride('metaY',Number(this.value))" class="w-full accent-purple-600" /></label>
-        <label class="block">Escala Texto (${Math.round((ov.textScale || 1) * 100)}%) <input type="range" min="0.5" max="1.6" step="0.05" value="${ov.textScale || 1}" oninput="setOverride('textScale',Number(this.value))" class="w-full accent-purple-600" /></label>
-        <label class="block">Zoom Fundo (${(ov.bgZoom || 1).toFixed(1)}x) <input type="range" min="1" max="2.5" step="0.1" value="${ov.bgZoom || 1}" oninput="setOverride('bgZoom',Number(this.value))" class="w-full accent-purple-600" /></label>
+        <label class="flex justify-between items-center"><span>Nome X (%)</span><input type="number" value="${ov.nameX || 0}" oninput="setOverride('nameX',Number(this.value))" class="w-20 rounded border px-2 py-1 font-mono" /></label>
+        <label class="flex justify-between items-center"><span>Nome Y (%)</span><input type="number" value="${ov.nameY || 0}" oninput="setOverride('nameY',Number(this.value))" class="w-20 rounded border px-2 py-1 font-mono" /></label>
+        <label class="flex justify-between items-center"><span>Dados X (%)</span><input type="number" value="${ov.metaX || 0}" oninput="setOverride('metaX',Number(this.value))" class="w-20 rounded border px-2 py-1 font-mono" /></label>
+        <label class="flex justify-between items-center"><span>Dados Y (%)</span><input type="number" value="${ov.metaY || 0}" oninput="setOverride('metaY',Number(this.value))" class="w-20 rounded border px-2 py-1 font-mono" /></label>
+        <label class="flex justify-between items-center"><span>Escala Texto</span><input type="number" step="0.05" value="${ov.textScale || 1}" oninput="setOverride('textScale',Number(this.value))" class="w-20 rounded border px-2 py-1 font-mono" /></label>
+        <label class="flex justify-between items-center"><span>Zoom Fundo</span><input type="number" step="0.1" value="${ov.bgZoom || 1}" oninput="setOverride('bgZoom',Number(this.value))" class="w-20 rounded border px-2 py-1 font-mono" /></label>
         <div class="flex justify-between pt-2">
           <button onclick="clearOverride('${id}')" class="text-rose-600">Resetar</button>
           <button onclick="closeOverrideModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white">Fechar</button>
         </div>
       `;
-      const m = document.getElementById('labelOverrideModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+      const m = document.getElementById('labelOverrideModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
-    function setOverride(key, val) {
-      perLabelOverrides[activeOverrideId] = { ...(perLabelOverrides[activeOverrideId] || {}), [key]: val };
-      renderStep2();
-      renderA4Sheet();
-    }
-    function clearOverride(id) {
-      delete perLabelOverrides[id];
-      openLabelOverrideModal(id);
-      renderStep2();
-      renderA4Sheet();
-    }
-    function closeOverrideModal() {
-      const m = document.getElementById('labelOverrideModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
+    function setOverride(key, val) { perLabelOverrides[activeOverrideId] = { ...(perLabelOverrides[activeOverrideId] || {}), [key]: val }; renderAllPreviews(); }
+    function clearOverride(id) { delete perLabelOverrides[id]; openLabelOverrideModal(id); renderAllPreviews(); }
+    function closeOverrideModal() { const m = document.getElementById('labelOverrideModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
-    function openSettingsModal() {
-      renderCustomPalette();
-      const m = document.getElementById('settingsModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-    }
-    function closeSettingsModal() {
-      const m = document.getElementById('settingsModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
+    function openSettingsModal() { renderCustomPalette(); const m = document.getElementById('settingsModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeSettingsModal() { const m = document.getElementById('settingsModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function applyThemeCSS(primary, accent, headerBg, bg) {
+      const r = document.documentElement.style;
+      r.setProperty('--app-primary', primary || '#A3485E');
+      r.setProperty('--app-primary-light', (primary || '#A3485E') + '1f');
+      r.setProperty('--app-accent', accent || '#B05267');
+      r.setProperty('--app-header-bg', headerBg || '#ffffff');
+      r.setProperty('--app-bg', bg || '#FAF0F1');
+      saveSettings({ theme: { primary, accent, headerBg, bg } });
     }
     function savePaletteColor() {
       const hex = document.getElementById('paletteColorHex').value;
       const name = document.getElementById('paletteColorName').value.trim() || hex;
-      if (editingPaletteId) {
-        customPalette = customPalette.map(c => c.id === editingPaletteId ? { ...c, hex, name } : c);
-        editingPaletteId = null;
-        document.getElementById('paletteSaveBtn').textContent = '+ Adicionar';
-      } else {
-        customPalette.unshift({ id: 'c_' + Date.now(), name, hex });
-      }
+      if (editingPaletteId) { customPalette = customPalette.map(c => c.id === editingPaletteId ? { ...c, hex, name } : c); editingPaletteId = null; document.getElementById('paletteSaveBtn').textContent = '+ Adicionar'; }
+      else customPalette.unshift({ id: 'c_' + Date.now(), name, hex });
       document.getElementById('paletteColorName').value = '';
-      saveSettings({ customPalette });
-      renderCustomPalette();
+      saveSettings({ customPalette }); renderCustomPalette();
     }
-    function editPaletteColor(id) {
-      const c = customPalette.find(x => x.id === id);
-      if (!c) return;
-      editingPaletteId = id;
-      document.getElementById('paletteColorHex').value = c.hex;
-      document.getElementById('paletteColorName').value = c.name;
-      document.getElementById('paletteSaveBtn').textContent = 'Salvar';
-    }
-    function deletePaletteColor(id) {
-      customPalette = customPalette.filter(x => x.id !== id);
-      saveSettings({ customPalette });
-      renderCustomPalette();
-    }
+    function editPaletteColor(id) { const c = customPalette.find(x => x.id === id); if (!c) return; editingPaletteId = id; document.getElementById('paletteColorHex').value = c.hex; document.getElementById('paletteColorName').value = c.name; document.getElementById('paletteSaveBtn').textContent = 'Salvar'; }
+    function deletePaletteColor(id) { customPalette = customPalette.filter(x => x.id !== id); saveSettings({ customPalette }); renderCustomPalette(); }
     function applyPaletteColorAs(role, hex) {
       const saved = getSavedSettings().theme || {};
-      const next = {
-        primary: role === 'primary' ? hex : (saved.primary || '#9333ea'),
-        accent: role === 'accent' ? hex : (saved.accent || '#ec4899'),
-        headerBg: role === 'header' ? hex : (saved.headerBg || '#ffffff'),
-        bg: saved.bg || '#f8f5ff',
-      };
-      applyThemeCSS(next.primary, next.accent, next.headerBg, next.bg);
-      showToast('Cor aplicada ao app!', '🎨');
+      applyThemeCSS(role === 'primary' ? hex : (saved.primary || '#A3485E'), role === 'accent' ? hex : (saved.accent || '#B05267'), role === 'header' ? hex : (saved.headerBg || '#ffffff'), saved.bg || '#FAF0F1');
     }
     function renderCustomPalette() {
-      const list = document.getElementById('customPaletteList');
-      list.innerHTML = customPalette.map(c => `
+      document.getElementById('customPaletteList').innerHTML = customPalette.map(c => `
         <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl p-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-full border shrink-0" style="background:${c.hex}"></span>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold truncate">${escapeHtml(c.name)}</div>
-              <div class="text-[10px] font-mono text-slate-500">${c.hex}</div>
-            </div>
-          </div>
+          <div class="flex items-center gap-2 min-w-0"><span class="w-6 h-6 rounded-full border shrink-0" style="background:${c.hex}"></span><div class="min-w-0"><div class="text-xs font-extrabold truncate">${escapeHtml(c.name)}</div><div class="text-[10px] font-mono text-slate-500">${c.hex}</div></div></div>
           <div class="flex items-center gap-1 shrink-0">
             <button onclick="applyPaletteColorAs('primary','${c.hex}')" class="px-1.5 py-1 rounded bg-purple-50 text-purple-700 text-[10px] font-bold">Prim.</button>
             <button onclick="applyPaletteColorAs('accent','${c.hex}')" class="px-1.5 py-1 rounded bg-pink-50 text-pink-700 text-[10px] font-bold">Dest.</button>
@@ -1398,183 +1226,83 @@
     function extractColorsFromLogo() {
       const imgEl = document.getElementById('headerLogoImg');
       if (!imgEl.src || imgEl.classList.contains('hidden')) return showToast('Envie uma logo primeiro.', '⚠️');
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
+      const img = new Image(); img.crossOrigin = 'anonymous';
       img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = 48;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, 48, 48);
-        const data = ctx.getImageData(0, 0, 48, 48).data;
-        const map = new Map();
+        const canvas = document.createElement('canvas'); canvas.width = canvas.height = 48;
+        const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, 48, 48);
+        const data = ctx.getImageData(0, 0, 48, 48).data; const map = new Map();
         for (let i = 0; i < data.length; i += 4) {
           if (data[i + 3] < 128) continue;
           const r = data[i], g = data[i + 1], b = data[i + 2];
           if ((r > 240 && g > 240 && b > 240) || (r < 20 && g < 20 && b < 20)) continue;
           const key = `${Math.round(r/32)*32},${Math.round(g/32)*32},${Math.round(b/32)*32}`;
           const cur = map.get(key) || { n: 0, r: 0, g: 0, b: 0 };
-          cur.n++; cur.r += r; cur.g += g; cur.b += b;
-          map.set(key, cur);
+          cur.n++; cur.r += r; cur.g += g; cur.b += b; map.set(key, cur);
         }
-        const top = [...map.values()].sort((a,b) => b.n - a.n).slice(0, 3);
-        top.forEach((t, i) => {
+        [...map.values()].sort((a,b) => b.n - a.n).slice(0, 3).forEach((t, i) => {
           const hex = '#' + [t.r/t.n, t.g/t.n, t.b/t.n].map(v => Math.round(v).toString(16).padStart(2,'0')).join('');
           customPalette.unshift({ id: 'logo_' + Date.now() + '_' + i, name: `Logo #${i+1}`, hex });
         });
-        saveSettings({ customPalette });
-        renderCustomPalette();
-        showToast('Cores extraídas da logo!', '🪄');
+        saveSettings({ customPalette }); renderCustomPalette();
       };
       img.src = imgEl.src;
     }
     function applyBrandSettings() {
       const name = document.getElementById('brandNameInput').value.trim();
       const sub = document.getElementById('brandSubInput').value.trim();
-      const size = Number(document.getElementById('logoSizeInput').value);
-      document.getElementById('logoSizeVal').textContent = size + 'px';
-      document.getElementById('headerBrandName').textContent = name || 'Criador de Etiquetas Escolares A4';
-      document.getElementById('headerBrandSub').textContent = sub || 'Personalize, gere mascotes com IA e imprima em tamanho real';
-      const wrap = document.getElementById('headerLogoWrap');
-      wrap.style.width = wrap.style.height = size + 'px';
+      const size = Math.max(28, Math.min(64, Number(document.getElementById('logoSizeInput').value) || 40));
+      document.getElementById('headerBrandName').textContent = name || 'Virtuallize Personalizados';
+      document.getElementById('headerBrandSub').textContent = sub || 'Estúdio de etiquetas escolares · A4';
+      const wrap = document.getElementById('headerLogoWrap'); wrap.style.width = wrap.style.height = size + 'px';
       saveSettings({ brandName: name, brandSub: sub, logoSize: size });
     }
-    function uploadBrandLogo(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      readFileAsDataURL(f, data => {
-        const img = document.getElementById('headerLogoImg');
-        img.src = data; img.classList.remove('hidden');
-        document.getElementById('headerLogoFallback').classList.add('hidden');
-        saveSettings({ logoData: data });
-      });
-    }
-    function removeBrandLogo() {
-      const img = document.getElementById('headerLogoImg');
-      img.src = ''; img.classList.add('hidden');
-      document.getElementById('headerLogoFallback').classList.remove('hidden');
-      saveSettings({ logoData: '' });
-    }
-    function resetFullAppTheme() {
-      localStorage.removeItem(STORAGE_KEY);
-      customPalette = [...DEFAULT_PALETTE];
-      applyThemeCSS('#9333ea', '#ec4899', '#ffffff', '#f8f5ff');
-      removeBrandLogo();
-      document.getElementById('brandNameInput').value = '';
-      document.getElementById('brandSubInput').value = '';
-      applyBrandSettings();
-      renderCustomPalette();
-      showToast('Tema restaurado!', '↺');
-    }
+    function uploadBrandLogo(e) { const f = e.target.files?.[0]; if (!f) return; readFileAsDataURL(f, data => { const img = document.getElementById('headerLogoImg'); img.src = data; img.classList.remove('hidden'); document.getElementById('headerLogoFallback').classList.add('hidden'); saveSettings({ logoData: data }); }); }
+    function removeBrandLogo() { const img = document.getElementById('headerLogoImg'); img.src = ''; img.classList.add('hidden'); document.getElementById('headerLogoFallback').classList.remove('hidden'); saveSettings({ logoData: '' }); }
+    function resetFullAppTheme() { localStorage.removeItem(STORAGE_KEY); customPalette = [...DEFAULT_PALETTE]; applyThemeCSS('#9333ea', '#ec4899', '#ffffff', '#f8f5ff'); removeBrandLogo(); document.getElementById('brandNameInput').value = ''; document.getElementById('brandSubInput').value = ''; applyBrandSettings(); renderCustomPalette(); }
 
-    function getHistory() {
-      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
-    }
+    function getHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; } }
     function saveCurrentToHistory() {
       const list = getHistory();
-      list.unshift({
-        id: 'h_' + Date.now(),
-        savedAt: new Date().toLocaleString('pt-BR'),
-        state: { ...state },
-        decorLayers: JSON.parse(JSON.stringify(decorLayers)),
-        labelsData: JSON.parse(JSON.stringify(labelsData)),
-        perLabelOverrides: JSON.parse(JSON.stringify(perLabelOverrides)),
-      });
+      list.unshift({ id: 'h_' + Date.now(), savedAt: new Date().toLocaleString('pt-BR'), state: { ...state }, extraPages, selectedIds:[...sheetSelectedIds], sheetOrder:sheetCustomOrder, sheetOffsets:{...sheetOffsets}, decorLayers: JSON.parse(JSON.stringify(decorLayers)), labelsData: JSON.parse(JSON.stringify(labelsData)), perLabelOverrides: JSON.parse(JSON.stringify(perLabelOverrides)) });
       localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 40)));
-      updateHistoryBadge();
-      showToast('Salvo no histórico!', '💾');
+      updateHistoryBadge(); showToast('Salvo no histórico!', '💾');
     }
     function loadFromHistory(id) {
-      const item = getHistory().find(x => x.id === id);
-      if (!item) return;
-      Object.assign(state, item.state);
-      decorLayers = item.decorLayers || [];
-      labelsData = item.labelsData || DEFAULT_LABELS.map(l => ({ ...l }));
-      perLabelOverrides = item.perLabelOverrides || {};
-      document.getElementById('childName').value = state.childName;
-      document.getElementById('childSurname').value = state.childSurname;
-      document.getElementById('schoolName').value = state.schoolName;
-      document.getElementById('className').value = state.className;
-      document.getElementById('extraText').value = state.extraText;
-      renderDecorLayers();
-      syncState();
-      goToStep(1);
-      showToast('Projeto carregado para edição!', '📂');
+      const item = getHistory().find(x => x.id === id); if (!item) return;
+      extraPages=Math.max(1,Number(item.extraPages)||0); sheetSelectedIds=new Set(item.selectedIds||DEFAULT_LABELS.map(l=>l.id)); sheetCustomOrder=item.sheetOrder||null; sheetOffsets=item.sheetOffsets||{}; Object.assign(state, item.state); decorLayers = item.decorLayers || []; labelsData = item.labelsData || DEFAULT_LABELS.map(l => ({ ...l })); perLabelOverrides = item.perLabelOverrides || {};
+      document.getElementById('childName').value = state.childName; document.getElementById('childSurname').value = state.childSurname; document.getElementById('schoolName').value = state.schoolName; document.getElementById('className').value = state.className; document.getElementById('extraText').value = state.extraText;
+      renderDecorLayers(); syncState(); goToStep(1);
     }
-    function deleteHistoryItem(id) {
-      const list = getHistory().filter(x => x.id !== id);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
-      updateHistoryBadge();
-      renderHistory();
-    }
-    function exportHistoryJSON() {
-      const blob = new Blob([JSON.stringify(getHistory(), null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'historico-etiquetas.json';
-      a.click();
-    }
-    function importHistoryJSON(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const data = JSON.parse(r.result);
-          if (Array.isArray(data)) {
-            localStorage.setItem(HISTORY_KEY, JSON.stringify(data));
-            updateHistoryBadge();
-            renderHistory();
-            showToast('Histórico importado!', '✅');
-          }
-        } catch { showToast('Arquivo JSON inválido.', '❌'); }
-      };
-      r.readAsText(f);
-    }
-    function updateHistoryBadge() {
-      document.getElementById('historyCountBadge').textContent = getHistory().length;
-    }
+    function deleteHistoryItem(id) { localStorage.setItem(HISTORY_KEY, JSON.stringify(getHistory().filter(x => x.id !== id))); updateHistoryBadge(); renderHistory(); }
+    function exportHistoryJSON() { const blob = new Blob([JSON.stringify(getHistory(), null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'historico-etiquetas.json'; a.click(); }
+    function importHistoryJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const data = JSON.parse(r.result); if (Array.isArray(data)) { localStorage.setItem(HISTORY_KEY, JSON.stringify(data)); updateHistoryBadge(); renderHistory(); } } catch {} }; r.readAsText(f); }
+    function updateHistoryBadge() { document.getElementById('historyCountBadge').textContent = getHistory().length; }
     function renderHistory() {
-      const list = getHistory();
-      const wrap = document.getElementById('historyList');
-      if (!list.length) {
-        wrap.innerHTML = '<p class="text-sm text-slate-500">Nenhuma etiqueta salva ainda.</p>';
-        return;
-      }
+      const list = getHistory(); const wrap = document.getElementById('historyList');
+      if (!list.length) { wrap.innerHTML = '<p class="text-sm text-slate-500">Nenhuma etiqueta salva ainda.</p>'; return; }
       wrap.innerHTML = list.map(item => `
         <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="font-extrabold text-sm text-slate-900">${escapeHtml(item.state.childName || 'Sem nome')} ${escapeHtml(item.state.childSurname || '')}</div>
-            <span class="text-[10px] text-slate-400">${item.savedAt}</span>
-          </div>
+          <div class="flex items-center justify-between"><div class="font-extrabold text-sm text-slate-900">${escapeHtml(item.state.childName || 'Sem nome')} ${escapeHtml(item.state.childSurname || '')}</div><span class="text-[10px] text-slate-400">${item.savedAt}</span></div>
           <div class="text-xs text-slate-500">${escapeHtml(item.state.schoolName || '')} • ${escapeHtml(item.state.className || '')}</div>
-          <div class="flex gap-2">
-            <button onclick="loadFromHistory('${item.id}')" class="flex-1 py-2 rounded-xl bg-primary text-white text-xs font-extrabold">Editar</button>
-            <button onclick="deleteHistoryItem('${item.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-extrabold">Excluir</button>
-          </div>
+          <div class="flex gap-2"><button onclick="loadFromHistory('${item.id}')" class="flex-1 py-2 rounded-xl bg-primary text-white text-xs font-extrabold">Editar</button><button onclick="deleteHistoryItem('${item.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-extrabold">Excluir</button></div>
         </div>
       `).join('');
     }
-
-    function clearFormFields() {
-      ['childName','childSurname','schoolName','className','extraText'].forEach(id => document.getElementById(id).value = '');
-      syncState();
-    }
+    function clearFormFields() { ['childName','childSurname','schoolName','className','extraText'].forEach(id => document.getElementById(id).value = ''); syncState(); }
 
     function goToStep(step) {
-      currentStep = step;
-      ['step-1','step-2','step-3','step-history'].forEach(id => document.getElementById(id).classList.add('hidden'));
-      document.getElementById(step === 'history' ? 'step-history' : `step-${step}`).classList.remove('hidden');
-
-      ['nav-1','nav-2','nav-3','nav-history'].forEach(id => {
+      const targetStep = step === 3 ? 2 : step;
+      currentStep = targetStep;
+      ['step-1','step-2','step-history'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(targetStep === 'history' ? 'step-history' : `step-${targetStep}`).classList.remove('hidden');
+      ['nav-1','nav-2','nav-history'].forEach(id => {
         const el = document.getElementById(id);
         el.className = el.className.replace('bg-white text-primary shadow-xs', 'text-slate-600 hover:text-slate-900');
       });
-      const activeNav = document.getElementById(step === 'history' ? 'nav-history' : `nav-${step}`);
+      const activeNav = document.getElementById(targetStep === 'history' ? 'nav-history' : `nav-${targetStep}`);
       activeNav.className = activeNav.className.replace('text-slate-600 hover:text-slate-900', 'bg-white text-primary shadow-xs');
-
-      if (step === 2) renderStep2();
-      if (step === 3) { renderStep3Controls(); renderA4Sheet(); }
-      if (step === 'history') renderHistory();
+      if (targetStep === 2) { renderStep2(); renderStep3Controls(); renderA4Sheet(); }
+      if (targetStep === 'history') renderHistory();
     }
 
     (function init() {
@@ -1585,21 +1313,178 @@
       if (saved.brandSub) document.getElementById('brandSubInput').value = saved.brandSub;
       if (saved.logoSize) document.getElementById('logoSizeInput').value = saved.logoSize;
       if (saved.aiConfig) {
-        const proxyEl = document.getElementById('aiProxyUrl');
-        const keyEl = document.getElementById('aiApiKey');
-        if (proxyEl && saved.aiConfig.proxyUrl) proxyEl.value = saved.aiConfig.proxyUrl;
-        if (keyEl && saved.aiConfig.apiKey) keyEl.value = saved.aiConfig.apiKey;
+        if (saved.aiConfig.proxyUrl) document.getElementById('aiProxyUrl').value = saved.aiConfig.proxyUrl;
+        if (saved.aiConfig.apiKey) document.getElementById('aiApiKey').value = saved.aiConfig.apiKey;
       }
       applyBrandSettings();
-      if (saved.logoData) {
-        const img = document.getElementById('headerLogoImg');
-        img.src = saved.logoData; img.classList.remove('hidden');
-        document.getElementById('headerLogoFallback').classList.add('hidden');
-      }
-      updateHistoryBadge();
-      renderDecorLayers();
-      syncState();
+      if (saved.logoData) { const img = document.getElementById('headerLogoImg'); img.src = saved.logoData; img.classList.remove('hidden'); document.getElementById('headerLogoFallback').classList.add('hidden'); }
+      updateHistoryBadge(); renderDecorLayers(); syncState();
     })();
   </script>
+<div id="vEditor" class="v-modal no-print" hidden><div class="v-dialog" role="dialog" aria-modal="true" aria-labelledby="vTitle"><div class="v-row" style="justify-content:space-between"><strong id="vTitle" class="v-section-title">Ajustar etiqueta</strong><button class="v-btn" onclick="vClose()">Fechar ×</button></div><div class="v-editor-grid"><div><div class="v-stage"><div id="vStage" class="v-stage-inner" tabindex="0"></div></div><p class="v-small">Clique no elemento e arraste. Use as setas para mover; Shift + setas para passos maiores.</p><div class="v-row"><button class="v-btn" onclick="vAuto()">Ajuste automático</button></div></div><div id="vControls" class="v-layers"></div></div><div class="v-row" style="justify-content:flex-end"><button class="v-btn primary" onclick="vClose()">Concluir</button></div></div></div>
+<script>
+let vId=null,vSel='name',vDrag=null;
+const vClamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const vEsc=s=>escapeHtml(String(s));
+function vLayout(l){let o=perLabelOverrides[l.id]||(perLabelOverrides[l.id]={});if(!o.layout){o.layout={name:{x:50,y:42,size:100},meta:{x:50,y:65,size:100},decor:JSON.parse(JSON.stringify(decorLayers))};}return o.layout;}
+function vAuto(){const l=labelsData.find(x=>x.id===vId);if(!l)return;const a=vLayout(l);a.name={x:50,y:l.shape==='round'?40:42,size:100};a.meta={x:50,y:l.shape==='round'?64:66,size:100};a.decor.forEach((d,i)=>{d.x=12+(i%5)*18;d.y=15;});vPaint();vControls();}
+function vRender(l,edit=false){const a=vLayout(l),round=l.shape==='round';const ratio=l.h/l.w;const full=(`${state.childName||''} ${state.childSurname||''}`).trim()||'Nome da criança';const lines=[state.schoolName,state.className,state.extraText].filter(Boolean);const base=round?12:Math.min(13,18*ratio);const fit=(str,sz)=>Math.min(sz,85/Math.max(1,str.length)*1.65);const bg=state.bgImage?`<img src="${state.bgImage}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none">`:'';const veil=`<div style="position:absolute;inset:0;background:${state.veilColor};opacity:${vClamp(state.veilOpacity,0,100)/100};pointer-events:none"></div>`;const overlay=state.overlayPng?`<img src="${state.overlayPng}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none">`:'';
+const attr=id=>edit?`data-vitem="${id}" tabindex="0" class="v-item ${vSel===id?'v-active':''}"`:'';
+const txt=(id,t,sz)=>{const p=a[id];return `<div ${attr(id)} style="position:absolute;z-index:20;left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%);width:86%;text-align:center;line-height:${state.lineHeight};font-family:${state.fontFamily};font-weight:700;color:${state.textColor};font-size:${sz*(p.size/100)*(state.fontScale/100)*(id==='name'?state.nameScale:state.metaScale)/100}cqw;overflow-wrap:anywhere;-webkit-text-stroke:${state.strokeWidth*0.025}cqw ${state.strokeColor};paint-order:stroke fill;${edit?'touch-action:none;cursor:move;':''}">${t}</div>`};
+const dec=a.decor.map((d,i)=>`<div ${attr('d'+i)} style="position:absolute;z-index:${2+i};left:${d.x}%;top:${d.y}%;transform:translate(-50%,-50%) rotate(${d.rotate||0}deg) scale(${d.scale||1}) scaleX(${d.flipX?-1:1}) scaleY(${d.flipY?-1:1});opacity:${(d.opacity??95)/100};${edit?'touch-action:none;cursor:move;':''}">${d.type==='emoji'?`<span style="font-size:12cqw;line-height:1">${vEsc(d.value)}</span>`:`<img src="${d.value}" style="width:32cqw;height:auto;display:block;pointer-events:none">`}</div>`).join('');
+const border=state.scanCutBorder?`<div style="position:absolute;inset:0;z-index:25;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 2mm ${state.scanCutBorderColor}"></div>`:'';
+return `<div style="position:absolute;inset:0;overflow:hidden;border-radius:inherit;container-type:inline-size">${bg}${veil}${overlay}${dec}${txt('name',vEsc(full),fit(full,base))}${txt('meta',lines.map(x=>`<div>${vEsc(x)}</div>`).join(''),fit(lines.join(' '),base*.56))}${border}</div>`;}
+const oldRenderLabelHTML=renderLabelHTML;
+renderLabelHTML=function(l,s=1,interactive=false){return interactive?oldRenderLabelHTML(l,s,true):vRender(l,false);};
+function vPaint(){const l=labelsData.find(x=>x.id===vId);if(!l)return;const el=document.getElementById('vStage');el.style.aspectRatio=l.w+'/'+l.h;el.style.borderRadius=l.shape==='round'?'50%':'4px';el.innerHTML=vRender(l,true);}
+function vOpen(id){vId=id;vSel='name';document.getElementById('vEditor').hidden=false;document.getElementById('vTitle').textContent='Ajustar · '+labelsData.find(l=>l.id===id).name;vPaint();vControls();document.getElementById('vStage').focus();}
+function vClose(){document.getElementById('vEditor').hidden=true;vId=null;vDrag=null;renderAllPreviews();}
+function vCurrent(){const l=labelsData.find(x=>x.id===vId);if(!l)return null;const a=vLayout(l);return vSel.startsWith('d')?a.decor[Number(vSel.slice(1))]:a[vSel];}
+function vSelect(id){vSel=id;vPaint();vControls();}
+function vSet(k,val){const o=vCurrent();if(!o||!Number.isFinite(Number(val)))return;o[k]=Number(val);vPaint();}
+function vControls(){const l=labelsData.find(x=>x.id===vId);if(!l)return;const a=vLayout(l),o=vCurrent();const items=[['name','Nome'],['meta','Dados'],...a.decor.map((d,i)=>['d'+i,d.name||'Elemento'])];document.getElementById('vControls').innerHTML=`<label class="v-field">Elemento<select onchange="vSelect(this.value)">${items.map(([id,n])=>`<option value="${id}" ${id===vSel?'selected':''}>${vEsc(n)}</option>`).join('')}</select></label><div class="v-fields">${[['x','Posição X'],['y','Posição Y'],...(vSel.startsWith('d')?[['scale','Escala'],['rotate','Rotação'],['opacity','Opacidade']]:[['size','Tamanho (%)']])].map(([k,n])=>`<label class="v-field">${n}<input type="number" step="${k==='scale'?0.1:1}" value="${o?.[k]??0}" oninput="vSet('${k}',this.value)"></label>`).join('')}</div><div class="v-row"><label class="v-btn">+ Adicionar PNG<input hidden type="file" accept="image/png,image/webp,image/svg+xml" onchange="vUpload(this)"></label></div>${vSel.startsWith('d')?`<div class="v-row"><button class="v-btn" onclick="vLayer('flip')">Espelhar</button><button class="v-btn" onclick="vLayer('up')">Frente</button><button class="v-btn" onclick="vLayer('remove')">Excluir</button></div>`:''}<p class="v-small">Ajustes e elementos exclusivos desta etiqueta.</p>`;}
+function vAdd(value,name,type='emoji'){const l=labelsData.find(x=>x.id===vId);if(!l)return;const a=vLayout(l);a.decor.push({type,value,name,x:50,y:50,scale:1,rotate:0,opacity:100});vSel='d'+(a.decor.length-1);vPaint();vControls();}
+function vUpload(input){const f=input.files[0],id=vId;if(!f)return;const r=new FileReader();r.onload=()=>{if(vId===id)vAdd(r.result,f.name,'img')};r.readAsDataURL(f);input.value='';}
+function vLayer(action){const a=vLayout(labelsData.find(l=>l.id===vId)),i=Number(vSel.slice(1));if(!a.decor[i])return;if(action==='flip')a.decor[i].flipX=!a.decor[i].flipX;if(action==='remove'){a.decor.splice(i,1);vSel='name';}if(action==='up'&&i<a.decor.length-1){[a.decor[i],a.decor[i+1]]=[a.decor[i+1],a.decor[i]];vSel='d'+(i+1);}vPaint();vControls();}
+const vStage=document.getElementById('vStage');
+vStage.addEventListener('pointerdown',e=>{const item=e.target.closest('[data-vitem]');if(!item)return;e.preventDefault();vSel=item.dataset.vitem;const o=vCurrent();const r=vStage.getBoundingClientRect();vDrag={px:e.clientX,py:e.clientY,x:o.x,y:o.y,w:r.width,h:r.height};vStage.setPointerCapture(e.pointerId);vPaint();vControls();vStage.focus();});
+vStage.addEventListener('pointermove',e=>{if(!vDrag)return;const o=vCurrent();o.x=vClamp(vDrag.x+(e.clientX-vDrag.px)/vDrag.w*100,0,100);o.y=vClamp(vDrag.y+(e.clientY-vDrag.py)/vDrag.h*100,0,100);vPaint();});
+function vEnd(){if(vDrag){vDrag=null;vControls();}}vStage.addEventListener('pointerup',vEnd);vStage.addEventListener('pointercancel',vEnd);
+document.addEventListener('keydown',e=>{if(!vId)return;if(e.key==='Escape'){vClose();return;}if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();e.stopImmediatePropagation();const o=vCurrent(),step=e.shiftKey?5:1;if(o){o.x=vClamp(o.x+d[0]*step,0,100);o.y=vClamp(o.y+d[1]*step,0,100);vPaint();vControls();}},true);
+function vRename(i,value){labelsData[i].name=value.trim()||'Etiqueta';}
+function vDim(i,key,value){const n=Number(value);if(!Number.isFinite(n)||n<0.3||n>19)return;const l=labelsData[i];l[key]=n;if(l.shape==='round')l.w=l.h=n;sheetCustomOrder=null;renderA4Sheet();}
+function vQty(i,value){labelsData[i].qty=vClamp(Math.floor(Number(value)||0),0,200);sheetCustomOrder=null;renderA4Sheet();}
+renderStep3Controls=function(){document.getElementById('step3QtyControls').innerHTML='';};
+renderStep2=function(){const grid=document.getElementById('step2Grid');grid.innerHTML=labelsData.map((l,i)=>`<div class="v-card"><div class="v-row"><input class="v-label-check" type="checkbox" ${sheetSelectedIds.has(l.id)?'checked':''} onchange="toggleSheetLabel('${l.id}',this.checked)"><input class="v-input" style="flex:1" aria-label="Nome da etiqueta" value="${vEsc(l.name)}" oninput="vRename(${i},this.value)"></div><div class="v-label-preview" style="width:${Math.min(180,l.w*25)}px;aspect-ratio:${l.w}/${l.h};border-radius:${l.shape==='round'?'50%':'5px'}">${vRender(l)}</div><div class="v-fields"><label class="v-field">Largura (cm)<input type="number" min="0.3" max="19" step="0.1" value="${l.w}" onchange="vDim(${i},'w',this.value);renderStep2()"></label><label class="v-field">Altura (cm)<input type="number" min="0.3" max="19" step="0.1" value="${l.h}" onchange="vDim(${i},'h',this.value);renderStep2()"></label><label class="v-field">Quantidade<input type="number" min="0" max="200" value="${l.qty}" onchange="vQty(${i},this.value)"></label><label class="v-field">Formato<select onchange="labelsData[${i}].shape=this.value;if(this.value==='round')labelsData[${i}].h=labelsData[${i}].w;renderStep2();renderA4Sheet()"><option value="rect" ${l.shape!=='round'?'selected':''}>Retangular</option><option value="round" ${l.shape==='round'?'selected':''}>Redonda</option></select></label></div><div class="v-row"><button class="v-btn primary" onclick="vOpen('${l.id}')">Editar elementos</button><button class="v-btn" onclick="moveLabel(${i},-1)">↑</button><button class="v-btn" onclick="moveLabel(${i},1)">↓</button>${l.isCustom?`<button class="v-btn" onclick="deleteCustomLabel('${l.id}')">Excluir</button>`:''}</div></div>`).join('');};
+// Seleção de página por modelo, inclusive formatos personalizados.
+const renderStep2Base=renderStep2;
+renderStep2=function(){
+ renderStep2Base();
+ document.querySelectorAll('#step2Grid .v-card').forEach((card,i)=>{
+ const l=labelsData[i];if(!l)return;
+ const field=document.createElement('label');field.className='v-field';
+ field.style.marginTop='8px';field.textContent='Página de impressão';
+ const sel=document.createElement('select');sel.className='v-input';
+ for(let p=1;p<=extraPages+1;p++){const opt=document.createElement('option');opt.value=p;opt.textContent='Página '+p;sel.append(opt);}
+ const addOpt=document.createElement('option');addOpt.value='new';addOpt.textContent='+ Criar nova página';sel.append(addOpt);
+ sel.value=String(l.printPage||1);
+ sel.onchange=()=>{if(sel.value==='new'){extraPages++;l.printPage=extraPages+1;renderStep2();}else{l.printPage=Number(sel.value);}sheetOffsets={};sheetActive=null;renderA4Sheet();};
+ field.append(sel);card.append(field);
+ });
+};
+// Acesso direto ao ajuste independente de cada formato.
+const vQuick=document.createElement('div');vQuick.id='vQuickFormats';vQuick.className='v-row';vQuick.style.flexWrap='wrap';document.getElementById('livePreviewCanvas').parentElement.after(vQuick);
+function vRefreshQuick(){const q=document.getElementById('vQuickFormats');if(!q)return;q.replaceChildren();labelsData.forEach(l=>{const b=document.createElement('button');b.type='button';b.className='v-btn';b.textContent=l.name;b.title=`Editar ${l.name} · ${l.w} × ${l.h} cm`;b.onclick=()=>vOpen(l.id);q.appendChild(b);});q.appendChild(vAll);q.appendChild(vAllFormats);}
+const vAll=document.createElement('button');vAll.type='button';vAll.className='v-btn';vAll.textContent='+ Criar formato';vAll.onclick=openCustomSizeModal;vQuick.appendChild(vAll);
+const vAllFormats=document.createElement('button');vAllFormats.type='button';vAllFormats.className='v-btn';vAllFormats.textContent='Ajustar e imprimir';vAllFormats.onclick=()=>goToStep(2);
+const vRefreshOriginal=renderAllPreviews;renderAllPreviews=function(){vRefreshOriginal();vRefreshQuick();};
+vRefreshQuick();
+</script>
+<style>
+.v-item.v-active,.v-item:focus,.v-item:focus-visible{outline:none!important;box-shadow:none!important}
+#pagesWrap{display:flex;flex-direction:column;align-items:center;gap:18px}
+#pagesWrap .a4-sheet{box-sizing:border-box;width:210mm;height:297mm;min-height:297mm;position:relative;background:white;display:block;padding:0!important;overflow:hidden}
+.page-label{font-size:12px;color:#75666d;margin-bottom:5px}
+@media print{
+#pagesWrap{display:block!important;gap:0!important}
+#pagesWrap .a4-sheet{width:210mm!important;height:297mm!important;min-height:297mm!important;display:block!important;padding:0!important;margin:0!important;break-after:page;box-shadow:none!important;overflow:hidden!important}
+#pagesWrap .page-block:last-child .a4-sheet{break-after:auto}
+.page-label{display:none!important}
+}
+</style>
+<script>
+// Folhas A4 com margens de 8 mm e distribuição por linhas.
+let sheetActive=null, sheetDrag=null;
+const firstSheet=document.getElementById('a4Sheet');
+const pagesWrap=document.createElement('div');pagesWrap.id='pagesWrap';firstSheet.before(pagesWrap);firstSheet.remove();
+function addBlankPage(){extraPages++;renderStep2();renderA4Sheet();}
+function removeBlankPage(){if(extraPages>0){extraPages--;labelsData.forEach(l=>{if(l.printPage>extraPages+1)l.printPage=extraPages+1;});renderStep2();renderA4Sheet();}}
+// Cada formato pertence à página escolhida; excedentes vão para folhas extras.
+renderA4Sheet=function(){
+ const items=getOrderedSheetItems(), count=1+extraPages;
+ const groups=Array.from({length:count},()=>[]);
+ items.forEach(it=>{const p=Math.max(0,Math.min(count-1,(Number(it.label.printPage)||1)-1));groups[p].push(it);});
+ const pages=groups.map(()=>[]), overflow=[];
+ function fill(list,firstPage){let page=firstPage,x=0,y=0,rowH=0;
+ for(const it of list){const l=it.label,w=l.w*10+3,h=l.h*10+3;
+ if(x+w>194.001){x=0;y+=rowH;rowH=0;}
+ if(y+h>281.001){page++;x=0;y=0;rowH=0;}
+ if(!pages[page])pages[page]=[];
+ pages[page].push({l,uid:it.uid,x:x+1.5,y:y+1.5});x+=w;rowH=Math.max(rowH,h);
+ }
+ }
+ // Reservar cada página solicitada; folhas de transbordo são anexadas ao final.
+ groups.forEach((list,p)=>{
+ const before=pages.length; const local=[]; let x=0,y=0,rowH=0,part=0;
+ for(const it of list){const l=it.label,w=l.w*10+3,h=l.h*10+3;
+ if(x+w>194.001){x=0;y+=rowH;rowH=0;}
+ if(y+h>281.001){part++;x=0;y=0;rowH=0;}
+ if(!local[part])local[part]=[];
+ local[part].push({l,uid:it.uid,x:x+1.5,y:y+1.5});x+=w;rowH=Math.max(rowH,h);
+ }
+ pages[p]=local[0]||[];for(let k=1;k<local.length;k++)overflow.push(local[k]);
+ });
+ pages.push(...overflow);
+ const guides=document.getElementById('showCutGuides')?.checked;
+ pagesWrap.innerHTML=pages.map((items,p)=>`<div class="page-block"><div class="page-label no-print">Página ${p+1}</div><div class="a4-sheet" ${p===0?'id="a4Sheet"':''}>${items.map(({l,x,y,uid})=>{
+ const off=sheetOffsets[uid]||{x:0,y:0};
+ const bx=8+x,by=8+y,px=Math.max(0,Math.min(210-l.w*10,bx+off.x)),py=Math.max(0,Math.min(297-l.h*10,by+off.y));
+ return `<div class="sheet-item" data-uid="${uid}" data-bx="${bx}" data-by="${by}" data-x="${px}" data-y="${py}" tabindex="0" aria-label="Posicionar etiqueta" style="position:absolute;left:${px}mm;top:${py}mm;width:${l.w}cm;height:${l.h}cm;overflow:hidden;border-radius:${l.shape==='round'?'50%':'2mm'};${guides?'outline:0.25mm dashed #cbd5e1;':''}">${vRender(l)}</div>`;
+ }).join('')}</div></div>`).join('');
+ if(sheetActive){const el=[...pagesWrap.querySelectorAll('.sheet-item')].find(e=>e.dataset.uid===sheetActive);if(el)el.classList.add('sheet-active');else sheetActive=null;}
+};
+// Edição livre de cada etiqueta na folha, em milímetros.
+function selectSheetItem(el){
+ pagesWrap.querySelectorAll('.sheet-active').forEach(n=>n.classList.remove('sheet-active'));
+ sheetActive=el.dataset.uid;el.classList.add('sheet-active');
+}
+function placeSheetItem(el,x,y){
+ const w=el.offsetWidth/el.parentElement.getBoundingClientRect().width*210;
+ const h=el.offsetHeight/el.parentElement.getBoundingClientRect().height*297;
+ x=Math.max(0,Math.min(210-w,x));y=Math.max(0,Math.min(297-h,y));
+ el.dataset.x=x;el.dataset.y=y;el.style.left=x+'mm';el.style.top=y+'mm';
+ sheetOffsets[el.dataset.uid]={x:x-Number(el.dataset.bx),y:y-Number(el.dataset.by)};
+}
+pagesWrap.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('.sheet-item');if(!el||e.button!==0)return;
+ e.preventDefault();selectSheetItem(el);el.focus({preventScroll:true});
+ sheetDrag={el,px:e.clientX,py:e.clientY,x:Number(el.dataset.x),y:Number(el.dataset.y),pointer:e.pointerId};
+ el.setPointerCapture(e.pointerId);
+});
+pagesWrap.addEventListener('pointermove',e=>{
+ if(!sheetDrag||e.pointerId!==sheetDrag.pointer)return;
+ const d=sheetDrag,r=d.el.parentElement.getBoundingClientRect();
+ placeSheetItem(d.el,d.x+(e.clientX-d.px)*210/r.width,d.y+(e.clientY-d.py)*297/r.height);
+});
+function finishSheetDrag(){sheetDrag=null;}
+pagesWrap.addEventListener('pointerup',finishSheetDrag);pagesWrap.addEventListener('pointercancel',finishSheetDrag);
+function nudgeSheet(dx,dy){const el=[...pagesWrap.querySelectorAll('.sheet-item')].find(e=>e.dataset.uid===sheetActive);if(!el)return;placeSheetItem(el,Number(el.dataset.x)+dx,Number(el.dataset.y)+dy);}
+document.addEventListener('keydown',e=>{
+ if(!sheetActive||!pagesWrap.getClientRects().length||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||document.querySelector('#vEditor:not([hidden])'))return;
+ const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;
+ e.preventDefault();e.stopImmediatePropagation();const step=e.shiftKey?5:1;nudgeSheet(d[0]*step,d[1]*step);
+},true);
+const manualBar=document.createElement('div');manualBar.className='no-print sheet-toolbar';
+manualBar.innerHTML='<span>Selecione uma etiqueta e arraste ou use as setas (1 mm).</span> <button type="button" data-d="-1,0">←</button> <button type="button" data-d="0,-1">↑</button> <button type="button" data-d="0,1">↓</button> <button type="button" data-d="1,0">→</button> <button type="button" data-reset>Posição automática</button>';
+manualBar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){const [x,y]=b.dataset.d.split(',').map(Number);nudgeSheet(x,y);}else if(b.hasAttribute('data-reset')){sheetOffsets={};sheetActive=null;renderA4Sheet();}});
+pagesWrap.before(manualBar);
+const removePageBtn=document.createElement('button');removePageBtn.className='v-btn';removePageBtn.textContent='− Página extra';removePageBtn.onclick=removeBlankPage;document.querySelector('[onclick="addBlankPage()"]').after(removePageBtn);
+renderA4Sheet();
+</script>
+<style>
+.sheet-item{touch-action:none;cursor:move;user-select:none}
+.sheet-item.sheet-active{outline:1px solid #a3485e!important;outline-offset:1px}
+.sheet-toolbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px auto;font-size:13px}
+.sheet-toolbar button{border:1px solid #e3cbd1;border-radius:8px;padding:5px 10px;background:white;color:#a3485e;cursor:pointer}
+/* Controles de edição nunca devem sair na impressão ou no PDF. */
+@media print {
+  .sheet-item.sheet-active{outline:none!important;outline-offset:0!important}
+  .sheet-toolbar{display:none!important}
+  .sheet-move-controls, .sheet-move-controls * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
+</style>
 </body>
 </html>
